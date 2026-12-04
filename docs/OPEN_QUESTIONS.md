@@ -1,0 +1,49 @@
+# Offene fachliche Fragen (aus der Umschreibung)
+
+Beim Umschreiben der Confluence-Artikel in Einheiten sind Widersprüche und Lücken aufgefallen. Sie betreffen die fachliche Prüfung (Status `entwurf` → `geprueft`).
+
+## Übergreifend
+- **Gegenderte UI-Begriffe:** Einige Bezeichnungen in der Plattform selbst (`de.ts`) sind gegendert, z. B. „Schüler:innen verwalten“, „Nutzer:innen registrieren“. Die Einheiten übernehmen sie fett als exakte UI-Bezeichnung. Die Plattformtexte sollten ebenfalls auf neutrale Begriffe umgestellt werden.
+- **Altansichten Kurse/Teams:** Viele Quellen beschreiben noch Kurse oder Teams. Aktuelle Abläufe wurden auf Räume umgestellt. Wo es nur die Altansicht gibt, steht „(Altansicht)“ im Titel. Offen ist, wie lange die Altansichten dokumentiert werden.
+- **Screenshots:** Bilder stammen aus der alten Dokumentation und zeigen teils ältere Oberflächen, z. B. „Kurse“, „Teams“ und „Lern-Store“ in der Seitenleiste. Für einige Einheiten fehlen passende Bilder.
+
+## Anmelden & Konto
+- Altersgrenze bei der Registrierung: Eine Quelle nennt die Stufen unter 14, 14–16 und ab 16 Jahren. Eine andere Quelle und `de.ts` kennen nur unter 16 und ab 16. Übernommen wurde 16; `erste-anmeldung-lernende` muss geprüft werden.
+- Anmeldewege (LDAP, Landeslogin, Schulportale) werden in den Quellen nicht konkret beschrieben. `anmeldewege-ueberblick` ist deshalb allgemein gehalten.
+- Problemlösungen: Teile beruhen auf allgemeinen Annahmen (Spam-Ordner, falsche E-Mail-Adresse, Groß-/Kleinschreibung).
+- Erlaubte Sonderzeichen im Passwort: Die Kontoseite und die Registrierung in `de.ts` weichen voneinander ab (`&`).
+- Mehrere Schaltflächen der Anmeldeseite stammen aus dem Legacy-Client und stehen nicht in `de.ts`.
+
+## Räume
+- Die Quellen sprechen von „Raumleitung“. Die Plattform kennt die Raumberechtigungen **Lesen, Bearbeiten, Verwalten, Besitzen**. Übernommen wurde `de.ts`.
+- Einige Abläufe sind aus dem Code abgeleitet, nicht aus den Quellen: Archivieren/Wiederherstellen, Einladungslinks bearbeiten/löschen. Teilweise hängen sie an Feature-Flags.
+- „Von Kursen und Teams zu Räumen“: Abschaltdatum, Übergangsphase und das Umwandeln von Teams fehlen in der Quelle.
+
+## Bereiche & Inhalte
+- Der Texteditor-Artikel beschreibt den klassischen Editor. Unklar ist, welche Funktionen der Text-Editor in Bereichskarten hat.
+- Für die Elemente Link, Videokonferenz und externes Tool gibt es keine Schritt-Anleitungen in den Quellen.
+- Die Whiteboard-Menüs (tldraw) sind nur über die Quelle und Bilder belegt.
+
+## Videokonferenzen
+- Unklar ist, wie das Videokonferenz-Element im Raum genau gestartet wird. Der Ort der Raum-Einstellung ist ebenfalls offen.
+- Warteraum und externe Personen: Die Quellen beschreiben nur Teams. Ob das in Räumen genauso funktioniert, ist offen.
+- Ports und Teilnehmerzahlen (ca. 80 stabil, 250 Limit) sind nicht gegen die aktuelle Konfiguration geprüft.
+
+## Aufgaben, Dateien, Neuigkeiten
+- Nextcloud und Termine werden über Teams erreicht. Wie der Zugang über Räume heute aussieht, ist offen.
+- Mehrere Feldnamen der Aufgabenmaske ließen sich in `de.ts` nicht verifizieren.
+- Merlin (Niedersachsen): Ob die Inhalte im Medienregal erscheinen, ist unklar.
+- RSS-Feeds: Die Quelle sagt nicht, wo und von wem sie eingebunden werden.
+
+## Schulverwaltung
+- In der Rollentabelle für Kurse fehlen in der Quelle die Häkchen.
+- Schuleinstellungen: Die Quelle nennt einen Lern-Store-Schalter, `de.ts` dagegen einen KI-Tutor.
+- Einverständniserklärung: Unklar ist, was für die dBildungscloud genau gilt (Altersgrenzen je Land).
+- Externe Tools: Der Hinweis „nur Bettermarks verfügbar“ wurde als veraltet weggelassen.
+
+## Probleme & Support, Datenschutz & Plattform
+- Die bekannten Fehler betreffen größtenteils Teams. Offen ist, ob sie noch auftreten.
+- Die Helpdesk-Bedienelemente stehen nicht in `de.ts` (Legacy-Client). Empfänger „HPI“ ist veraltet.
+- Die Thüringen-FAQ hat den Stand April 2019 und muss inhaltlich aktualisiert werden.
+- Informationen für Inhalteanbieter: enthalten Platzhalter, die Hinweise auf LTI 1.3 und die Kontaktadresse sind ungeprüft.
+- Veranstaltungen: Konkrete Termine wurden bewusst nicht übernommen.

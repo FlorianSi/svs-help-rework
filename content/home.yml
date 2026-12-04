@@ -1,0 +1,9 @@
+# Kuratierte „Häufige Anliegen“ auf der Startseite – je Zielgruppe die wichtigsten Einheiten (IDs).
+top_tasks:
+  alle: [ich-kann-mich-nicht-anmelden, passwort-vergessen-zuruecksetzen, was-ist-ein-raum, raum-erstellen, videokonferenz-beitreten, aufgabe-erstellen]
+  lehrende: [raum-erstellen, mitglieder-zu-einem-raum-hinzufuegen, bereich-erstellen, aufgabe-erstellen, videokonferenz-in-raum-hinzufuegen, office-dokument-in-karte-erstellen]
+  lernende: [erste-anmeldung-lernende, passwort-vergessen-lernende, aufgabe-abgeben, videokonferenz-beitreten, aufgabe-abgeben-bewertung-ansehen, registrierung-lernende]
+  schulleitung: [schulverwaltung-ueberblick, rollen-und-berechtigungen-ueberblick, einverstaendnis-einholen-ueberblick, datenschutz-was-passiert-mit-meinen-daten, raeume-in-der-verwaltung-ansehen, zusaetzliche-admins-benennen]
+  admins: [nutzende-hinzufuegen-ueberblick, nutzende-csv-importieren, klasse-anlegen, passwort-fuer-lernende-zuruecksetzen, schuleinstellungen-ueberblick, externes-tool-hinzufuegen]
+# Häufige Probleme unter „Etwas klappt nicht?“
+top_problems: [ich-kann-mich-nicht-anmelden, passwort-zuruecksetzen-mail-kommt-nicht-an, einladungslink-funktioniert-nicht, mikrofon-funktioniert-nicht-in-videokonferenz, registrierungslink-funktioniert-nicht]

@@ -1,0 +1,127 @@
+# Redaktionsleitfaden: Hilfe-Einheiten
+
+Der Hilfebereich besteht aus **kleinen, in sich abgeschlossenen Einheiten**. Jede Einheit beantwortet **genau eine Frage** oder beschreibt **genau eine Aufgabe**. Lange Sammelartikel gibt es nicht mehr. Übersichten entstehen automatisch aus Themen, Zielgruppen und Verknüpfungen.
+
+Jede Einheit ist eine Markdown-Datei mit YAML-Frontmatter unter
+`content/units/<topic>/<id>.md`. Dieselbe Datei wird auf der Hilfeseite **und** später direkt in der Plattform (Seitenleiste, Dialog, Tooltip) angezeigt – deshalb muss sie ohne Umgebung verständlich sein.
+
+## 1. Frontmatter (Pflicht)
+
+```yaml
+---
+id: raum-erstellen                # = Dateiname ohne .md, nur a-z 0-9 und -, global eindeutig, stabil
+title: Einen Raum erstellen       # Aufgaben: Infinitiv/Handlung („Raum erstellen“); Fragen erlaubt („Was ist ein Raum?“)
+type: anleitung                   # anleitung | erklaerung | referenz | problemloesung | einstieg
+topic: raeume                     # ID aus content/topics.yml (= Ordnername)
+audience: [lehrende]              # lehrende | lernende | schulleitung | admins | alle
+tenants: [all]                    # all | dbc | brb | n21 | thr  (dbc = dBildungscloud, brb = Brandenburg, n21 = Niedersachsen, thr = Thüringen)
+summary: Legen Sie einen neuen Raum an, um mit Ihrer Lerngruppe zu arbeiten.   # 1 Satz, max. 160 Zeichen, steht in Suchtreffern und Tooltips
+keywords: [Raum anlegen, Kurs erstellen, Klassenraum, neuer Raum]               # Synonyme & Alltagsbegriffe, nach denen Menschen suchen
+ui_contexts: [rooms, rooms-new]   # Schlüssel aus content/ui-contexts.yml – wo in der App ist diese Hilfe relevant? Leer lassen, wenn unklar.
+related: [raum-bearbeiten, mitglieder-zu-einem-raum-hinzufuegen]  # 0–5 IDs anderer Einheiten (dürfen auch erst später existieren)
+order: 20                         # Sortierung im Thema (10, 20, 30 …), Einstiegs-/Erklärseiten zuerst
+status: entwurf                   # entwurf | geprueft | archiviert
+sources: ["381583517"]            # Confluence-Seiten-IDs der Quellartikel (für Nachvollziehbarkeit & Weiterleitungen)
+updated: 2026-12-05
+---
+```
+
+Optional: `steps_time: 2 Min.` (geschätzte Dauer bei Anleitungen), `prerequisites: ["Sie sind Mitglied des Raums mit der Rolle **Raumbetreuung**."]`.
+
+## 2. Typen
+
+| Typ | Wofür | Aufbau |
+|---|---|---|
+| `anleitung` | Eine konkrete Handlung | 1 Satz Ziel → nummerierte Schritte → optional Hinweis → optional „Ergebnis“ |
+| `erklaerung` | Ein Begriff/Konzept („Was ist …?“, „Wie funktioniert …?“) | 2–6 kurze Absätze oder Aufzählung, keine Klickschritte |
+| `referenz` | Nachschlagen: Rollen, Rechte, Felder, Grenzen | Tabelle oder Liste |
+| `problemloesung` | Ein Symptom („Ich kann mich nicht anmelden“) | **Ursache → Lösung**-Paare als `###`-Abschnitte, häufigste Ursache zuerst |
+| `einstieg` | Rollen-Einstieg („Erste Schritte als Lehrende“) | kurze Einleitung + Liste mit Links auf Einheiten |
+
+## 3. Umfang
+
+- **Ziel: 60–250 Wörter.** Maximal ca. 350. Wird es länger → in mehrere Einheiten aufteilen und über `related` verbinden.
+- Höchstens **eine Aufgabe** pro Anleitung. „Raum erstellen, bearbeiten und löschen“ = drei Einheiten.
+- Keine Einleitungsfloskeln („In diesem Artikel erfahren Sie …“). Direkt zum Punkt.
+- Die Datei beginnt **nicht** mit einer `#`-Überschrift (der Titel kommt aus dem Frontmatter). Zwischenüberschriften mit `##`/`###` nur, wenn nötig.
+
+## 4. Sprache
+
+- **Ansprache:** Erwachsene (Lehrende, Schulleitung, Admins) werden **gesiezt**. Einheiten nur für Lernende (`audience: [lernende]`) **duzen**. Bei gemischten Zielgruppen mit Lernenden: siezen – es sei denn, die Einheit richtet sich klar an Lernende; dann lieber eine eigene Lernenden-Einheit anlegen.
+- **Neutrale Begriffe statt Gendern**, wo möglich: *Lehrende, Lernende, Nutzende, Teilnehmende, Mitglieder, Schulleitung, Admins, Lehrkräfte*. Nicht: „Lehrer“, „Schüler:innen“, „SuS“, „Nutzer:innen“. Wo kein neutraler Begriff existiert, Doppelpunkt-Form.
+- Kurze Sätze, aktiv, konkret. Ein Schritt = eine Handlung.
+- **UI-Begriffe exakt wie in der Plattform** und **fett**: „Klicken Sie auf **Raum erstellen**.“ Die aktuellen Bezeichnungen stehen in der Sprachdatei des nuxt-client (`/home/claude/ref-nuxt-client/src/locales/de.ts`) – mit `grep` nachsehen. Bei Widerspruch gilt `de.ts`, nicht der alte Artikel.
+- Keine Verweise auf Confluence, `docs.dbildungscloud.de`, Jira, Personen oder Autor:innen. Keine Datumsangaben wie „ab Sommer 2023“, außer sie sind dauerhaft relevant.
+- Veraltete Begriffe ersetzen: „Kurse/Teams“ → in aktuellen Abläufen **Räume** (Kurse nur nennen, wo es um die Altansicht geht), „Lern-Store“ → **Medienregal**, „Themen“ in Räumen → **Bereiche**.
+
+## 5. Bausteine im Text
+
+- **Schritte:** nummerierte Liste `1.` `2.` … Jeder Schritt beginnt mit dem Verb oder dem Ort („Öffnen Sie …“, „Klicken Sie im Raum auf …“).
+- **Screenshots:** nur, wenn sie wirklich helfen und zum Schritt passen, direkt unter dem Schritt (eingerückt mit 3 Leerzeichen) oder nach der Liste:
+  `![Beschreibender Alt-Text: was zu sehen ist](../../assets/img/<dateiname>)`
+  Der Alt-Text beschreibt den Inhalt („Dialog „Raum erstellen“ mit Feldern für Name und Farbe“), **niemals** „Bild“ oder Dateiname. Bilder aus dem Quellartikel übernehmen, nur wenn sie den beschriebenen Schritt zeigen. Bildpfade aus Quellartikeln (`../../../assets/images/<datei>`) werden zu `../../assets/img/<datei>`.
+- **Hinweis-Kästen** (GitHub-Syntax):
+  ```
+  > [!TIP]
+  > Praktischer Tipp.
+
+  > [!NOTE]
+  > Wichtige Zusatzinfo, z. B. Voraussetzung oder Rolle.
+
+  > [!WARNING]
+  > Achtung: nicht rückgängig zu machen / Datenverlust.
+  ```
+- **Bundeslandspezifisches** innerhalb einer Einheit:
+  ```
+  ::: tenant brb
+  Text, der nur in Brandenburg angezeigt wird.
+  :::
+  ```
+  Ist die ganze Einheit landesspezifisch, stattdessen `tenants: [n21]` setzen.
+- **Links auf andere Einheiten:** `[Mitglieder hinzufügen](unit:mitglieder-zu-einem-raum-hinzufuegen)` – immer per `unit:<id>`, nie per URL. Die Ziel-ID muss existieren oder im selben Arbeitspaket angelegt werden.
+- **Downloads:** `[Checkliste Schuljahreswechsel (PDF)](../../assets/docs/<dateiname>)`
+- Tabellen in normaler Markdown-Syntax.
+
+## 6. Status
+
+- `entwurf` – neu geschrieben, fachlich noch nicht von der Redaktion geprüft (**Standard für alles, was KI erzeugt hat**).
+- `geprueft` – von einem Menschen fachlich geprüft.
+- `archiviert` – veraltet; wird nicht angezeigt und nicht durchsucht, bleibt aber für Weiterleitungen erhalten.
+
+## 7. Prüfen
+
+`npm run validate` prüft Schema, IDs, Themen, Kontexte, Links, Bilder, Wortanzahl und verbotene Begriffe. Fehler müssen behoben sein; Warnungen sollten.
+
+## 8. Beispiel
+
+```markdown
+---
+id: raum-erstellen
+title: Einen Raum erstellen
+type: anleitung
+topic: raeume
+audience: [lehrende]
+tenants: [all]
+summary: Legen Sie einen neuen Raum an, um mit einer Lerngruppe zu arbeiten.
+keywords: [Raum anlegen, neuer Raum, Kurs erstellen, Klassenraum]
+ui_contexts: [rooms, rooms-new]
+related: [was-ist-ein-raum, mitglieder-zu-einem-raum-hinzufuegen, raum-bearbeiten]
+order: 20
+status: entwurf
+sources: ["381583517"]
+updated: 2026-12-05
+steps_time: 2 Min.
+---
+
+Ein Raum ist der gemeinsame Arbeitsort für Ihre Lerngruppe.
+
+1. Klicken Sie in der Seitenleiste auf **Räume**.
+2. Klicken Sie unten rechts auf **Raum erstellen** (Plus-Symbol).
+3. Geben Sie einen **Namen** ein und wählen Sie optional eine **Farbe** und einen **Zeitraum**.
+4. Klicken Sie auf **Speichern**.
+
+Der Raum erscheint in Ihrer Raumübersicht. Sie sind automatisch **Raumbetreuung**.
+
+> [!TIP]
+> Als Nächstes können Sie [Mitglieder hinzufügen](unit:mitglieder-zu-einem-raum-hinzufuegen).
+```

@@ -1,187 +1,243 @@
 <script setup lang="ts">
-import AudiencePicker from "@/components/AudiencePicker.vue";
+/**
+ * Startseite – bewusst reduziert: Suche, Rollen-Einstieg, Themenliste, eine Zeile für Probleme/Kontakt.
+ * Alles Weitere (Häufige Anliegen je Rolle, Problemlöser) liegt eine Ebene tiefer.
+ */
 import SearchBox from "@/components/SearchBox.vue";
-import UnitCard from "@/components/UnitCard.vue";
 import { useHelp } from "@/composables/useHelp";
-import { AUDIENCE_META } from "@/help-core/types";
+import type { Audience } from "@/help-core/types";
 import { icon } from "@/icons";
 import { computed } from "vue";
 
 const { repo, tenant, audience } = useHelp();
 
-const counts = computed(() => repo.countByTopic(tenant.value, audience.value));
+const roles: { id: Audience; label: string; icon: string; unit: string }[] = [
+	{ id: "lernende", label: "Lernende", icon: "mdiSchoolOutline", unit: "erste-schritte-lernende" },
+	{ id: "lehrende", label: "Lehrende", icon: "mdiHumanMaleBoard", unit: "erste-schritte-lehrende" },
+	{ id: "admins", label: "Admins", icon: "mdiShieldAccountOutline", unit: "erste-schritte-admins" },
+	{ id: "schulleitung", label: "Schulleitung", icon: "mdiBriefcaseOutline", unit: "erste-schritte-schulleitung" },
+];
+
+const counts = computed(() => repo.countByTopic(tenant.value, null));
 const topics = computed(() => repo.topics.filter((t) => t.id !== "einstieg" && (counts.value[t.id] ?? 0) > 0));
 
-const topTasks = computed(() => {
+/** „Häufig gesucht“: die ersten Einträge der kuratierten Liste für die gewählte Rolle */
+const popular = computed(() => {
 	const ids = repo.content.home.top_tasks[audience.value ?? "alle"] ?? repo.content.home.top_tasks.alle ?? [];
-	return ids.map((id) => repo.unit(id)).filter((u) => u && (u.tenants.includes("all") || u.tenants.includes(tenant.value))).slice(0, 6);
-});
-
-const starter = computed(() => repo.units({ tenant: tenant.value, audience: audience.value, topic: "einstieg" }).slice(0, 4));
-const problems = computed(() =>
-	repo.content.home.top_problems
+	return ids
 		.map((id) => repo.unit(id))
 		.filter((u): u is NonNullable<typeof u> => !!u && (u.tenants.includes("all") || u.tenants.includes(tenant.value)))
-		.slice(0, 4),
-);
-const guides = computed(() => repo.content.guides);
-const greeting = computed(() => (audience.value === "lernende" ? "Wobei können wir dir helfen?" : "Wobei können wir helfen?"));
+		.slice(0, 4);
+});
+const greeting = computed(() => (audience.value === "lernende" ? "Wobei können wir dir helfen?" : "Wie können wir helfen?"));
 </script>
 
 <template>
-	<div>
-		<section class="hero">
-			<div class="page hero-inner">
-				<div class="hero-copy">
-					<h1 class="hero-title">{{ greeting }}</h1>
-					<p class="hero-lead">Kurze Antworten statt langer Seiten – suchen Sie einfach, was Sie gerade tun möchten.</p>
-					<SearchBox size="large" autofocus />
-					<AudiencePicker class="mt-5" label="Ich bin …" />
-				</div>
-				<div class="hero-art" aria-hidden="true">
-					<svg viewBox="0 0 320 240" width="100%">
-						<defs>
-							<linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
-								<stop offset="0" stop-color="rgb(var(--v-theme-primary))" stop-opacity=".95" />
-								<stop offset="1" stop-color="rgb(var(--v-theme-primary-darken-1))" />
-							</linearGradient>
-						</defs>
-						<rect x="40" y="26" width="240" height="190" rx="16" fill="#fff" stroke="rgba(0,0,0,.08)" />
-						<rect x="40" y="26" width="240" height="34" rx="16" fill="url(#g1)" />
-						<rect x="40" y="44" width="240" height="16" fill="url(#g1)" />
-						<rect x="58" y="76" width="120" height="12" rx="6" fill="rgb(var(--v-theme-primary-lighten))" />
-						<g v-for="i in 3" :key="i">
-							<circle :cx="70" :cy="84 + i * 30" r="10" fill="rgb(var(--v-theme-primary-lighten))" />
-							<text :x="70" :y="88 + i * 30" text-anchor="middle" font-size="11" font-weight="700" fill="rgb(var(--v-theme-primary))">{{ i }}</text>
-							<rect :x="90" :y="79 + i * 30" :width="150 - i * 22" height="10" rx="5" fill="#e6e8ea" />
-						</g>
-						<rect x="58" y="188" width="70" height="14" rx="7" fill="rgb(var(--v-theme-primary))" />
-						<circle cx="262" cy="206" r="34" fill="url(#g1)" />
-						<path d="M250 206l8 8 16-17" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-					</svg>
-				</div>
+	<div class="home">
+		<section class="hero" aria-labelledby="h-hero">
+			<h1 id="h-hero" class="hero-title">{{ greeting }}</h1>
+			<SearchBox size="large" autofocus :placeholder="audience === 'lernende' ? 'Wonach suchst du?' : 'Wonach suchen Sie?'" />
+			<p v-if="popular.length" class="popular">
+				<span class="muted">Häufig gesucht:</span>
+				<template v-for="(u, i) in popular" :key="u.id">
+					<a :href="`#${u.id}`">{{ u.title.split(":")[0] }}</a><span v-if="i < popular.length - 1" class="sep" aria-hidden="true">·</span>
+				</template>
+			</p>
+		</section>
+
+		<section class="block" aria-labelledby="h-start">
+			<h2 id="h-start" class="block-title">Erste Schritte</h2>
+			<div class="roles">
+				<a
+					v-for="r in roles"
+					:key="r.id"
+					:href="`#${r.unit}`"
+					class="role"
+					:class="{ active: audience === r.id }"
+					@click="audience = r.id"
+				>
+					<span class="role-icon"><v-icon :icon="icon(r.icon)" size="30" /></span>
+					<span class="role-label">{{ r.label }}</span>
+				</a>
 			</div>
 		</section>
 
-		<div class="page">
-			<section v-if="topTasks.length" class="mb-10" aria-labelledby="h-top">
-				<div class="d-flex align-baseline ga-3 mb-3 flex-wrap">
-					<h2 id="h-top" class="text-h6 font-weight-bold">Häufige Anliegen</h2>
-					<span v-if="audience" class="text-body-2 muted">für {{ AUDIENCE_META[audience].label }}</span>
-				</div>
-				<div class="grid">
-					<UnitCard v-for="u in topTasks" :key="u!.id" :unit="u!" :topic-title="repo.topic(u!.topic)?.title" />
-				</div>
-			</section>
-
-			<section class="mb-10 two-col">
-				<div aria-labelledby="h-problem">
-					<h2 id="h-problem" class="text-h6 font-weight-bold mb-3">Etwas klappt nicht?</h2>
-					<a v-for="g in guides" :key="g.id" :href="`#loesen-${g.id}`" class="unit-link">
-						<v-card variant="flat" class="hover-lift pa-4 mb-3 guide-card">
-							<div class="d-flex ga-3 align-center">
-								<v-avatar color="primary" variant="tonal" size="44"><v-icon :icon="icon(g.icon ?? 'mdiWrenchOutline')" /></v-avatar>
-								<div>
-									<div class="font-weight-bold">{{ g.title }}</div>
-									<div class="text-body-2 muted">{{ g.summary }}</div>
-								</div>
-								<v-spacer />
-								<v-icon :icon="icon('mdiArrowRight')" color="primary" />
-							</div>
-						</v-card>
+		<section class="block" aria-labelledby="h-topics">
+			<h2 id="h-topics" class="block-title">Themen</h2>
+			<ul class="topics">
+				<li v-for="t in topics" :key="t.id">
+					<a :href="`#thema-${t.id}`" class="topic">
+						<v-icon :icon="icon(t.icon)" size="22" class="topic-icon" />
+						<span class="topic-title">{{ t.title }}</span>
+						<v-icon :icon="icon('mdiChevronRight')" size="20" class="topic-chevron" />
 					</a>
-					<div class="d-flex flex-column ga-2">
-						<UnitCard v-for="u in problems" :key="u.id" :unit="u" dense />
-					</div>
-				</div>
-				<div v-if="starter.length" aria-labelledby="h-start">
-					<h2 id="h-start" class="text-h6 font-weight-bold mb-3">Neu hier? Erste Schritte</h2>
-					<div class="d-flex flex-column ga-2">
-						<UnitCard v-for="u in starter" :key="u.id" :unit="u" dense />
-					</div>
-				</div>
-			</section>
+				</li>
+			</ul>
+		</section>
 
-			<section aria-labelledby="h-topics">
-				<h2 id="h-topics" class="text-h6 font-weight-bold mb-3">Alle Themen</h2>
-				<div class="grid">
-					<a v-for="t in topics" :key="t.id" :href="`#thema-${t.id}`" class="unit-link">
-						<v-card variant="flat" class="hover-lift pa-5 h-100">
-							<div class="d-flex align-center ga-3 mb-2">
-								<v-avatar color="primary" variant="tonal" rounded="lg" size="42"><v-icon :icon="icon(t.icon)" /></v-avatar>
-								<div class="font-weight-bold text-subtitle-1">{{ t.title }}</div>
-							</div>
-							<div class="text-body-2 muted">{{ t.description }}</div>
-							<div class="text-caption mt-3" style="color: rgb(var(--v-theme-primary))">{{ counts[t.id] }} Hilfen</div>
-						</v-card>
-					</a>
-				</div>
-			</section>
-
-			<v-card variant="flat" class="mt-10 pa-6 contact-band" rounded="lg">
-				<div class="d-flex flex-wrap align-center ga-4">
-					<v-icon :icon="icon('mdiEmailOutline')" size="32" color="primary" />
-					<div>
-						<div class="font-weight-bold text-subtitle-1">Nichts Passendes gefunden?</div>
-						<div class="text-body-2 muted">Schildern Sie Ihr Anliegen – wir schlagen Ihnen schon beim Schreiben passende Hilfen vor.</div>
-					</div>
-					<v-spacer />
-					<v-btn color="primary" href="#kontakt">Support kontaktieren</v-btn>
-				</div>
-			</v-card>
-		</div>
+		<p class="help-line">
+			<v-icon :icon="icon('mdiLifebuoy')" size="18" class="mr-1" />
+			Etwas klappt nicht?
+			<a href="#loesen-anmeldung">Problem Schritt für Schritt lösen</a>
+			<span class="sep" aria-hidden="true">·</span>
+			<a href="#kontakt">Support kontaktieren</a>
+		</p>
 	</div>
 </template>
 
 <style scoped>
-.hero {
-	background:
-		radial-gradient(1200px 400px at 85% -10%, rgba(var(--v-theme-primary), 0.12), transparent 60%),
-		linear-gradient(180deg, rgb(var(--v-theme-surface)) 0%, rgb(var(--v-theme-surface-light)) 100%);
-	border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.08);
+.home {
+	max-width: 960px;
+	margin: 0 auto;
+	padding: 0 clamp(16px, 3vw, 32px) 56px;
 }
-.hero-inner {
-	display: grid;
-	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-	gap: 40px;
-	align-items: center;
-	padding-top: clamp(28px, 5vw, 64px);
-	padding-bottom: clamp(28px, 5vw, 56px);
+.hero {
+	text-align: center;
+	padding: clamp(40px, 7vw, 72px) 0 clamp(32px, 5vw, 48px);
+	max-width: 720px;
+	margin: 0 auto;
 }
 .hero-title {
-	font-size: clamp(2rem, 4vw, 2.9rem);
-	line-height: 1.08;
-	margin-bottom: 10px;
+	font-size: clamp(1.9rem, 4vw, 2.6rem);
+	line-height: 1.1;
+	margin-bottom: 24px;
 }
-.hero-lead {
-	font-size: 1.15rem;
-	margin-bottom: 22px;
-	color: rgba(var(--v-theme-on-surface), 0.8);
-	max-width: 52ch;
+.popular {
+	margin: 16px -40px 0;
+	font-size: 0.92rem;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 4px 8px;
 }
-.hero-art {
-	max-width: 360px;
-	justify-self: end;
-	width: 100%;
+.popular a,
+.help-line a {
+	text-decoration: none;
 }
-.two-col {
+.popular a:hover,
+.help-line a:hover {
+	text-decoration: underline;
+}
+.sep {
+	color: rgba(var(--v-theme-on-surface), 0.4);
+}
+.block {
+	margin-bottom: 40px;
+}
+.block-title {
+	font-size: 1.45rem;
+	font-weight: 700;
+	text-align: center;
+	padding-bottom: 10px;
+	margin-bottom: 8px;
+	border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.25);
+}
+.roles {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-	gap: 32px;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 8px;
+	padding-top: 12px;
 }
-.guide-card {
-	background: rgb(var(--v-theme-primary-lighten)) !important;
+.role {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 14px 8px;
+	border-radius: 12px;
+	text-decoration: none;
+	color: rgb(var(--v-theme-on-surface));
+	transition: background-color 0.15s ease;
 }
-.contact-band {
-	border: 1px solid rgba(var(--v-theme-on-surface), 0.1);
+.role:hover {
+	background: rgba(var(--v-theme-on-surface), 0.04);
 }
-@media (max-width: 900px) {
-	.hero-inner,
-	.two-col {
+.role-icon {
+	width: 64px;
+	height: 64px;
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	background: rgb(var(--v-theme-primary-lighten));
+	color: rgb(var(--v-theme-primary));
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+.role:hover .role-icon,
+.role.active .role-icon {
+	background: rgb(var(--v-theme-primary));
+	color: #fff;
+}
+.role-label {
+	font-size: 1.02rem;
+}
+.role.active .role-label {
+	font-weight: 700;
+}
+.topics {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	column-gap: 48px;
+}
+.topic {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 14px 4px;
+	border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+	text-decoration: none;
+	color: rgb(var(--v-theme-on-surface));
+	font-size: 1.08rem;
+}
+.topic-icon {
+	color: rgb(var(--v-theme-primary));
+}
+.topic-title {
+	flex: 1;
+}
+.topic-chevron {
+	color: rgba(var(--v-theme-on-surface), 0.35);
+	transition: transform 0.15s ease, color 0.15s ease;
+}
+.topic:hover .topic-title {
+	color: rgb(var(--v-theme-primary));
+}
+.topic:hover .topic-chevron {
+	color: rgb(var(--v-theme-primary));
+	transform: translateX(3px);
+}
+.help-line {
+	text-align: center;
+	font-size: 0.98rem;
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 4px 8px;
+	color: rgba(var(--v-theme-on-surface), 0.8);
+	margin: 8px 0 0;
+}
+@media (max-width: 700px) {
+	.topics {
 		grid-template-columns: minmax(0, 1fr);
 	}
-	.hero-art {
-		display: none;
+	.popular {
+		margin-inline: 0;
+	}
+	.roles {
+		gap: 0;
+	}
+	.role {
+		padding: 10px 2px;
+	}
+	.role-icon {
+		width: 52px;
+		height: 52px;
+	}
+	.role-label {
+		font-size: 0.9rem;
 	}
 }
 </style>

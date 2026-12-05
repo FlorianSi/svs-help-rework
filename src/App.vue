@@ -71,8 +71,9 @@ watch(
 
 		<v-main>
 			<div class="proto-banner">
-				Prototyp · Inhalte KI-gestützt aus der bisherigen Dokumentation erstellt und noch nicht fachlich geprüft.
-				<a href="#konzept">Mehr zum Konzept</a>
+				<span class="d-none d-sm-inline">Prototyp · Inhalte KI-gestützt aus der bisherigen Dokumentation erstellt und noch nicht fachlich geprüft.</span>
+				<span class="d-sm-none">Prototyp · Inhalte noch nicht fachlich geprüft.</span>
+				{{ " " }}<a href="#konzept">Mehr zum Konzept</a>
 			</div>
 			<HomePage v-if="view.name === 'home'" />
 			<TopicPage v-else-if="view.name === 'topic'" :key="view.topic" :topic-id="view.topic" />

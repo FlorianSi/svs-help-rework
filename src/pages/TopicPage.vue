@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import AudiencePicker from "@/components/AudiencePicker.vue";
-import UnitCard from "@/components/UnitCard.vue";
 import { useHelp } from "@/composables/useHelp";
 import { icon } from "@/icons";
 import { computed, ref } from "vue";
@@ -20,14 +19,11 @@ const crumbs = computed(() => [
 </script>
 
 <template>
-	<div class="page">
+	<div class="page topic-page">
 		<v-breadcrumbs :items="crumbs" class="px-0 pt-0" density="compact" />
-		<header class="d-flex ga-4 align-center mb-4">
-			<v-avatar color="primary" variant="tonal" rounded="lg" size="56"><v-icon :icon="icon(topic.icon)" size="30" /></v-avatar>
-			<div>
-				<h1 class="text-h4 font-weight-bold">{{ topic.title }}</h1>
-				<p class="muted mb-0">{{ topic.description }}</p>
-			</div>
+		<header class="mb-5">
+			<h1 class="topic-h1 d-flex align-center ga-3"><v-icon :icon="icon(topic.icon)" size="32" color="primary" /> {{ topic.title }}</h1>
+			<p class="muted mb-0">{{ topic.description }}</p>
 		</header>
 
 		<div class="d-flex flex-wrap align-center ga-4 mb-6">
@@ -39,14 +35,93 @@ const crumbs = computed(() => [
 		</div>
 
 		<p v-if="!groups.length" class="muted">Für diese Auswahl gibt es hier noch keine Hilfen.</p>
-		<section v-for="g in groups" :key="g.type" class="mb-8">
-			<h2 class="text-h6 font-weight-bold mb-3 d-flex align-center ga-2">
-				<v-icon :icon="icon(g.icon)" size="22" color="primary" /> {{ g.group }}
-				<span class="text-body-2 muted font-weight-regular">({{ g.units.length }})</span>
+		<section v-for="g in groups" :key="g.type" class="group">
+			<h2 class="group-title">
+				{{ g.group }} <span class="muted font-weight-regular">({{ g.units.length }})</span>
 			</h2>
-			<div class="grid-tight">
-				<UnitCard v-for="u in g.units" :key="u.id" :unit="u" />
-			</div>
+			<ul class="unit-list">
+				<li v-for="u in g.units" :key="u.id">
+					<a :href="`#${u.id}`" class="unit-row">
+						<span class="unit-text">
+							<span class="unit-title">{{ u.title }}</span>
+							<span class="unit-summary">{{ u.summary }}</span>
+						</span>
+						<v-icon :icon="icon('mdiChevronRight')" size="20" class="unit-chevron" />
+					</a>
+				</li>
+			</ul>
 		</section>
 	</div>
 </template>
+
+<style scoped>
+.topic-page {
+	max-width: 960px;
+}
+.topic-h1 {
+	font-size: clamp(1.75rem, 3vw, 2.2rem);
+	margin-bottom: 4px;
+}
+.group {
+	margin-bottom: 36px;
+}
+.group-title {
+	font-size: 1.2rem;
+	font-weight: 700;
+	padding-bottom: 8px;
+	border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.25);
+}
+.unit-list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	column-gap: 40px;
+}
+.unit-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 2px;
+	border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.1);
+	text-decoration: none;
+	color: rgb(var(--v-theme-on-surface));
+	height: 100%;
+}
+.unit-text {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.unit-title {
+	font-weight: 700;
+	font-size: 1.02rem;
+}
+.unit-summary {
+	font-size: 0.9rem;
+	color: rgba(var(--v-theme-on-surface), 0.72);
+	display: -webkit-box;
+	-webkit-line-clamp: 1;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+.unit-chevron {
+	color: rgba(var(--v-theme-on-surface), 0.35);
+	transition: transform 0.15s ease, color 0.15s ease;
+}
+.unit-row:hover .unit-title,
+.unit-row:hover .unit-chevron {
+	color: rgb(var(--v-theme-primary));
+}
+.unit-row:hover .unit-chevron {
+	transform: translateX(3px);
+}
+@media (max-width: 760px) {
+	.unit-list {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+</style>

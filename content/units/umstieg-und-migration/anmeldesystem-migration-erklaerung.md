@@ -4,7 +4,7 @@ title: Was ist die Migration des Anmeldesystems?
 type: erklaerung
 topic: umstieg-und-migration
 audience: [admins, schulleitung]
-tenants: [dbc, brb, n21]
+tenants: [brb, n21]
 summary: Bei der Migration wird die Nutzenden- und Klassenverwaltung an ein zentrales System (LDAP, Schulportal, moin.schule) angebunden.
 keywords: [Migration, Anmeldesystem wechseln, LDAP Migration, Schulportal Migration, zentrale Nutzerverwaltung, SSO, Single Sign-on, Konten zusammenführen]
 ui_contexts: [administration-migration, administration-school-settings]

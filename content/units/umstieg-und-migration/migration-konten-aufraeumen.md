@@ -4,7 +4,7 @@ title: Konten vor der Migration aufräumen
 type: anleitung
 topic: umstieg-und-migration
 audience: [admins]
-tenants: [dbc, brb]
+tenants: [brb]
 summary: Löschen Sie unvollständig registrierte Konten und Testkonten, bevor Sie die Kontenmigration starten.
 keywords: [Konten bereinigen, Testaccounts löschen, nicht registrierte Nutzer, Migration vorbereiten, Aufräumen]
 ui_contexts: [administration-migration, administration-students, administration-teachers]

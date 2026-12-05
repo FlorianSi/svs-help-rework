@@ -8,7 +8,7 @@ tenants: [all]
 summary: Etherpads und Whiteboards sind nicht im Kurs-Export enthalten und müssen einzeln gesichert werden.
 keywords: [Etherpad exportieren, tldraw, Whiteboard speichern, H5P Download, interaktive Tools sichern]
 ui_contexts: [room-details, boards-card-detail]
-related: [inhalte-sichern-ueberblick, kurs-export-was-wird-uebertragen]
+related: [inhalte-sichern-ueberblick]
 order: 60
 status: entwurf
 sources: ["485132545"]

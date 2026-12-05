@@ -4,7 +4,7 @@ title: Eigene E-Mail-Adresse bei Schulwechsel ungültig machen
 type: anleitung
 topic: schuljahreswechsel
 audience: [lehrende, admins]
-tenants: [dbc, brb, n21]
+tenants: [brb, n21]
 summary: Ändern Sie Ihre E-Mail-Adresse in den Einstellungen und hängen Sie .wechsel an.
 keywords: [eigene E-Mail ändern, .wechsel, Lehrkraft Schulwechsel, Kontoeinstellungen E-Mail, Account-Einstellungen]
 ui_contexts: [account]

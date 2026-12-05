@@ -4,7 +4,7 @@ title: Nutzendendaten per CSV-Datei aktualisieren
 type: erklaerung
 topic: schuljahreswechsel
 audience: [admins]
-tenants: [dbc, brb, n21]
+tenants: [brb, n21]
 summary: Mit dem CSV-Import legen Sie neue Nutzende und Folgeklassen an, ohne bestehende Zuordnungen zu verlieren.
 keywords: [CSV Import, CSV-Datei, Schüler importieren, weBBschule Export, Klassen aktualisieren, Folgeklassen anlegen]
 ui_contexts: [administration-students, administration-groups-classes]

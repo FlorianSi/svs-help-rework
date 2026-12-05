@@ -5,7 +5,7 @@
  */
 export type UnitType = "anleitung" | "erklaerung" | "referenz" | "problemloesung" | "einstieg";
 export type Audience = "lehrende" | "lernende" | "schulleitung" | "admins" | "alle";
-export type Tenant = "dbc" | "brb" | "n21" | "thr";
+export type Tenant = "brb" | "n21" | "thr";
 export type TenantTag = Tenant | "all";
 export type UnitStatus = "entwurf" | "geprueft" | "archiviert";
 
@@ -108,8 +108,7 @@ export const AUDIENCE_META: Record<Audience, { label: string; short: string; ico
 	admins: { label: "Admins", short: "Admins", icon: "mdiShieldAccountOutline" },
 };
 
-export const TENANT_META: Record<Tenant, { label: string; product: string; theme: "dbc" | "federalState" }> = {
-	dbc: { label: "dBildungscloud", product: "dBildungscloud", theme: "dbc" },
+export const TENANT_META: Record<Tenant, { label: string; product: string; theme: "federalState" }> = {
 	brb: { label: "Brandenburg", product: "Schul-Cloud Brandenburg", theme: "federalState" },
 	n21: { label: "Niedersachsen", product: "Niedersächsische Bildungscloud", theme: "federalState" },
 	thr: { label: "Thüringen", product: "Thüringer Schulcloud", theme: "federalState" },

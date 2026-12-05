@@ -1,6 +1,6 @@
 # Auftrag: Hilfeartikel in kleinteilige Hilfe-Einheiten umschreiben
 
-Du schreibst Inhalte für einen komplett neuen Hilfebereich der Schul-Cloud (dBildungscloud und Landesinstanzen Brandenburg, Niedersachsen, Thüringen). Die alten Confluence-Artikel waren lang und unübersichtlich. Neu: viele kleine Einheiten, die jeweils genau EINE Frage beantworten oder EINE Aufgabe beschreiben, damit Nutzende direkt zum gesuchten Inhalt springen können. Dieselben Einheiten werden später auch direkt in der Plattform (Seitenleiste, Dialoge) angezeigt.
+Du schreibst Inhalte für einen komplett neuen Hilfebereich der Schul-Cloud (Landesinstanzen Brandenburg, Niedersachsen, Thüringen). Die alten Confluence-Artikel waren lang und unübersichtlich. Neu: viele kleine Einheiten, die jeweils genau EINE Frage beantworten oder EINE Aufgabe beschreiben, damit Nutzende direkt zum gesuchten Inhalt springen können. Dieselben Einheiten werden später auch direkt in der Plattform (Seitenleiste, Dialoge) angezeigt.
 
 ## Lies zuerst vollständig
 - `/home/claude/proto/docs/CONTENT_GUIDE.md` – verbindliche Regeln (Frontmatter, Typen, Umfang, Sprache, Syntax). Halte dich exakt daran.
@@ -20,7 +20,7 @@ Du schreibst Inhalte für einen komplett neuen Hilfebereich der Schul-Cloud (dBi
 - Kurz, klar, aktiv. 60–250 Wörter je Einheit. Ansprache: Sie für Erwachsene, du für Einheiten nur für Lernende. Neutrale Begriffe (Lehrende, Lernende, Nutzende, Admins, Schulleitung).
 - `summary` ist der wichtigste Satz: Er erscheint in Suchtreffern und Tooltips.
 - IDs sprechend und stabil, deutsch, ohne Umlaute (ae/oe/ue/ss), z. B. `passwort-zuruecksetzen`, `was-ist-ein-raum`.
-- Bundeslandspezifische Inhalte über `tenants` oder `::: tenant …` kennzeichnen (dbc, brb, n21, thr).
+- Bundeslandspezifische Inhalte über `tenants` oder `::: tenant …` kennzeichnen (brb, n21, thr).
 
 ## Abschluss-Antwort (kurz halten!)
 Antworte am Ende NUR mit: Anzahl Einheiten je Thema, dann eine Zeile pro Einheit `id – Titel`, dann max. 5 Stichpunkte zu fachlichen Unklarheiten/Widersprüchen in den Quellen. Keine weiteren Erklärungen.

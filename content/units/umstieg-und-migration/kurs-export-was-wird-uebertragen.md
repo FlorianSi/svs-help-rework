@@ -4,13 +4,13 @@ title: Was wird beim Kurs-Export übertragen?
 type: referenz
 topic: umstieg-und-migration
 audience: [lehrende]
-tenants: [dbc]
+tenants: [all]
 summary: Übersicht, welche Inhalte der Common-Cartridge-Export mitnimmt und welche nicht.
 keywords: [Export Inhalte, was wird exportiert, Abgaben nicht exportiert, H5P Export, Themen zu Bereiche, Aufgaben Export]
-ui_contexts: [course-room-overview]
+ui_contexts: []
 related: [was-ist-common-cartridge, kurs-als-common-cartridge-exportieren]
 order: 90
-status: entwurf
+status: archiviert
 sources: ["485134589"]
 updated: 2026-12-05
 ---

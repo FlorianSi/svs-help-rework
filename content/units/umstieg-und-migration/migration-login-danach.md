@@ -4,7 +4,7 @@ title: Anmeldung nach der Migration
 type: erklaerung
 topic: umstieg-und-migration
 audience: [alle]
-tenants: [dbc, brb]
+tenants: [brb]
 summary: Nach der Migration melden sich alle mit den Zugangsdaten des zentralen Systems in der Cloud an.
 keywords: [Login nach Migration, Anmeldung Schulportal, Zugangsdaten, LDAP Login, Schule auswählen, Passwort neu]
 ui_contexts: [login, user-login-migration-consent]
@@ -26,6 +26,3 @@ Geben Sie im Login-Fenster der Schul-Cloud Brandenburg die Schulportal-Zugangsda
 Wie Lernende ihre Zugangsdaten erhalten: [Zugangsdaten drucken](unit:schulportal-zugangsdaten-drucken).
 :::
 
-::: tenant dbc
-Melden Sie sich mit den Zugangsdaten Ihres LDAP-Systems an.
-:::

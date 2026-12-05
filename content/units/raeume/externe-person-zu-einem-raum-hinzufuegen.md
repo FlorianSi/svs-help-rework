@@ -4,7 +4,7 @@ title: Eine externe Person zu einem Raum einladen
 type: anleitung
 topic: raeume
 audience: [lehrende]
-tenants: [dbc, brb, n21]
+tenants: [brb, n21]
 summary: Laden Sie Personen ohne Account, etwa Lehrkräfte anderer Schulen oder Eltern, per E-Mail oder Einladungslink ein.
 keywords: [Externe, externe Person, Eltern einladen, Gäste, Expert:in, Externe Expert:innen, schulfremde Person, E-Mail-Einladung]
 ui_contexts: [room-members]

@@ -43,7 +43,7 @@ const Unit = z
 		type: z.enum(["anleitung", "erklaerung", "referenz", "problemloesung", "einstieg"]),
 		topic: z.enum(topicIds),
 		audience: z.array(z.enum(["lehrende", "lernende", "schulleitung", "admins", "alle"])).min(1),
-		tenants: z.array(z.enum(["all", "dbc", "brb", "n21", "thr"])).min(1),
+		tenants: z.array(z.enum(["all", "brb", "n21", "thr"])).min(1),
 		summary: z.string().min(10).max(180),
 		keywords: z.array(z.string()).default([]),
 		ui_contexts: z.array(z.string()).default([]),

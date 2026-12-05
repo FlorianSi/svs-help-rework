@@ -4,7 +4,7 @@ title: Wartende zulassen oder ablehnen
 type: anleitung
 topic: videokonferenzen
 audience: [lehrende]
-tenants: [dbc, brb, n21]
+tenants: [brb, n21]
 summary: "Holen Sie Personen aus dem Wartebereich in die Videokonferenz oder lehnen Sie sie ab und schreiben Sie ihnen eine Nachricht."
 keywords: ["wartende Teilnehmer", "wartende Gäste", "zulassen", "ablehnen", "verweigern", "Wartebereich Nachricht", "Warteraum"]
 ui_contexts: [video-conference]

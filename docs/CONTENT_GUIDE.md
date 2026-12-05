@@ -14,7 +14,7 @@ title: Einen Raum erstellen       # Aufgaben: Infinitiv/Handlung („Raum erstel
 type: anleitung                   # anleitung | erklaerung | referenz | problemloesung | einstieg
 topic: raeume                     # ID aus content/topics.yml (= Ordnername)
 audience: [lehrende]              # lehrende | lernende | schulleitung | admins | alle
-tenants: [all]                    # all | dbc | brb | n21 | thr  (dbc = dBildungscloud, brb = Brandenburg, n21 = Niedersachsen, thr = Thüringen)
+tenants: [all]                    # all | brb | n21 | thr  (brb = Brandenburg, n21 = Niedersachsen, thr = Thüringen)
 summary: Legen Sie einen neuen Raum an, um mit Ihrer Lerngruppe zu arbeiten.   # 1 Satz, max. 160 Zeichen, steht in Suchtreffern und Tooltips
 keywords: [Raum anlegen, Kurs erstellen, Klassenraum, neuer Raum]               # Synonyme & Alltagsbegriffe, nach denen Menschen suchen
 ui_contexts: [rooms, rooms-new]   # Schlüssel aus content/ui-contexts.yml – wo in der App ist diese Hilfe relevant? Leer lassen, wenn unklar.

@@ -8,7 +8,7 @@ tenants: [all]
 summary: So sichern Sie Dateien, Räume und Inhalte, bevor Ihre Schule die Cloud verlässt oder Sie lokal archivieren.
 keywords: [Inhalte sichern, Backup, Daten exportieren, Cloud verlassen, archivieren, Datensicherung, Export]
 ui_contexts: [room-details]
-related: [dateien-als-zip-herunterladen, rauminhalte-sichern, kurs-als-common-cartridge-exportieren]
+related: [dateien-als-zip-herunterladen, rauminhalte-sichern]
 order: 20
 status: entwurf
 sources: ["485132545"]
@@ -17,7 +17,6 @@ updated: 2026-12-05
 
 Sichern Sie Inhalte, wenn Ihre Schule die Cloud-Nutzung beendet oder Sie Unterrichtsmaterial lokal ablegen möchten. Wählen Sie, was Sie sichern wollen:
 
-- [Kurs in andere Lernplattformen exportieren (Common Cartridge)](unit:kurs-als-common-cartridge-exportieren)
 - [Dateien als ZIP-Archiv herunterladen](unit:dateien-als-zip-herunterladen)
 - [Dateien und Dateiordner aus Räumen sichern](unit:rauminhalte-sichern)
 - [Aufbau eines Raums mit Screenshots dokumentieren](unit:raumstruktur-per-screenshot-dokumentieren)

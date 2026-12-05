@@ -4,13 +4,13 @@ title: Was ist Common Cartridge und welche Version wähle ich?
 type: erklaerung
 topic: umstieg-und-migration
 audience: [lehrende]
-tenants: [dbc]
+tenants: [all]
 summary: Common Cartridge ist ein Austauschformat für Kurse. Version 1.1 läuft in mehr Systemen, Version 1.3 exportiert auch Dateiordner.
 keywords: [Common Cartridge, CC 1.1, CC 1.3, Moodle Export, ItsLearning, Canvas, IMS CC, Kurs Austauschformat]
-ui_contexts: [course-room-overview]
+ui_contexts: []
 related: [kurs-export-was-wird-uebertragen, kurs-als-common-cartridge-exportieren]
 order: 80
-status: entwurf
+status: archiviert
 sources: ["485134589", "485132545"]
 updated: 2026-12-05
 ---

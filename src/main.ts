@@ -9,7 +9,7 @@ import { createVuetify, type ThemeDefinition } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 import App from "./App.vue";
 
-// Farben 1:1 aus nuxt-client src/themes/*.ts (baseTheme + dbcTheme / federalStateTheme)
+// Farben 1:1 aus nuxt-client src/themes/*.ts (baseTheme + federalStateTheme)
 const base = {
 	primary: "#9e292b",
 	"primary-darken-1": "#800416",
@@ -23,11 +23,6 @@ const base = {
 	"on-surface-variant": "#F7F7F8",
 };
 const variables = { "high-emphasis-opacity": 1, "medium-emphasis-opacity": 0.8, "disabled-opacity": 0.6 };
-const dbc: ThemeDefinition = {
-	dark: false,
-	colors: { ...base, "on-surface": "#3a424b", "on-background": "#3a424b", "surface-light": "#f3f4f4", "on-surface-light": "#3a424b" },
-	variables,
-};
 const federalState: ThemeDefinition = {
 	dark: false,
 	colors: {
@@ -45,7 +40,7 @@ const federalState: ThemeDefinition = {
 };
 
 const vuetify = createVuetify({
-	theme: { defaultTheme: "dbc", themes: { dbc, federalState } },
+	theme: { defaultTheme: "federalState", themes: { federalState } },
 	icons: { defaultSet: "mdi", aliases, sets: { mdi } },
 	defaults: {
 		VBtn: { rounded: "lg", class: "text-none" },

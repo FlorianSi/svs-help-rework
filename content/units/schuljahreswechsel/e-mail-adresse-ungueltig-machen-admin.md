@@ -4,7 +4,7 @@ title: E-Mail-Adresse von Lernenden bei Schulwechsel ungültig machen
 type: anleitung
 topic: schuljahreswechsel
 audience: [admins]
-tenants: [dbc, brb, n21]
+tenants: [brb, n21]
 summary: Hängen Sie .wechsel an die E-Mail-Adresse an, damit die Adresse an der neuen Schule nutzbar ist.
 keywords: [E-Mail ungültig machen, .wechsel, Schülerkonto bearbeiten, Schulwechsel E-Mail ändern, E-Mail invalidieren]
 ui_contexts: [administration-students]

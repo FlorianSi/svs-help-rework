@@ -34,7 +34,7 @@ describe("Mandanten- und Rollenfilter", () => {
 		expect(repo.units({ tenant: "thr" }).some((u) => u.id === n21Only!.id)).toBe(false);
 	});
 	it("filtert nach Zielgruppe, „alle“ passt immer", () => {
-		const forStudents = repo.units({ tenant: "dbc", audience: "lernende" });
+		const forStudents = repo.units({ tenant: "brb", audience: "lernende" });
 		expect(forStudents.length).toBeGreaterThan(0);
 		expect(forStudents.every((u) => u.audience.includes("lernende") || u.audience.includes("alle"))).toBe(true);
 	});
@@ -42,7 +42,7 @@ describe("Mandanten- und Rollenfilter", () => {
 
 describe("In-App-Kontext", () => {
 	it("liefert Hilfen zu einer Plattform-Seite, Raum-Themen zuerst", () => {
-		const list = repo.forContext("room-details", "dbc");
+		const list = repo.forContext("room-details", "brb");
 		expect(list.length).toBeGreaterThan(0);
 		expect(list[0].topic).toBe("raeume");
 	});
@@ -54,19 +54,19 @@ describe("Suche", () => {
 		expect(normalize("Passwörter").startsWith("passwort")).toBe(true);
 	});
 	it("findet Passwort-Hilfen", () => {
-		const hits = search.search("passwort vergessen", { tenant: "dbc" });
+		const hits = search.search("passwort vergessen", { tenant: "brb" });
 		expect(hits[0].unit.title.toLowerCase()).toContain("passwort");
 	});
 	it("versteht alte Begriffe über Synonyme (Kurs → Raum)", () => {
-		const hits = search.search("kurs anlegen", { tenant: "dbc", limit: 5 });
+		const hits = search.search("kurs anlegen", { tenant: "brb", limit: 5 });
 		expect(hits.some((h) => h.unit.id === "raum-erstellen")).toBe(true);
 	});
 	it("ist fehlertolerant", () => {
-		const hits = search.search("videokonferens", { tenant: "dbc" });
+		const hits = search.search("videokonferens", { tenant: "brb" });
 		expect(hits.length).toBeGreaterThan(0);
 	});
 	it("bevorzugt Problemlösungen bei Problem-Formulierungen", () => {
-		const hits = search.search("anmelden geht nicht", { tenant: "dbc", limit: 3 });
+		const hits = search.search("anmelden geht nicht", { tenant: "brb", limit: 3 });
 		expect(hits.some((h) => h.unit.type === "problemloesung")).toBe(true);
 	});
 });

@@ -4,7 +4,7 @@ title: Warteraum für eine Videokonferenz aktivieren
 type: anleitung
 topic: videokonferenzen
 audience: [lehrende]
-tenants: [dbc, brb, n21]
+tenants: [brb, n21]
 summary: "Mit dem Warteraum entscheiden Sie, wer der Videokonferenz beitreten darf."
 keywords: ["Warteraum", "Wartebereich", "Freigabe durch Moderation", "Gäste zulassen", "Warteraum aktivieren"]
 ui_contexts: [video-conference, boards-id]

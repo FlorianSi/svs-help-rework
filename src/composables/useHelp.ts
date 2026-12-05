@@ -31,7 +31,7 @@ const store = {
 	},
 };
 
-const tenant = ref<Tenant>((store.get("tenant") as Tenant) || "dbc");
+const tenant = ref<Tenant>("brb");
 const audience = ref<Audience | null>((store.get("audience") as Audience) || null);
 watch(tenant, (v) => store.set("tenant", v));
 watch(audience, (v) => store.set("audience", v ?? ""));

@@ -1,6 +1,6 @@
 # Hilfebereich – Prototyp
 
-Prototyp eines komplett neuen, kleinteiligen Hilfebereichs für die Schul-Cloud (dBildungscloud, Brandenburg, Niedersachsen, Thüringen).
+Prototyp eines komplett neuen, kleinteiligen Hilfebereichs für die Schul-Cloud (Brandenburg, Niedersachsen, Thüringen).
 Design und Technik orientieren sich am `nuxt-client` (Vue 3, Vuetify 3, PT Sans, Mandanten-Themes), damit Komponenten und Inhalte später direkt übernommen werden können.
 
 ## Schnellstart

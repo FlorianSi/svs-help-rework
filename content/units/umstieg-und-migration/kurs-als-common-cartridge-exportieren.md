@@ -4,13 +4,13 @@ title: Kurs als Common Cartridge exportieren
 type: anleitung
 topic: umstieg-und-migration
 audience: [lehrende]
-tenants: [dbc]
+tenants: [all]
 summary: Exportieren Sie einen Kurs als Datei, um ihn in einer anderen Lernplattform zu nutzen oder zu sichern.
 keywords: [Kurs exportieren, Kurs-Export, Kurs sichern, Export Moodle, CC Export, Kurs herunterladen]
-ui_contexts: [course-room-overview]
+ui_contexts: []
 related: [was-ist-common-cartridge, kurs-export-was-wird-uebertragen, inhalte-sichern-ueberblick]
 order: 100
-status: entwurf
+status: archiviert
 sources: ["485134589", "485132545"]
 updated: 2026-12-05
 steps_time: 3 Min.

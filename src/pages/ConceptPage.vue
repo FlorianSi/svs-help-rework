@@ -95,7 +95,7 @@ status: entwurf
 						</tbody>
 					</table>
 					<p class="text-body-2 muted mt-3">
-						Zielgruppen: Lehrende, Lernende, Schulleitung, Admins · Instanzen: dBildungscloud, Brandenburg, Niedersachsen, Thüringen. Landesspezifische Absätze
+						Zielgruppen: Lehrende, Lernende, Schulleitung, Admins · Instanzen: Brandenburg, Niedersachsen, Thüringen. Landesspezifische Absätze
 						werden je Instanz ein- oder ausgeblendet.
 					</p>
 				</div>

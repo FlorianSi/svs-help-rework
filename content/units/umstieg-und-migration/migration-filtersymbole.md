@@ -4,7 +4,7 @@ title: Symbole der Konten-Zuordnung bei der Migration
 type: referenz
 topic: umstieg-und-migration
 audience: [admins]
-tenants: [dbc, brb]
+tenants: [brb]
 summary: Diese Symbole zeigen, wie ein Konto aus dem zentralen System der Cloud zugeordnet wurde.
 keywords: [Filter-Symbole, Symbole Migration, Flagge, account-plus, verknüpftes Konto, automatisch verknüpft]
 ui_contexts: [administration-migration]

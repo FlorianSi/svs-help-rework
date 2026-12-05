@@ -47,3 +47,4 @@ Beim Umschreiben der Confluence-Artikel in Einheiten sind Widersprüche und Lüc
 - Die Thüringen-FAQ hat den Stand April 2019 und muss inhaltlich aktualisiert werden.
 - Informationen für Inhalteanbieter: enthalten Platzhalter, die Hinweise auf LTI 1.3 und die Kontaktadresse sind ungeprüft.
 - Veranstaltungen: Konkrete Termine wurden bewusst nicht übernommen.
+- Kurs-Export (Common Cartridge): Die drei Einheiten waren nur für die dBildungscloud gedacht und sind archiviert, weil die Instanz nicht mehr existiert. Bitte klären, ob der Export in den Landesinstanzen angeboten wird; dann reaktivieren.

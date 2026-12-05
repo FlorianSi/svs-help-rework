@@ -4,7 +4,7 @@ title: Einladungen an externe Personen erneut senden oder löschen
 type: anleitung
 topic: raeume
 audience: [lehrende]
-tenants: [dbc, brb, n21]
+tenants: [brb, n21]
 summary: Senden Sie eine offene Einladung an eine externe Person erneut oder löschen Sie sie.
 keywords: [Einladung erneut senden, Einladung löschen, externe Einladung, Registrierung ausstehend, E-Mail nicht angekommen]
 ui_contexts: [room-members]

@@ -4,7 +4,7 @@ title: Externe Personen an einer Videokonferenz teilnehmen lassen
 type: anleitung
 topic: videokonferenzen
 audience: [lehrende]
-tenants: [dbc, brb, n21]
+tenants: [brb, n21]
 summary: "Externe Personen können über den Warteraum an Konferenzen teilnehmen, die in einem Team gestartet werden."
 keywords: ["externe Gäste", "Gäste", "Eltern", "Externe", "Gast einladen", "ohne Konto", "Warteraum"]
 ui_contexts: [video-conference]

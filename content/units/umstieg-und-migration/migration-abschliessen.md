@@ -4,7 +4,7 @@ title: Migration bestätigen und abschließen
 type: anleitung
 topic: umstieg-und-migration
 audience: [admins]
-tenants: [dbc, brb]
+tenants: [brb]
 summary: Bestätigen Sie die Verknüpfungen, damit die Synchronisierung startet und sich alle mit dem zentralen Login anmelden können.
 keywords: [Migration abschließen, Verknüpfung speichern, Transferphase beenden Migration, Sync-Lauf, Zusammenfassung Migration]
 ui_contexts: [administration-migration]

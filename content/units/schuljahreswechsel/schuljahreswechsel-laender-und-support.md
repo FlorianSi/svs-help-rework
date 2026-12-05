@@ -31,6 +31,3 @@ Viele Hinweise gelten in der Thüringer Schulcloud nicht, weil das Thüringer Sc
 Support: schulcloud-support@thillm.de
 :::
 
-::: tenant dbc
-Support der dBildungscloud: support@dbildungscloud.de
-:::

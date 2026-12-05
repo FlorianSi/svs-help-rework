@@ -4,7 +4,7 @@ title: Fertige Inhalte der Länder importieren
 type: anleitung
 topic: umstieg-und-migration
 audience: [lehrende]
-tenants: [dbc, brb, n21, thr]
+tenants: [brb, n21, thr]
 summary: Die Länder stellen fertige Räume und Materialien bereit, die Sie direkt in Ihre Cloud importieren können.
 keywords: [Inhalte zum Mitnehmen, Kurse importieren, Startpaket, Vorlagen, Import-Link, Kurs zum Mitnehmen, Materialien importieren]
 ui_contexts: [rooms]
@@ -34,6 +34,3 @@ Das Startpaket der Niedersächsischen Bildungscloud finden Sie hier: https://blo
 Die Inhalte für die Thüringer Schulcloud finden Sie im Schulportal: https://www.schulportal-thueringen.de/thueringer_schulcloud/lehren_und_lernen/kurse_und_inhalte
 :::
 
-::: tenant dbc
-Beispielkurs zum Import: „Chancen und Risiken von KI im Schulkontext“ (CC BY SA 4.0), https://dbildungscloud.de/rooms-overview?import=65qC-dpo9kF_
-:::

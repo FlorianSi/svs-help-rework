@@ -4,7 +4,7 @@ title: Als externe Person an einer Videokonferenz teilnehmen
 type: anleitung
 topic: videokonferenzen
 audience: [alle]
-tenants: [dbc, brb, n21]
+tenants: [brb, n21]
 summary: "Als Gast warten Sie im Warteraum, bis die Moderation Sie zur Konferenz zulässt."
 keywords: ["Gast", "externe Person", "Warteraum", "Wartebereich für Gäste", "an Videokonferenz teilnehmen", "ohne Anmeldung"]
 ui_contexts: [video-conference]

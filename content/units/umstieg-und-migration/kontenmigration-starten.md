@@ -4,7 +4,7 @@ title: Kontenmigration starten und Zuordnung prüfen
 type: anleitung
 topic: umstieg-und-migration
 audience: [admins]
-tenants: [dbc, brb]
+tenants: [brb]
 summary: Starten Sie die Kontenmigration, prüfen Sie die automatische Zuordnung und ergänzen Sie fehlende Verknüpfungen von Hand.
 keywords: [Kontenmigration starten, Konten zuordnen, Zuordnung prüfen, manuell verknüpfen, Stift-Symbol, Verknüpfung speichern, Migrationsmodus]
 ui_contexts: [administration-migration]

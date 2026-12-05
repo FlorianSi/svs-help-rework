@@ -14,6 +14,13 @@ const byType = computed(() => {
 const avgWords = computed(() => Math.round(c.units.reduce((n, u) => n + u.words, 0) / Math.max(1, c.units.length)));
 const withContext = computed(() => c.units.filter((u) => u.ui_contexts.length).length);
 
+const tenantStats = computed(() => {
+	const only = (t: string) => c.units.filter((u) => u.tenants.length === 1 && u.tenants[0] === t).length;
+	const shared = c.units.filter((u) => !u.tenants.includes("all") && u.tenants.length > 1).length;
+	const blocks = c.units.filter((u) => u.html.includes("tenant-block")).length;
+	return { brb: only("brb"), n21: only("n21"), thr: only("thr"), shared, blocks, all: c.units.filter((u) => u.tenants.includes("all")).length };
+});
+
 const principles = [
 	{ icon: "mdiMagnify", title: "Suchen statt blättern", text: "Die Suche ist der Haupteingang: sofort, fehlertolerant, mit Alltagsbegriffen und alten Namen (Kurs, Team, Lern-Store)." },
 	{ icon: "mdiLayersOutline", title: "Eine Frage – eine Seite", text: "Statt langer Sammelartikel kleine Einheiten mit genau einer Aufgabe oder Antwort. Übersichten entstehen automatisch." },
@@ -100,6 +107,25 @@ status: entwurf
 					</p>
 				</div>
 			</div>
+		</section>
+
+		<section class="mb-10">
+			<h2 class="text-h5 font-weight-bold mb-2">Eine Hilfe, die sich an das Bundesland anpasst</h2>
+			<p class="mb-4" style="max-width: 75ch">
+				Die Plattform wird in mehreren Ländern betrieben, und vieles unterscheidet sich: Support-Adressen, Fristen im Schuljahreswechsel, Anmeldesysteme,
+				Einverständniserklärungen. Bisher gab es dafür eine gemeinsame Hilfe mit Hinweisen wie „in Brandenburg …, in Niedersachsen …“. Hier sieht jede Instanz
+				nur das, was für sie gilt.
+			</p>
+			<table class="types decisions">
+				<tbody>
+					<tr><td><strong>Wie</strong></td><td>Jede Einheit und jeder Absatz trägt eine Länderangabe im Markdown (<code>tenants: [brb, n21]</code> bzw. ein Block <code>::: tenant thr</code>). Gibt es keine Angabe, gilt der Inhalt für alle.</td></tr>
+					<tr><td><strong>Woher kommt die Instanz</strong></td><td>Im Produkt aus der Domain bzw. dem Login. Nutzende wählen nichts aus. Die Auswahl oben in der dunklen Leiste gibt es nur im Prototyp, um die Unterschiede zu zeigen.</td></tr>
+					<tr><td><strong>Wirkung</strong></td><td>Suche, Themenlisten, Problemlöser und In-App-Hilfe zeigen nur Passendes. Die Produktbezeichnung im Kopf passt sich an. Optisch sind alle drei Instanzen gleich.</td></tr>
+					<tr><td><strong>Im Prototyp</strong></td><td>{{ tenantStats.all }} Einheiten gelten für alle. Nur für ein Land: Brandenburg {{ tenantStats.brb }}, Niedersachsen {{ tenantStats.n21 }}, Thüringen {{ tenantStats.thr }}. Für mehrere Länder: {{ tenantStats.shared }}. Landesspezifische Absätze in {{ tenantStats.blocks }} Einheiten.</td></tr>
+					<tr><td><strong>Ausprobieren</strong></td><td>Wechseln Sie oben die Instanz und öffnen Sie <a href="#schuljahreswechsel-laender-und-support">Länderspezifische Hilfen zum Schuljahreswechsel</a>: Je Instanz erscheint nur der eigene Absatz.</td></tr>
+					<tr><td><strong>Nutzen</strong></td><td>Keine Verwirrung durch Hinweise auf andere Länder, kürzere Seiten, und neue Instanzen lassen sich ergänzen, ohne Texte zu kopieren.</td></tr>
+				</tbody>
+			</table>
 		</section>
 
 		<section class="mb-10">

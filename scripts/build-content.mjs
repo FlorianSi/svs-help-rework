@@ -304,6 +304,7 @@ if (fs.existsSync(GUIDES_DIR))
 const home = yaml.parse(fs.readFileSync(path.join(CONTENT, "home.yml"), "utf8"));
 for (const [aud, list] of Object.entries(home.top_tasks)) for (const uid of list) if (!ids.has(uid)) warn("home.yml", `top_tasks.${aud}: unbekannte Einheit ${uid}`);
 home.top_problems = (home.top_problems ?? []).filter((x) => ids.has(x));
+for (const g of home.topic_groups ?? []) for (const t of g.topics) if (!topicIds.includes(t)) err("home.yml", `topic_groups: unbekanntes Thema ${t}`);
 home.top_tasks = Object.fromEntries(Object.entries(home.top_tasks).map(([k, l]) => [k, l.filter((x) => ids.has(x))]));
 if (errors.length) {
 	errors.forEach((e) => console.log(e));

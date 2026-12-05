@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import UnitCard from "@/components/UnitCard.vue";
 import UnitContent from "@/components/UnitContent.vue";
 import { go, useHelp } from "@/composables/useHelp";
 import { AUDIENCE_META, TENANT_META, TYPE_META } from "@/help-core/types";
@@ -11,9 +10,6 @@ const { repo, tenant, search, audience } = useHelp();
 const unit = computed(() => repo.unit(props.unitId)!);
 const topic = computed(() => repo.topic(unit.value.topic)!);
 const siblings = computed(() => repo.siblings(unit.value, tenant.value));
-const idx = computed(() => siblings.value.findIndex((u) => u.id === unit.value.id));
-const prev = computed(() => siblings.value[idx.value - 1]);
-const next = computed(() => siblings.value[idx.value + 1]);
 const related = computed(() => repo.related(unit.value, tenant.value));
 /** Ergänzt fehlende Querverweise automatisch über die Suche (auch themenübergreifend). */
 const similar = computed(() => {
@@ -23,8 +19,10 @@ const similar = computed(() => {
 		.search(q, { tenant: tenant.value, audience: audience.value, limit: 12 })
 		.map((h) => h.unit)
 		.filter((u) => !exclude.has(u.id))
-		.slice(0, Math.max(0, 4 - Math.min(related.value.length, 2)));
+		.slice(0, 4);
 });
+/** Eine Liste: redaktionelle Querverweise zuerst, automatisch ähnliche füllen auf (max. 4). */
+const further = computed(() => [...related.value, ...similar.value].slice(0, 4));
 const contexts = computed(() => unit.value.ui_contexts.map((c) => repo.content.ui_contexts[c]?.label).filter(Boolean));
 const notInTenant = computed(() => !unit.value.tenants.includes("all") && !unit.value.tenants.includes(tenant.value));
 const tenantLabels = computed(() => unit.value.tenants.filter((t) => t !== "all").map((t) => TENANT_META[t as keyof typeof TENANT_META]?.label));
@@ -69,16 +67,12 @@ async function copyLink() {
 
 		<article class="unit-main">
 			<v-breadcrumbs :items="crumbs" class="px-0 pt-0" density="compact" />
-			<div class="d-flex flex-wrap ga-2 mb-3">
-				<v-chip size="small" color="primary" variant="tonal" :prepend-icon="icon(TYPE_META[unit.type].icon)">{{ TYPE_META[unit.type].label }}</v-chip>
-				<v-chip v-for="a in unit.audience" :key="a" size="small" variant="outlined" :prepend-icon="icon(AUDIENCE_META[a].icon)">
-					{{ AUDIENCE_META[a].label }}
-				</v-chip>
-				<v-chip v-if="unit.steps_time" size="small" variant="text" :prepend-icon="icon('mdiClockOutline')">{{ unit.steps_time }}</v-chip>
-				<v-chip v-if="tenantLabels.length" size="small" variant="text" :prepend-icon="icon('mdiMapMarkerOutline')">
-					Nur {{ tenantLabels.join(", ") }}
-				</v-chip>
-			</div>
+			<p class="meta-line">
+				<span>{{ TYPE_META[unit.type].label }}</span>
+				<span>für {{ unit.audience.map((a) => AUDIENCE_META[a].label).join(", ") }}</span>
+				<span v-if="unit.steps_time">ca. {{ unit.steps_time }}</span>
+				<span v-if="tenantLabels.length">nur {{ tenantLabels.join(", ") }}</span>
+			</p>
 			<h1 class="unit-title">{{ unit.title }}</h1>
 			<p class="unit-lead">{{ unit.summary }}</p>
 
@@ -109,30 +103,18 @@ async function copyLink() {
 				</div>
 			</v-card>
 
-			<nav class="pager mt-6" aria-label="Vorherige und nächste Hilfe">
-				<a v-if="prev" :href="`#${prev.id}`" class="unit-link pager-item">
-					<span class="text-caption muted d-flex align-center ga-1"><v-icon :icon="icon('mdiArrowLeft')" size="14" /> Vorherige</span>
-					<span class="font-weight-bold">{{ prev.title }}</span>
-				</a>
-				<span v-else />
-				<a v-if="next" :href="`#${next.id}`" class="unit-link pager-item text-right">
-					<span class="text-caption muted d-flex align-center justify-end ga-1">Nächste <v-icon :icon="icon('mdiArrowRight')" size="14" /></span>
-					<span class="font-weight-bold">{{ next.title }}</span>
-				</a>
-			</nav>
 
-			<section v-if="related.length" class="mt-8" aria-labelledby="h-rel">
-				<h2 id="h-rel" class="text-h6 font-weight-bold mb-3">Das könnte als Nächstes helfen</h2>
-				<div class="grid-tight">
-					<UnitCard v-for="r in related" :key="r.id" :unit="r" />
-				</div>
-			</section>
 
-			<section v-if="similar.length" class="mt-8" aria-labelledby="h-sim">
-				<h2 id="h-sim" class="text-h6 font-weight-bold mb-3">Ähnliche Hilfen</h2>
-				<div class="d-flex flex-column ga-2" style="max-width: var(--content-max-width)">
-					<UnitCard v-for="r in similar" :key="r.id" :unit="r" :topic-title="repo.topic(r.topic)?.title" dense />
-				</div>
+			<section v-if="further.length" class="mt-8" aria-labelledby="h-further">
+				<h2 id="h-further" class="text-h6 font-weight-bold mb-2">Weiterführend</h2>
+				<ul class="further">
+					<li v-for="r in further" :key="r.id">
+						<a :href="`#${r.id}`" class="further-link">
+							<span class="font-weight-bold">{{ r.title }}</span>
+							<span class="text-body-2 muted">{{ r.summary }}</span>
+						</a>
+					</li>
+				</ul>
 			</section>
 
 			<details class="meta mt-8 text-body-2">
@@ -222,27 +204,40 @@ export default { computed: { document: () => document } };
 	color: rgb(var(--v-theme-primary));
 	font-weight: 700;
 }
+.meta-line {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 0;
+	font-size: 0.9rem;
+	color: rgba(var(--v-theme-on-surface), 0.72);
+	margin-bottom: 6px;
+}
+.meta-line span:not(:last-child)::after {
+	content: "·";
+	margin: 0 8px;
+	opacity: 0.6;
+}
+.further {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	max-width: var(--content-max-width);
+}
+.further-link {
+	display: flex;
+	flex-direction: column;
+	padding: 10px 0;
+	border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.1);
+	text-decoration: none;
+	color: rgb(var(--v-theme-on-surface));
+}
+.further-link:hover .font-weight-bold {
+	color: rgb(var(--v-theme-primary));
+	text-decoration: underline;
+}
 .feedback {
 	border: 1px solid rgba(var(--v-theme-on-surface), 0.1);
 	max-width: var(--content-max-width);
-}
-.pager {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 16px;
-	max-width: var(--content-max-width);
-}
-.pager-item {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	padding: 12px 14px;
-	border-radius: 8px;
-	border: 1px solid rgba(var(--v-theme-on-surface), 0.1);
-	background: rgb(var(--v-theme-surface));
-}
-.pager-item:hover {
-	border-color: rgb(var(--v-theme-primary));
 }
 .meta summary {
 	cursor: pointer;

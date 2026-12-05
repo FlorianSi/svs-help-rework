@@ -3,6 +3,7 @@ import { useHelp } from "@/composables/useHelp";
 import { TENANT_META, type Tenant } from "@/help-core/types";
 import { icon } from "@/icons";
 import { computed, watch } from "vue";
+import SearchBox from "./components/SearchBox.vue";
 import { useTheme } from "vuetify";
 import ConceptPage from "./pages/ConceptPage.vue";
 import ContactPage from "./pages/ContactPage.vue";
@@ -21,6 +22,7 @@ watch(tenant, syncTheme, { immediate: true });
 const tenants = Object.entries(TENANT_META).map(([value, m]) => ({ value: value as Tenant, title: m.label }));
 const product = computed(() => TENANT_META[tenant.value].product);
 const isDemo = computed(() => view.value.name === "demo");
+const showHeaderSearch = computed(() => !["home", "search", "demo", "concept"].includes(view.value.name));
 
 watch(
 	view,
@@ -34,6 +36,24 @@ watch(
 
 <template>
 	<v-app>
+		<!-- Leiste nur für den Prototyp: gehört nicht zum Produkt -->
+		<v-system-bar class="proto-bar" height="40" window>
+			<span class="proto-tag d-none d-sm-inline">Prototyp</span>
+			<span class="d-none d-md-inline proto-note">Inhalte KI-gestützt erstellt, noch nicht fachlich geprüft</span>
+			<v-spacer />
+			<nav class="proto-links" aria-label="Prototyp">
+				<a href="#" :class="{ on: !isDemo && view.name !== 'concept' }">Hilfe<span class="d-none d-sm-inline">bereich</span></a>
+				<a href="#demo" :class="{ on: isDemo }"><span class="d-none d-sm-inline">In-App-</span>Demo</a>
+				<a href="#konzept" :class="{ on: view.name === 'concept' }">Konzept</a>
+			</nav>
+			<label class="proto-tenant">
+				<span class="d-none d-sm-inline">Instanz</span>
+				<select v-model="tenant" aria-label="Instanz / Bundesland (Prototyp)">
+					<option v-for="t in tenants" :key="t.value" :value="t.value">{{ t.title }}</option>
+				</select>
+			</label>
+		</v-system-bar>
+
 		<v-app-bar flat color="surface" border="b" height="64">
 			<div class="appbar">
 				<a href="#" class="brand" aria-label="Zur Startseite des Hilfebereichs">
@@ -43,38 +63,18 @@ watch(
 						<span class="d-block text-caption muted brand-sub">{{ product }}</span>
 					</span>
 				</a>
-				<nav class="d-none d-md-flex ga-1 ml-6" aria-label="Hauptnavigation">
-					<v-btn variant="text" href="#">Start</v-btn>
-					<v-btn variant="text" href="#loesen-anmeldung">Problem lösen</v-btn>
-					<v-btn variant="text" href="#kontakt">Kontakt</v-btn>
-				</nav>
-				<v-spacer />
-				<div class="proto-controls">
-					<v-btn :variant="isDemo ? 'flat' : 'tonal'" color="primary" href="#demo" :prepend-icon="icon('mdiMonitorDashboard')" class="d-none d-sm-flex">
-						In-App-Demo
-					</v-btn>
-					<v-btn variant="text" href="#konzept" :prepend-icon="icon('mdiFileTreeOutline')" class="d-none d-lg-flex">Konzept</v-btn>
-					<v-select
-						v-model="tenant"
-						:items="tenants"
-						density="compact"
-						variant="outlined"
-						hide-details
-						label="Instanz"
-						:prepend-inner-icon="icon('mdiMapMarkerOutline')"
-						class="tenant-select"
-						aria-label="Instanz / Bundesland wählen (Prototyp)"
-					/>
+				<!-- Suche auf allen Unterseiten: neu suchen, ohne zur Startseite zurückzumüssen -->
+				<div v-if="showHeaderSearch" class="header-search d-none d-md-block">
+					<SearchBox :key="view.name" :placeholder="'Hilfe durchsuchen'" />
 				</div>
+				<v-spacer />
+				<v-btn v-if="showHeaderSearch" class="d-md-none" :icon="icon('mdiMagnify')" variant="text" href="#suche" aria-label="Suchen" />
+				<v-btn variant="text" href="#kontakt" :prepend-icon="icon('mdiEmailOutline')">Kontakt</v-btn>
 			</div>
 		</v-app-bar>
 
 		<v-main>
-			<div class="proto-banner">
-				<span class="d-none d-sm-inline">Prototyp · Inhalte KI-gestützt aus der bisherigen Dokumentation erstellt und noch nicht fachlich geprüft.</span>
-				<span class="d-sm-none">Prototyp · Inhalte noch nicht fachlich geprüft.</span>
-				{{ " " }}<a href="#konzept">Mehr zum Konzept</a>
-			</div>
+
 			<HomePage v-if="view.name === 'home'" />
 			<TopicPage v-else-if="view.name === 'topic'" :key="view.topic" :topic-id="view.topic" />
 			<UnitPage v-else-if="view.name === 'unit'" :key="view.id" :unit-id="view.id" />
@@ -134,27 +134,68 @@ watch(
 .brand-sub {
 	line-height: 1.2;
 }
-.proto-controls {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-}
-.tenant-select {
-	width: 190px;
-	flex: none;
-}
-.proto-banner {
-	background: rgb(var(--v-theme-primary-lighten));
-	color: rgb(var(--v-theme-on-surface));
+.proto-bar {
+	background: #2b3138 !important;
+	color: #fff !important;
 	font-size: 0.85rem;
-	text-align: center;
-	padding: 6px 16px;
+	gap: 14px;
+	padding: 0 clamp(12px, 2vw, 24px) !important;
+}
+.proto-tag {
+	font-weight: 700;
+	background: rgba(255, 255, 255, 0.14);
+	padding: 2px 8px;
+	border-radius: 4px;
+}
+.proto-note {
+	opacity: 0.8;
+}
+.proto-links {
+	display: flex;
+	gap: 14px;
+	white-space: nowrap;
 }
 @media (max-width: 600px) {
-	.tenant-select {
-		width: 130px;
+	.proto-bar {
+		gap: 10px;
 	}
-	.brand-sub {
+	.proto-links {
+		gap: 10px;
+	}
+}
+.proto-links a {
+	color: #fff;
+	opacity: 0.8;
+	text-decoration: none;
+}
+.proto-links a.on,
+.proto-links a:hover {
+	opacity: 1;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+.proto-tenant {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.proto-tenant select {
+	color: #fff;
+	background: rgba(255, 255, 255, 0.12);
+	border: 1px solid rgba(255, 255, 255, 0.3);
+	border-radius: 6px;
+	padding: 3px 6px;
+	font: inherit;
+}
+.proto-tenant option {
+	color: #000;
+}
+.header-search {
+	flex: 0 1 460px;
+	margin-left: 32px;
+}
+@media (max-width: 600px) {
+		.brand-sub {
 		display: none !important;
 	}
 }

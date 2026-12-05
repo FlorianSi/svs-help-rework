@@ -44,6 +44,8 @@ export interface HelpTopic {
 	id: string;
 	title: string;
 	description: string;
+	/** Stichworte für die Startseite – zeigen, was sich hinter dem Thema verbirgt */
+	teaser?: string;
 	icon: string;
 }
 
@@ -82,7 +84,11 @@ export interface HelpContent {
 	units: HelpUnit[];
 	legacy_redirects: Record<string, string>;
 	guides: HelpGuide[];
-	home: { top_tasks: Partial<Record<Audience, string[]>>; top_problems: string[] };
+	home: {
+		top_tasks: Partial<Record<Audience, string[]>>;
+		top_problems: string[];
+		topic_groups: { title: string; description: string; topics: string[] }[];
+	};
 	stats: { units: number; archived: number; reviewed: number; images: number };
 }
 

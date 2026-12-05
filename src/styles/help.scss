@@ -135,7 +135,8 @@ a {
 	}
 	img {
 		display: block;
-		max-width: 100%;
+		/* Screenshots stützen den Schritt, sie sind nicht die Hauptsache: begrenzt, Details per Klick (Vergrößerung) */
+		max-width: min(100%, 560px);
 		height: auto;
 		border-radius: 8px;
 		border: 1px solid rgba(var(--v-theme-on-surface), 0.12);

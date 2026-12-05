@@ -103,6 +103,23 @@ status: entwurf
 		</section>
 
 		<section class="mb-10">
+			<h2 class="text-h5 font-weight-bold mb-2">Warum die Startseite so aufgebaut ist</h2>
+			<p class="mb-4" style="max-width: 75ch">Jedes Element hat eine Aufgabe für eine bestimmte Situation der Besuchenden. Ausführlich begründet in <code>docs/DESIGN_DECISIONS.md</code>.</p>
+			<table class="types decisions">
+				<thead>
+					<tr><th>Situation</th><th>Element</th><th>Warum so</th></tr>
+				</thead>
+				<tbody>
+					<tr><td>Ich habe eine konkrete Frage</td><td>Große Suche</td><td>Die eine Hauptaktion – sofort, fehlertolerant, versteht Alltags- und Altbegriffe.</td></tr>
+					<tr><td>Ich will nur, was mich betrifft</td><td>Rollenwahl unter der Suche</td><td>Sichtbarer Zustand neben dem, was er verändert: Suche, Abkürzungen, Themen. Standard „Alle“.</td></tr>
+					<tr><td>Ich brauche das, was alle brauchen</td><td>„Häufig gesucht“</td><td>Fünf Abkürzungen je Rolle; für Neue steht der Einstieg vorne.</td></tr>
+					<tr><td>Ich schaue mich um</td><td>Themen in drei Gruppen</td><td>Gruppen entsprechen den Rollen; Kurzbeschreibungen zeigen, was sich dahinter verbirgt.</td></tr>
+					<tr><td>Etwas funktioniert nicht</td><td>Problem-Band</td><td>Fragt nach dem Symptom statt nach dem Thema; erst Selbsthilfe, dann Kontakt.</td></tr>
+				</tbody>
+			</table>
+		</section>
+
+		<section class="mb-10">
 			<h2 class="text-h5 font-weight-bold mb-4">Pflege und Auslieferung</h2>
 			<div class="flow">
 				<div class="flow-step">

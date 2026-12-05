@@ -9,7 +9,16 @@ const { repo, tenant, audience } = useHelp();
 const topic = computed(() => repo.topic(props.topicId)!);
 const showAll = ref(false);
 const effectiveAudience = computed(() => (showAll.value ? null : audience.value));
-const groups = computed(() => repo.grouped(props.topicId, tenant.value, effectiveAudience.value));
+const filter = ref("");
+const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+/** Filter im Thema: große Themen haben 20+ Anleitungen – filtern ist schneller als scrollen. */
+const groups = computed(() => {
+	const f = norm(filter.value.trim());
+	return repo
+		.grouped(props.topicId, tenant.value, effectiveAudience.value)
+		.map((g) => ({ ...g, units: f ? g.units.filter((u) => norm(`${u.title} ${u.summary} ${u.keywords.join(" ")}`).includes(f)) : g.units }))
+		.filter((g) => g.units.length);
+});
 const total = computed(() => groups.value.reduce((n, g) => n + g.units.length, 0));
 const hidden = computed(() => repo.units({ tenant: tenant.value, topic: props.topicId }).length - total.value);
 const crumbs = computed(() => [
@@ -26,15 +35,27 @@ const crumbs = computed(() => [
 			<p class="muted mb-0">{{ topic.description }}</p>
 		</header>
 
-		<div class="d-flex flex-wrap align-center ga-4 mb-6">
-			<AudiencePicker label="Anzeigen für" />
+		<div class="toolbar">
+			<v-text-field
+				v-model="filter"
+				:prepend-inner-icon="icon('mdiFilterVariant')"
+				:placeholder="`In „${topic.title}“ filtern`"
+				hide-details
+				clearable
+				density="compact"
+				class="topic-filter"
+				:aria-label="`In ${topic.title} filtern`"
+			/>
+			<AudiencePicker />
 			<v-chip v-if="hidden > 0 && !showAll" variant="text" :prepend-icon="icon('mdiFilterVariant')" @click="showAll = true">
 				{{ hidden }} weitere für andere Rollen einblenden
 			</v-chip>
 			<v-chip v-if="showAll && audience" variant="text" @click="showAll = false">Nur passende anzeigen</v-chip>
 		</div>
 
-		<p v-if="!groups.length" class="muted">Für diese Auswahl gibt es hier noch keine Hilfen.</p>
+		<p v-if="!groups.length" class="muted">
+			Keine passenden Hilfen in diesem Thema. <a href="#suche">In allen Themen suchen</a>
+		</p>
 		<section v-for="g in groups" :key="g.type" class="group">
 			<h2 class="group-title">
 				{{ g.group }} <span class="muted font-weight-regular">({{ g.units.length }})</span>
@@ -56,7 +77,7 @@ const crumbs = computed(() => [
 
 <style scoped>
 .topic-page {
-	max-width: 960px;
+	max-width: 860px;
 }
 .topic-h1 {
 	font-size: clamp(1.75rem, 3vw, 2.2rem);
@@ -76,8 +97,16 @@ const crumbs = computed(() => [
 	padding: 0;
 	margin: 0;
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	column-gap: 40px;
+}
+.toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 24px;
+	margin-bottom: 28px;
+}
+.topic-filter {
+	flex: 0 1 320px;
 }
 .unit-row {
 	display: flex;
@@ -104,7 +133,7 @@ const crumbs = computed(() => [
 	font-size: 0.9rem;
 	color: rgba(var(--v-theme-on-surface), 0.72);
 	display: -webkit-box;
-	-webkit-line-clamp: 1;
+	-webkit-line-clamp: 2;
 	-webkit-box-orient: vertical;
 	overflow: hidden;
 }
@@ -119,9 +148,5 @@ const crumbs = computed(() => [
 .unit-row:hover .unit-chevron {
 	transform: translateX(3px);
 }
-@media (max-width: 760px) {
-	.unit-list {
-		grid-template-columns: minmax(0, 1fr);
-	}
-}
+
 </style>

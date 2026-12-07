@@ -4,17 +4,18 @@
  * Wirkung: Suchreihenfolge, „Häufig gesucht“ und Themenlisten passen sich an. Standard: „Alle“.
  */
 import { useHelp } from "@/composables/useHelp";
-import { AUDIENCE_META, type Audience } from "@/help-core/types";
+import type { Audience } from "@/help-core/types";
+import { audienceLabel, t } from "@/i18n";
 
-withDefaults(defineProps<{ label?: string; center?: boolean }>(), { label: "Hilfe für" });
+const props = defineProps<{ label?: string; center?: boolean }>();
 const { audience } = useHelp();
 const options: (Audience | null)[] = [null, "lernende", "lehrende", "schulleitung", "admins"];
-const labelOf = (a: Audience | null) => (a ? AUDIENCE_META[a].label : "Alle");
+const labelOf = (a: Audience | null) => audienceLabel(a ?? "alle");
 </script>
 
 <template>
-	<div class="role-picker" :class="{ center }" role="radiogroup" :aria-label="label">
-		<span class="rp-label">{{ label }}:</span>
+	<div class="role-picker" :class="{ center }" role="radiogroup" :aria-label="label ?? t('audience.label')">
+		<span class="rp-label">{{ label ?? t("audience.label") }}:</span>
 		<button
 			v-for="a in options"
 			:key="a ?? 'alle'"

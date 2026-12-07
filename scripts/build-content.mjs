@@ -6,10 +6,17 @@
  *   node scripts/build-content.mjs --ai      → zusätzlich KI-Export nach ai-export/ (help-chunks.jsonl, llms.txt, llms-full.txt)
  *   node scripts/build-content.mjs --check   → nur validieren (Fehler → Exit-Code 1)
  *   node scripts/build-content.mjs --check --topic raeume   → nur ein Thema prüfen (Links in andere Themen werden toleriert)
+ *   node scripts/build-content.mjs --scaffold en raum-erstellen → Gerüst einer Übersetzung (Anker + Quell-Hash) ausgeben
+ *
+ * Mehrsprachigkeit: Deutsch ist die Quelle (content/units). Übersetzungen liegen unter content/i18n/<sprache>/
+ * (units/<thema>/<id>.md, topics.yml, ui-contexts.yml, home.yml, guides/*.yml) und enthalten nur Texte –
+ * Typ, Zielgruppe, Mandanten, Verknüpfungen und Anker erben sie vom deutschen Original. Fehlt eine Übersetzung,
+ * zeigt der Hilfebereich den deutschen Text (Rückfall).
  *
  * Das erzeugte JSON ist der Vertrag zwischen Redaktion und allen Oberflächen
  * (eigenständige Hilfeseite, In-App-Hilfe im nuxt-client, später ggf. API).
  */
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,11 +34,13 @@ const OUT_DIR = path.join(ROOT, "src", "generated");
 const OUT_AI = path.join(ROOT, "ai-export");
 const OUT_IMG = path.join(ROOT, "public", "help-img");
 const OUT_DOC = path.join(ROOT, "public", "help-docs");
+const I18N_DIR = path.join(CONTENT, "i18n");
 
 const args = process.argv.slice(2);
 const CHECK_ONLY = args.includes("--check");
 const AI_EXPORT = args.includes("--ai");
 const ONLY_TOPIC = args.includes("--topic") ? args[args.indexOf("--topic") + 1] : null;
+const SCAFFOLD = args.includes("--scaffold") ? args.slice(args.indexOf("--scaffold") + 1, args.indexOf("--scaffold") + 3) : null;
 
 const topics = yaml.parse(fs.readFileSync(path.join(CONTENT, "topics.yml"), "utf8"));
 const uiContexts = yaml.parse(fs.readFileSync(path.join(CONTENT, "ui-contexts.yml"), "utf8"));
@@ -103,6 +112,7 @@ md.core.ruler.push("heading_ids", (state) => {
 
 // GitHub-Callouts: > [!TIP] …
 const CALLOUTS = { NOTE: "Hinweis", TIP: "Tipp", IMPORTANT: "Wichtig", WARNING: "Achtung", CAUTION: "Vorsicht" };
+const CALLOUT_LABELS = { en: { NOTE: "Note", TIP: "Tip", IMPORTANT: "Important", WARNING: "Warning", CAUTION: "Caution" } };
 md.core.ruler.after("block", "callouts", (state) => {
 	const toks = state.tokens;
 	for (let i = 0; i < toks.length; i++) {
@@ -113,7 +123,7 @@ md.core.ruler.after("block", "callouts", (state) => {
 		if (!m) continue;
 		const kind = m[1].toLowerCase();
 		toks[i].attrSet("class", `callout callout--${kind}`);
-		toks[i].attrSet("data-label", CALLOUTS[m[1]]);
+		toks[i].attrSet("data-label", (CALLOUT_LABELS[state.env.locale] ?? CALLOUTS)[m[1]]);
 		inline.content = inline.content.slice(m[0].length);
 		if (inline.children?.length) {
 			const first = inline.children[0];
@@ -162,6 +172,9 @@ const errors = [];
 const warnings = [];
 const err = (f, m) => errors.push(`✖ ${f}: ${m}`);
 const warn = (f, m) => warnings.push(`⚠ ${f}: ${m}`);
+
+/** Fingerabdruck des deutschen Originals – Übersetzungen merken sich ihn, so fällt auf, wenn die Quelle sich ändert */
+const sourceHash = (fm, body) => crypto.createHash("sha1").update(JSON.stringify([fm.title, fm.summary, body])).digest("hex").slice(0, 8);
 
 // ---------- Einlesen ----------
 const files = [];
@@ -234,7 +247,7 @@ for (const file of files) {
 	const headings = env.headings || [];
 	for (const a of env.duplicateAnchors || []) err(rel, `fester Anker {#${a}} doppelt vergeben`);
 
-	units.push({ fm, body, rel, unitLinks, words, headings });
+	units.push({ fm, body, rel, unitLinks, words, headings, hash: sourceHash(fm, body) });
 }
 
 // Querverweise prüfen
@@ -256,6 +269,186 @@ if (!ONLY_TOPIC)
 		[DOC_SRC, usedDocs, "docs"],
 	])
 		if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (!used.has(f)) warn(`content/assets/${kind}/${f}`, "wird von keiner Einheit verwendet – löschen");
+
+// Geführte Problemlöser (Entscheidungsbäume) & kuratierte Startseite
+const guides = [];
+const GUIDES_DIR = path.join(CONTENT, "guides");
+if (fs.existsSync(GUIDES_DIR))
+	for (const f of fs.readdirSync(GUIDES_DIR).filter((f) => f.endsWith(".yml"))) {
+		const g = yaml.parse(fs.readFileSync(path.join(GUIDES_DIR, f), "utf8"));
+		for (const [nid, n] of Object.entries(g.nodes))
+			for (const o of n.options ?? []) {
+				if (o.next && !g.nodes[o.next]) err(`guides/${f}`, `Knoten ${nid}: unbekanntes Ziel ${o.next}`);
+				for (const uid of o.units ?? []) if (!ids.has(uid)) err(`guides/${f}`, `Knoten ${nid}: unbekannte Einheit ${uid}`);
+			}
+		guides.push(g);
+	}
+const home = yaml.parse(fs.readFileSync(path.join(CONTENT, "home.yml"), "utf8"));
+for (const [aud, list] of Object.entries(home.top_tasks)) for (const uid of list) if (!ids.has(uid)) warn("home.yml", `top_tasks.${aud}: unbekannte Einheit ${uid}`);
+home.top_problems = (home.top_problems ?? []).filter((x) => ids.has(x));
+for (const g of home.topic_groups ?? []) {
+	if (!g.id) err("home.yml", `topic_groups „${g.title}“: id fehlt (wird für Übersetzungen und die Rollen-Hervorhebung gebraucht)`);
+	for (const t of g.topics) if (!topicIds.includes(t)) err("home.yml", `topic_groups: unbekanntes Thema ${t}`);
+}
+home.top_tasks = Object.fromEntries(Object.entries(home.top_tasks).map(([k, l]) => [k, l.filter((x) => ids.has(x))]));
+
+
+// ---------- Übersetzungen: einlesen und prüfen ----------
+const UnitI18n = z
+	.object({
+		id: z.string().regex(idRe),
+		title: z.string().min(3).max(90),
+		summary: z.string().min(10).max(180),
+		keywords: z.array(z.string()).default([]),
+		steps_time: z.string().optional(),
+		prerequisites: z.array(z.string()).optional(),
+		status: z.enum(["entwurf", "geprueft"]),
+		updated: z.union([z.date(), z.string()]).transform((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v)),
+		source_hash: z.string().length(8),
+	})
+	.strict();
+
+const listMd = (dir) =>
+	fs.existsSync(dir)
+		? fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listMd(path.join(dir, e.name)) : e.name.endsWith(".md") ? [path.join(dir, e.name)] : []))
+		: [];
+const readYaml = (file) => (fs.existsSync(file) ? yaml.parse(fs.readFileSync(file, "utf8")) : null);
+const tenantLines = (body) => (body.match(/^:::\s*tenant\s+.*$/gm) ?? []).map((l) => l.replace(/\s+/g, " ").trim());
+const mdNums = (body) => /^\s*1\.\s/m.test(body);
+
+/** Je Sprache: geprüfte Übersetzungen (noch ohne HTML – das entsteht nach der Bildverarbeitung) */
+const translations = {};
+const locales = fs.existsSync(I18N_DIR) ? fs.readdirSync(I18N_DIR, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name) : [];
+for (const loc of locales) {
+	const dir = path.join(I18N_DIR, loc);
+	const T = (translations[loc] = { units: [], topics: {}, ui_contexts: {}, topic_groups: {}, guides: {} });
+
+	for (const file of listMd(path.join(dir, "units"))) {
+		const rel = path.relative(ROOT, file);
+		let parsed;
+		try {
+			parsed = matter(fs.readFileSync(file, "utf8"));
+		} catch (e) {
+			err(rel, `Frontmatter nicht lesbar: ${e.message}`);
+			continue;
+		}
+		const res = UnitI18n.safeParse(parsed.data);
+		if (!res.success) {
+			for (const issue of res.error.issues) err(rel, `Frontmatter ${issue.path.join(".")}: ${issue.message}`);
+			continue;
+		}
+		const fm = res.data;
+		const orig = units.find((x) => x.fm.id === fm.id);
+		if (!orig) {
+			err(rel, `zu ${fm.id} gibt es keine deutsche Einheit`);
+			continue;
+		}
+		if (path.basename(file, ".md") !== fm.id) err(rel, `Dateiname muss ${fm.id}.md sein`);
+		if (path.basename(path.dirname(file)) !== orig.fm.topic) err(rel, `liegt nicht im Ordner des Themas ${orig.fm.topic}`);
+		const body = parsed.content.trim();
+
+		// Abschnitte: gleiche Anker in gleicher Reihenfolge wie im Original (Links und Deep-Links bleiben sprachübergreifend gültig)
+		const env = { locale: loc };
+		md.parse(body, env);
+		const headings = env.headings || [];
+		const want = orig.headings.map((h) => `${h.level}:${h.id}`);
+		const have = headings.map((h) => `${h.level}:${h.id}`);
+		if (want.join("|") !== have.join("|"))
+			err(rel, `Abschnitte/Anker weichen vom Original ab. Erwartet: ${orig.headings.map((h) => "#".repeat(h.level) + " … {#" + h.id + "}").join(" · ") || "keine"}`);
+		if (tenantLines(body).join("|") !== tenantLines(orig.body).join("|")) err(rel, "::: tenant-Blöcke weichen vom Original ab (gleiche Mandanten, gleiche Reihenfolge)");
+		const pre = (fm.prerequisites ?? []).length;
+		if (pre !== (orig.fm.prerequisites ?? []).length) warn(rel, `Voraussetzungen: ${pre} statt ${(orig.fm.prerequisites ?? []).length} wie im Original`);
+		if (orig.fm.steps_time && !fm.steps_time) warn(rel, "steps_time fehlt (Original hat eine Zeitangabe)");
+		if (orig.fm.type === "anleitung" && mdNums(orig.body) && !mdNums(body)) warn(rel, "Anleitung ohne nummerierte Schritte");
+		if (/docs\.dbildungscloud\.de|confluence/i.test(body)) warn(rel, "Verweis auf Confluence/docs.dbildungscloud.de");
+		if (/!\[(Bild|image|)\]\(/i.test(body)) warn(rel, "Bild ohne aussagekräftigen Alt-Text");
+		const imgCount = (s) => (s.match(/!\[[^\]]*\]\(/g) ?? []).length;
+		if (imgCount(body) !== imgCount(orig.body)) warn(rel, `${imgCount(body)} Bilder statt ${imgCount(orig.body)} wie im Original`);
+
+		for (const [, , kind, name] of body.matchAll(/\]\((\.\.\/\.\.\/assets\/(img|docs)\/([^)\s]+))\)/g)) {
+			const f = decodeURIComponent(name);
+			if (!fs.existsSync(path.join(kind === "img" ? IMG_SRC : DOC_SRC, f))) err(rel, `fehlende Datei assets/${kind}/${f}`);
+			else (kind === "img" ? usedImages : usedDocs).add(f);
+		}
+		for (const m of body.matchAll(/\]\(unit:([a-z0-9-]+)(?:#([a-z0-9-]+))?\)/g)) {
+			const target = units.find((x) => x.fm.id === m[1]);
+			if (!target) err(rel, `Link auf unbekannte Einheit unit:${m[1]}`);
+			else if (m[2] && !target.headings.some((h) => h.id === m[2])) err(rel, `Link unit:${m[1]}#${m[2]}: Abschnitt gibt es nicht`);
+		}
+		const words = body.replace(/!\[[^\]]*\]\([^)]*\)/g, "").split(/\s+/).filter(Boolean).length;
+		const stale = fm.source_hash !== orig.hash;
+		if (stale) warn(rel, `Quelle hat sich geändert – Übersetzung prüfen, dann source_hash: ${orig.hash} setzen`);
+		T.units.push({ fm, body, orig, words, stale, headings });
+	}
+
+	const topicsT = readYaml(path.join(dir, "topics.yml")) ?? {};
+	for (const [id, v] of Object.entries(topicsT)) {
+		if (!topicIds.includes(id)) err(`i18n/${loc}/topics.yml`, `unbekanntes Thema ${id}`);
+		else if (!v?.title || !v?.description) err(`i18n/${loc}/topics.yml`, `${id}: title und description sind Pflicht`);
+	}
+	T.topics = topicsT;
+	const ctxT = readYaml(path.join(dir, "ui-contexts.yml")) ?? {};
+	for (const id of Object.keys(ctxT)) if (!uiContexts[id]) err(`i18n/${loc}/ui-contexts.yml`, `unbekannter ui_context ${id}`);
+	T.ui_contexts = ctxT;
+	const homeT = readYaml(path.join(dir, "home.yml")) ?? {};
+	for (const id of Object.keys(homeT.topic_groups ?? {})) if (!(home.topic_groups ?? []).some((g) => g.id === id)) err(`i18n/${loc}/home.yml`, `unbekannte Gruppe ${id}`);
+	T.topic_groups = homeT.topic_groups ?? {};
+	const gdir = path.join(dir, "guides");
+	if (fs.existsSync(gdir))
+		for (const f of fs.readdirSync(gdir).filter((f) => f.endsWith(".yml"))) {
+			const g = yaml.parse(fs.readFileSync(path.join(gdir, f), "utf8"));
+			const orig = guides.find((x) => x.id === g.id);
+			const where = `i18n/${loc}/guides/${f}`;
+			if (!orig) {
+				err(where, `zu ${g.id} gibt es keinen deutschen Problemlöser`);
+				continue;
+			}
+			if (!g.title || !g.summary) err(where, "title und summary sind Pflicht");
+			for (const [nid, n] of Object.entries(orig.nodes)) {
+				const tn = g.nodes?.[nid];
+				if (!tn) {
+					err(where, `Knoten ${nid} fehlt`);
+					continue;
+				}
+				if (n.question && !tn.question) err(where, `Knoten ${nid}: question fehlt`);
+				if ((n.options ?? []).length !== (tn.options ?? []).length) err(where, `Knoten ${nid}: ${(tn.options ?? []).length} statt ${(n.options ?? []).length} Antworten`);
+				(n.options ?? []).forEach((o, i) => {
+					if (!tn.options?.[i]?.label) err(where, `Knoten ${nid}, Antwort ${i + 1}: label fehlt`);
+					if (o.hint && !tn.options?.[i]?.hint) err(where, `Knoten ${nid}, Antwort ${i + 1}: hint fehlt`);
+				});
+			}
+			T.guides[g.id] = g;
+		}
+}
+
+
+// ---------- Gerüst für eine Übersetzung ----------
+if (SCAFFOLD) {
+	const [loc, uid] = SCAFFOLD;
+	const u = units.find((x) => x.fm.id === uid);
+	if (!loc || !u) {
+		console.error(`Aufruf: --scaffold <sprache> <einheit-id>${uid ? `  (Einheit „${uid}“ gibt es nicht)` : ""}`);
+		process.exit(1);
+	}
+	let i = 0;
+	const body = u.body.replace(/^(#{1,6})\s+(.*?)(?:\s*\{#[a-z0-9-]+\})?\s*$/gm, (_, hashes, text) => `${hashes} ${text} {#${u.headings[i++]?.id}}`);
+	const q = (v) => JSON.stringify(v);
+	const fm = [
+		"---",
+		`id: ${u.fm.id}`,
+		`title: ${q(u.fm.title)}`,
+		`summary: ${q(u.fm.summary)}`,
+		`keywords: ${JSON.stringify(u.fm.keywords)}`,
+		...(u.fm.steps_time ? [`steps_time: ${q(u.fm.steps_time)}`] : []),
+		...(u.fm.prerequisites ? ["prerequisites:", ...u.fm.prerequisites.map((x) => `  - ${q(x)}`)] : []),
+		"status: entwurf",
+		`updated: ${new Date().toISOString().slice(0, 10)}`,
+		`source_hash: "${u.hash}"`,
+		"---",
+	].join("\n");
+	console.log(`${fm}\n\n${body}\n`);
+	process.exit(0);
+}
 
 const shown = (list) => (ONLY_TOPIC ? list.filter((l) => l.includes(`/units/${ONLY_TOPIC}/`)) : list);
 const outErrors = shown(errors);
@@ -306,25 +499,31 @@ const toText = (markdown) =>
 		.replace(/\s+/g, " ")
 		.trim();
 
-const index = [];
-const searchTexts = {};
-const htmlByTopic = {};
-const aiChunks = [];
-for (const u of units) {
-	const src = u.body
+/** Markdown → HTML einer Einheit (Bildpfade, Querverweise, Bildmaße); `locale` steuert die Callout-Beschriftungen */
+const renderUnit = (body, locale) => {
+	const src = body
 		.replace(/\]\(\.\.\/\.\.\/assets\/img\/([^)\s]+)\)/g, (_, f) => `](help-img/${webpName(decodeURIComponent(f))})`)
 		.replace(/\]\(\.\.\/\.\.\/assets\/docs\/([^)\s]+)\)/g, (_, f) => `](help-docs/${f})`)
 		// Querverweise: unit:id → #id, unit:id#abschnitt → #id--abschnitt (Abschnitt direkt anspringen)
 		.replace(/\]\(unit:([a-z0-9-]+)(?:#([a-z0-9-]+))?\)/g, (_, id, a) => `](#${id}${a ? "--" + a : ""})`);
-	const env = {};
-	let html = md.render(src, env);
-	html = html
+	const env = { locale };
+	const html = md
+		.render(src, env)
 		.replace(/<img src="([^"]+)" alt="([^"]*)">/g, (_, s, alt) => {
 			const d = dims[s.replace(/^help-img\//, "")];
 			const size = d ? ` width="${d.w}" height="${d.h}"` : "";
 			return `<img src="${s}" alt="${alt}"${size} loading="lazy" decoding="async" data-zoomable>`;
 		})
 		.replace(/<a href="(https?:[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener"');
+	return { html, env };
+};
+
+const index = [];
+const searchTexts = {};
+const htmlByTopic = {};
+const aiChunks = [];
+for (const u of units) {
+	const { html, env } = renderUnit(u.body, "de");
 	(htmlByTopic[u.fm.topic] ??= {})[u.fm.id] = html;
 	searchTexts[u.fm.id] = toText(u.body);
 	index.push({
@@ -363,29 +562,6 @@ for (const u of units) {
 	}
 }
 
-// Geführte Problemlöser (Entscheidungsbäume) & kuratierte Startseite
-const guides = [];
-const GUIDES_DIR = path.join(CONTENT, "guides");
-if (fs.existsSync(GUIDES_DIR))
-	for (const f of fs.readdirSync(GUIDES_DIR).filter((f) => f.endsWith(".yml"))) {
-		const g = yaml.parse(fs.readFileSync(path.join(GUIDES_DIR, f), "utf8"));
-		for (const [nid, n] of Object.entries(g.nodes))
-			for (const o of n.options ?? []) {
-				if (o.next && !g.nodes[o.next]) err(`guides/${f}`, `Knoten ${nid}: unbekanntes Ziel ${o.next}`);
-				for (const uid of o.units ?? []) if (!ids.has(uid)) err(`guides/${f}`, `Knoten ${nid}: unbekannte Einheit ${uid}`);
-			}
-		guides.push(g);
-	}
-const home = yaml.parse(fs.readFileSync(path.join(CONTENT, "home.yml"), "utf8"));
-for (const [aud, list] of Object.entries(home.top_tasks)) for (const uid of list) if (!ids.has(uid)) warn("home.yml", `top_tasks.${aud}: unbekannte Einheit ${uid}`);
-home.top_problems = (home.top_problems ?? []).filter((x) => ids.has(x));
-for (const g of home.topic_groups ?? []) for (const t of g.topics) if (!topicIds.includes(t)) err("home.yml", `topic_groups: unbekanntes Thema ${t}`);
-home.top_tasks = Object.fromEntries(Object.entries(home.top_tasks).map(([k, l]) => [k, l.filter((x) => ids.has(x))]));
-if (errors.length) {
-	errors.forEach((e) => console.log(e));
-	process.exit(1);
-}
-
 // Gestuft ladbares Inhaltspaket: Index sofort, Suchtexte bei der ersten Suche, HTML je Thema beim Öffnen
 fs.rmSync(OUT_DIR, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT_DIR, "html"), { recursive: true });
@@ -409,10 +585,48 @@ write("help-index.json", {
 write("help-search.json", searchTexts);
 for (const [topic, map] of Object.entries(htmlByTopic)) write(`html/${topic}.json`, map);
 
+
+// Übersetzungen: je Sprache ein Overlay (nur Texte), Suchtexte und HTML der übersetzten Einheiten
+const coverage = [];
+for (const [loc, T] of Object.entries(translations)) {
+	const outDir = path.join(OUT_DIR, loc);
+	fs.mkdirSync(path.join(outDir, "html"), { recursive: true });
+	const overlay = { locale: loc, units: {}, topics: T.topics, ui_contexts: T.ui_contexts, topic_groups: T.topic_groups, guides: T.guides };
+	const texts = {};
+	const html = {};
+	for (const { fm, body, orig, words, stale, headings } of T.units) {
+		const r = renderUnit(body, loc);
+		(html[orig.fm.topic] ??= {})[fm.id] = r.html;
+		texts[fm.id] = toText(body);
+		overlay.units[fm.id] = {
+			title: fm.title,
+			summary: fm.summary,
+			keywords: fm.keywords,
+			steps_time: fm.steps_time,
+			prerequisites: fm.prerequisites?.map((x) => md.renderInline(x)),
+			headings: headings.filter((h) => h.level <= 3).map(({ level, text, id }) => ({ level, text, id })),
+			words,
+			updated: fm.updated,
+			status: fm.status,
+			stale,
+		};
+	}
+	fs.writeFileSync(path.join(outDir, "overlay.json"), JSON.stringify(overlay));
+	fs.writeFileSync(path.join(outDir, "help-search.json"), JSON.stringify(texts));
+	for (const [topic, map] of Object.entries(html)) fs.writeFileSync(path.join(outDir, "html", `${topic}.json`), JSON.stringify(map));
+	const n = T.units.length;
+	const stale = T.units.filter((x) => x.stale).length;
+	coverage.push(
+		`${loc}: ${n}/${index.length} Einheiten (${Math.round((n / index.length) * 100)} %)${stale ? `, ${stale} veraltet` : ""} · Themen ${Object.keys(T.topics).length}/${topics.length} · Problemlöser ${Object.keys(T.guides).length}/${guides.length} · Kontexte ${Object.keys(T.ui_contexts).length}/${Object.keys(uiContexts).length}`,
+	);
+}
+
 const kb = (rel) => Math.round(fs.statSync(path.join(OUT_DIR, rel)).size / 1024);
 console.log(
 	`→ src/generated: Index ${kb("help-index.json")} KB, Suchtexte ${kb("help-search.json")} KB, HTML in ${Object.keys(htmlByTopic).length} Themenpaketen (${index.length} Einheiten, ${usedImages.size} Bilder, ${converted} neu konvertiert)`,
 );
+
+for (const c of coverage) console.log(`→ Übersetzung ${c}`);
 
 if (AI_EXPORT) {
 	fs.mkdirSync(OUT_AI, { recursive: true });

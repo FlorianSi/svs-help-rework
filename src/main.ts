@@ -8,6 +8,7 @@ import { createApp } from "vue";
 import { createVuetify, type ThemeDefinition } from "vuetify";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
 import App from "./App.vue";
+import { initLocale } from "./composables/useHelp";
 
 // Farben 1:1 aus nuxt-client src/themes/*.ts (baseTheme + federalStateTheme)
 const base = {
@@ -50,4 +51,5 @@ const vuetify = createVuetify({
 	},
 });
 
+await initLocale();
 createApp(App).use(vuetify).mount("#app");

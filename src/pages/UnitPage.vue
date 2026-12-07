@@ -2,8 +2,8 @@
 import UnitContent from "@/components/UnitContent.vue";
 import { go, useHelp } from "@/composables/useHelp";
 import { track } from "@/composables/useTelemetry";
-import { AUDIENCE_META, TENANT_META, TYPE_META } from "@/help-core/types";
 import { icon } from "@/icons";
+import { audienceLabel, locale, t, tenantLabel, typeLabel, type Locale } from "@/i18n";
 import DOMPurify from "dompurify";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 
@@ -27,7 +27,9 @@ const similar = computed(() => {
 const further = computed(() => [...related.value, ...similar.value].slice(0, 4));
 const contexts = computed(() => unit.value.ui_contexts.map((c) => repo.content.ui_contexts[c]?.label).filter(Boolean));
 const notInTenant = computed(() => !unit.value.tenants.includes("all") && !unit.value.tenants.includes(tenant.value));
-const tenantLabels = computed(() => unit.value.tenants.filter((t) => t !== "all").map((t) => TENANT_META[t as keyof typeof TENANT_META]?.label));
+const tenantLabels = computed(() => unit.value.tenants.filter((x) => x !== "all").map((x) => tenantLabel(x)));
+/** Text liegt nicht in der Sprache der Oberfläche vor (deutscher Rückfall) bzw. ist älter als das Original */
+const isFallback = computed(() => !!unit.value.lang && unit.value.lang !== locale.value);
 
 const feedback = ref<"yes" | "no" | null>(null);
 function giveFeedback(v: "yes" | "no") {
@@ -35,10 +37,10 @@ function giveFeedback(v: "yes" | "no") {
 	track({ name: "help_feedback", unit: unit.value.id, helpful: v === "yes", tenant: tenant.value, audience: audience.value });
 }
 onMounted(() =>
-	track({ name: "help_unit_view", unit: unit.value.id, topic: unit.value.topic, surface: "page", tenant: tenant.value, audience: audience.value }),
+	track({ name: "help_unit_view", unit: unit.value.id, topic: unit.value.topic, surface: "page", lang: unit.value.lang ?? "de", tenant: tenant.value, audience: audience.value }),
 );
 const crumbs = computed(() => [
-	{ title: "Hilfe", href: "#" },
+	{ title: t("topic.crumb.home"), href: "#" },
 	{ title: topic.value.title, href: `#thema-${topic.value.id}` },
 	{ title: unit.value.title, disabled: true },
 ]);
@@ -75,7 +77,7 @@ async function copyLink() {
 
 <template>
 	<div class="page unit-layout">
-		<aside class="topic-nav d-none d-lg-block" aria-label="Weitere Hilfen in diesem Thema">
+		<aside class="topic-nav d-none d-lg-block" :aria-label="t('unit.nav.aria')">
 			<a :href="`#thema-${topic.id}`" class="d-flex align-center ga-2 mb-3 unit-link font-weight-bold">
 				<v-icon :icon="icon(topic.icon)" size="20" color="primary" /> {{ topic.title }}
 			</a>
@@ -88,7 +90,7 @@ async function copyLink() {
 					:class="{ current: s.id === unit.id }"
 					:aria-current="s.id === unit.id ? 'page' : undefined"
 				>
-					{{ s.title }}
+					{{ s.title }}<span v-if="s.lang && s.lang !== locale" class="lang-badge" :title="t('lang.de.badge')" :lang="s.lang">{{ s.lang.toUpperCase() }}</span>
 				</a>
 			</nav>
 		</aside>
@@ -96,45 +98,47 @@ async function copyLink() {
 		<article class="unit-main">
 			<v-breadcrumbs :items="crumbs" class="px-0 pt-0" density="compact" />
 			<p class="meta-line">
-				<span>{{ TYPE_META[unit.type].label }}</span>
-				<span>für {{ unit.audience.map((a) => AUDIENCE_META[a].label).join(", ") }}</span>
-				<span v-if="unit.steps_time">ca. {{ unit.steps_time }}</span>
-				<span v-if="tenantLabels.length">nur {{ tenantLabels.join(", ") }}</span>
+				<span>{{ typeLabel(unit.type) }}</span>
+				<span>{{ t("unit.audience", { list: unit.audience.map((a) => audienceLabel(a)).join(", ") }) }}</span>
+				<span v-if="unit.steps_time">{{ t("unit.time", { time: unit.steps_time }, (unit.lang as Locale | undefined) ?? "de") }}</span>
+				<span v-if="tenantLabels.length">{{ t("unit.only", { list: tenantLabels.join(", ") }) }}</span>
 			</p>
-			<h1 class="unit-title">{{ unit.title }}</h1>
-			<p class="unit-lead">{{ unit.summary }}</p>
+			<h1 class="unit-title" :lang="unit.lang">{{ unit.title }}</h1>
+			<p class="unit-lead" :lang="unit.lang">{{ unit.summary }}</p>
 
+			<v-alert v-if="isFallback" type="info" variant="tonal" density="compact" class="mb-4" :icon="icon('mdiTranslate')">{{ t("unit.fallback") }}</v-alert>
+			<v-alert v-else-if="unit.stale" type="warning" variant="tonal" density="compact" class="mb-4" :icon="icon('mdiTranslate')">{{ t("unit.stale") }}</v-alert>
 			<v-alert v-if="notInTenant" type="info" variant="tonal" density="compact" class="mb-4">
-				Diese Hilfe gilt nicht für {{ TENANT_META[tenant].label }}.
+				{{ t("unit.notInTenant", { tenant: tenantLabel(tenant) }) }}
 			</v-alert>
 			<v-alert v-if="unit.prerequisites?.length" variant="tonal" color="info" density="compact" class="mb-5" :icon="icon('mdiInformationOutline')">
-				<strong>Voraussetzung:</strong>
+				<strong>{{ t("unit.prerequisite") }}</strong>
 				<span v-for="p in prerequisites" :key="p" class="d-block" v-html="p" />
 			</v-alert>
 
-			<UnitContent :unit="unit" :tenant="tenant" @navigate="go" @rendered="onRendered" />
+			<UnitContent :unit="unit" :tenant="tenant" :lang="unit.lang" @navigate="go" @rendered="onRendered" />
 
 			<v-card variant="flat" class="feedback pa-4 mt-8">
 				<div v-if="!feedback" class="d-flex flex-wrap align-center ga-3">
-					<span class="font-weight-bold">Hat Ihnen das geholfen?</span>
-					<v-btn variant="outlined" :prepend-icon="icon('mdiThumbUpOutline')" @click="giveFeedback('yes')">Ja</v-btn>
-					<v-btn variant="outlined" :prepend-icon="icon('mdiThumbDownOutline')" @click="giveFeedback('no')">Nein</v-btn>
+					<span class="font-weight-bold">{{ t("unit.feedback.question") }}</span>
+					<v-btn variant="outlined" :prepend-icon="icon('mdiThumbUpOutline')" @click="giveFeedback('yes')">{{ t("unit.feedback.yes") }}</v-btn>
+					<v-btn variant="outlined" :prepend-icon="icon('mdiThumbDownOutline')" @click="giveFeedback('no')">{{ t("unit.feedback.no") }}</v-btn>
 					<v-spacer />
-					<v-btn variant="text" size="small" :prepend-icon="icon('mdiLinkVariant')" @click="copyLink">{{ copied ? "Link kopiert" : "Link kopieren" }}</v-btn>
+					<v-btn variant="text" size="small" :prepend-icon="icon('mdiLinkVariant')" @click="copyLink">{{ copied ? t("unit.link.copied") : t("unit.link.copy") }}</v-btn>
 				</div>
 				<div v-else-if="feedback === 'yes'" class="d-flex align-center ga-2">
-					<v-icon :icon="icon('mdiCheckCircleOutline')" color="success" /> Danke für Ihre Rückmeldung!
+					<v-icon :icon="icon('mdiCheckCircleOutline')" color="success" /> {{ t("unit.feedback.thanks") }}
 				</div>
 				<div v-else>
-					<p class="mb-2">Schade. Was hat gefehlt? Wir helfen Ihnen gern persönlich weiter.</p>
-					<v-btn color="primary" :href="`#kontakt`" @click="track({ name: 'help_contact_open', from_unit: unit.id, tenant, audience })" :prepend-icon="icon('mdiEmailOutline')">Support kontaktieren</v-btn>
+					<p class="mb-2">{{ t("unit.feedback.sorry") }}</p>
+					<v-btn color="primary" :href="`#kontakt`" @click="track({ name: 'help_contact_open', from_unit: unit.id, tenant, audience })" :prepend-icon="icon('mdiEmailOutline')">{{ t("unit.contact") }}</v-btn>
 				</div>
 			</v-card>
 
 
 
 			<section v-if="further.length" class="mt-8" aria-labelledby="h-further">
-				<h2 id="h-further" class="text-h6 font-weight-bold mb-2">Weiterführend</h2>
+				<h2 id="h-further" class="text-h6 font-weight-bold mb-2">{{ t("unit.further") }}</h2>
 				<ul class="further">
 					<li v-for="r in further" :key="r.id">
 						<a :href="`#${r.id}`" class="further-link">
@@ -146,17 +150,19 @@ async function copyLink() {
 			</section>
 
 			<details class="meta mt-8 text-body-2">
-				<summary>Für die Redaktion</summary>
+				<summary>{{ t("editor.summary") }}</summary>
 				<dl>
 					<dt>ID</dt>
 					<dd><code>{{ unit.id }}</code></dd>
-					<dt>Status</dt>
-					<dd>{{ unit.status === "geprueft" ? "Fachlich geprüft" : "Entwurf – fachlich noch nicht geprüft" }}</dd>
-					<dt>Erscheint in der App</dt>
+					<dt>{{ t("editor.status") }}</dt>
+					<dd>{{ unit.status === "geprueft" ? t("editor.status.geprueft") : t("editor.status.entwurf") }}</dd>
+					<dt>{{ t("editor.language") }}</dt>
+					<dd>{{ (unit.lang ?? "de").toUpperCase() }}</dd>
+					<dt>{{ t("editor.contexts") }}</dt>
 					<dd>{{ contexts.length ? contexts.join(" · ") : "–" }}</dd>
-					<dt>Stand</dt>
-					<dd>aktualisiert {{ unit.updated }} · {{ unit.words }} Wörter · {{ unit.headings.length }} Abschnitte</dd>
-					<dt v-if="unit.headings.length">Anker</dt>
+					<dt>{{ t("editor.updated") }}</dt>
+					<dd>{{ t("editor.updated.value", { date: unit.updated, words: unit.words, sections: unit.headings.length }) }}</dd>
+					<dt v-if="unit.headings.length">{{ t("editor.anchors") }}</dt>
 					<dd v-if="unit.headings.length">
 						<code v-for="h in unit.headings" :key="h.id" class="mr-2">#{{ unit.id }}--{{ h.id }}</code>
 					</dd>
@@ -164,8 +170,8 @@ async function copyLink() {
 			</details>
 		</article>
 
-		<aside v-if="unit.headings.length > 1" class="toc d-none d-xl-block" aria-label="Auf dieser Seite">
-			<div class="text-caption font-weight-bold mb-2">Auf dieser Seite</div>
+		<aside v-if="unit.headings.length > 1" class="toc d-none d-xl-block" :aria-label="t('unit.toc')">
+			<div class="text-caption font-weight-bold mb-2">{{ t("unit.toc") }}</div>
 			<a v-for="h in unit.headings" :key="h.id" :href="`#${unit.id}--${h.id}`" class="toc-item" :class="{ current: h.id === section }" :style="{ paddingLeft: (h.level - 2) * 12 + 'px' }">
 				{{ h.text }}
 			</a>
@@ -178,6 +184,15 @@ export default { computed: { document: () => document } };
 </script>
 
 <style scoped>
+.lang-badge {
+	margin-left: 6px;
+	padding: 0 5px;
+	border: 1px solid rgba(var(--v-theme-on-surface), 0.35);
+	border-radius: 4px;
+	font-size: 0.68rem;
+	font-weight: 700;
+	vertical-align: 1px;
+}
 .unit-layout {
 	display: grid;
 	grid-template-columns: 250px minmax(0, 1fr) 200px;

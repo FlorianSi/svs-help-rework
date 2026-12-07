@@ -2,7 +2,8 @@
 import { useHelp } from "@/composables/useHelp";
 import { TENANT_META, type Tenant } from "@/help-core/types";
 import { icon } from "@/icons";
-import { computed, watch } from "vue";
+import { LOCALES, locale, t } from "@/i18n";
+import { computed, ref, watch } from "vue";
 import SearchBox from "./components/SearchBox.vue";
 import { useTheme } from "vuetify";
 import ConceptPage from "./pages/ConceptPage.vue";
@@ -14,7 +15,18 @@ import SearchPage from "./pages/SearchPage.vue";
 import TopicPage from "./pages/TopicPage.vue";
 import UnitPage from "./pages/UnitPage.vue";
 
-const { view, tenant } = useHelp();
+const { view, tenant, setLocale } = useHelp();
+
+/** Benutzermenü wie im Schulcloud-Client: Initialen → Name, Sprache (aufklappbar) */
+const initials = "MM";
+const languageOpen = ref(false);
+const selectedLanguage = computed(() => LOCALES.find((l) => l.code === locale.value)!);
+const otherLanguages = computed(() => LOCALES.filter((l) => l.code !== locale.value));
+const languageAria = computed(() => `${t("menu.language.select")} ${t("menu.language.selected")} ${selectedLanguage.value.name}`);
+async function changeLanguage(code: (typeof LOCALES)[number]["code"]) {
+	await setLocale(code);
+	languageOpen.value = false;
+}
 const theme = useTheme();
 const syncTheme = () => theme.change(TENANT_META[tenant.value].theme);
 watch(tenant, syncTheme, { immediate: true });
@@ -25,10 +37,10 @@ const isDemo = computed(() => view.value.name === "demo");
 const showHeaderSearch = computed(() => !["home", "search", "demo", "concept"].includes(view.value.name));
 
 watch(
-	view,
-	(v) => {
-		const titles: Record<string, string> = { demo: "In-App-Hilfe (Demo)", concept: "Konzept", contact: "Kontakt", search: "Suche" };
-		document.title = `${titles[v.name] ?? "Hilfe"} – ${product.value}`;
+	[view, locale],
+	([v]) => {
+		const titles: Record<string, string> = { demo: t("title.demo"), concept: t("title.concept"), contact: t("title.contact"), search: t("title.search") };
+		document.title = `${titles[v.name] ?? t("title.default")} – ${product.value}`;
 	},
 	{ immediate: true },
 );
@@ -56,20 +68,52 @@ watch(
 
 		<v-app-bar flat color="surface" border="b" height="64">
 			<div class="appbar">
-				<a href="#" class="brand" aria-label="Zur Startseite des Hilfebereichs">
+				<a href="#" class="brand" :aria-label="t('app.home.aria')">
 					<span class="brand-mark"><v-icon :icon="icon('mdiLifebuoy')" color="white" size="22" /></span>
 					<span>
-						<span class="d-block brand-title text-accent">Hilfe</span>
+						<span class="d-block brand-title text-accent">{{ t("app.brand") }}</span>
 						<span class="d-block text-caption muted brand-sub">{{ product }}</span>
 					</span>
 				</a>
 				<!-- Suche auf allen Unterseiten: neu suchen, ohne zur Startseite zurückzumüssen -->
 				<div v-if="showHeaderSearch" class="header-search d-none d-md-block">
-					<SearchBox :key="view.name" :placeholder="'Hilfe durchsuchen'" />
+					<SearchBox :key="view.name" :placeholder="t('app.search.placeholder')" />
 				</div>
 				<v-spacer />
-				<v-btn v-if="showHeaderSearch" class="d-md-none" :icon="icon('mdiMagnify')" variant="text" href="#suche" aria-label="Suchen" />
-				<v-btn variant="text" href="#kontakt" :prepend-icon="icon('mdiEmailOutline')">Kontakt</v-btn>
+				<v-btn v-if="showHeaderSearch" class="d-md-none" :icon="icon('mdiMagnify')" variant="text" href="#suche" :aria-label="t('app.search.aria')" />
+				<v-btn variant="text" href="#kontakt" :prepend-icon="icon('mdiEmailOutline')">{{ t("app.contact") }}</v-btn>
+					<!-- Benutzermenü: Initialen → Name und Sprachauswahl, wie im Schulcloud-Client (UserMenu/LanguageMenu) -->
+					<v-menu :close-on-content-click="false">
+						<template #activator="{ props: menuProps }">
+							<v-btn v-bind="menuProps" icon size="small" class="bg-surface-variant user-btn" data-testid="user-menu-btn" :aria-label="t('menu.user.aria')">
+								<span class="initials">{{ initials }}</span>
+							</v-btn>
+						</template>
+						<v-list>
+							<v-list-item data-testid="active-user">
+								<v-list-item-title>{{ t("menu.user.name") }}</v-list-item-title>
+								<v-list-item-subtitle>{{ t("menu.user.demo") }}</v-list-item-subtitle>
+							</v-list-item>
+							<v-divider />
+							<v-list-group v-model="languageOpen" value="languages">
+								<template #activator="{ props: groupProps }">
+									<v-list-item v-bind="groupProps" :prepend-icon="icon('mdiTranslate')" :aria-label="languageAria" :data-testid="`selected-language-${selectedLanguage.code}`">
+										<v-list-item-title>{{ selectedLanguage.name }}</v-list-item-title>
+									</v-list-item>
+								</template>
+								<v-list-item
+									v-for="l in otherLanguages"
+									:key="l.code"
+									:lang="l.code"
+									:data-testid="`available-language-${l.code}`"
+									:aria-label="l.name"
+									@click="changeLanguage(l.code)"
+								>
+									<v-list-item-title>{{ l.name }}</v-list-item-title>
+								</v-list-item>
+							</v-list-group>
+						</v-list>
+					</v-menu>
 			</div>
 		</v-app-bar>
 
@@ -84,17 +128,17 @@ watch(
 			<ConceptPage v-else-if="view.name === 'concept'" />
 			<ContactPage v-else-if="view.name === 'contact'" />
 			<div v-else class="page">
-				<h1>Seite nicht gefunden</h1>
-				<p class="muted">Diese Hilfeseite gibt es (nicht mehr). <a href="#">Zur Startseite</a></p>
+				<h1>{{ t("app.notfound.title") }}</h1>
+				<p class="muted">{{ t("app.notfound.text") }} <a href="#">{{ t("app.notfound.home") }}</a></p>
 			</div>
 		</v-main>
 
 		<v-footer v-if="!isDemo" color="surface" border="t" class="py-6">
 			<div class="page py-0 d-flex flex-wrap ga-6 w-100 text-body-2">
-				<span class="muted">Hilfebereich · {{ product }}</span>
+				<span class="muted">{{ t("app.footer.name", { product }) }}</span>
 				<v-spacer />
-				<a href="#kontakt">Kontakt & Support</a>
-				<a href="#konzept">Über diesen Prototyp</a>
+				<a href="#kontakt">{{ t("app.footer.contact") }}</a>
+				<a href="#konzept">{{ t("app.footer.concept") }}</a>
 			</div>
 		</v-footer>
 	</v-app>
@@ -133,6 +177,17 @@ watch(
 }
 .brand-sub {
 	line-height: 1.2;
+}
+.user-btn {
+	margin-left: 4px;
+}
+.initials {
+	font-size: 0.95rem;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+}
+:deep(.v-list-group__items .v-list-item) {
+	padding-inline-start: 24px !important;
 }
 .proto-bar {
 	background: #2b3138 !important;

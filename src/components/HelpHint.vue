@@ -6,6 +6,7 @@
  */
 import { useHelp } from "@/composables/useHelp";
 import { icon } from "@/icons";
+import { t } from "@/i18n";
 import { computed, ref } from "vue";
 
 const props = defineProps<{ unit: string }>();
@@ -18,12 +19,12 @@ const open = ref(false);
 <template>
 	<v-menu v-if="u" v-model="open" location="bottom" :close-on-content-click="false" max-width="320">
 		<template #activator="{ props: p }">
-			<v-btn v-bind="p" :icon="icon('mdiInformationOutline')" variant="text" size="x-small" density="comfortable" :aria-label="`Hilfe: ${u.title}`" class="help-hint" />
+			<v-btn v-bind="p" :icon="icon('mdiInformationOutline')" variant="text" size="x-small" density="comfortable" :aria-label="t('hint.aria', { title: u.title })" class="help-hint" />
 		</template>
 		<v-card class="pa-4" rounded="lg">
 			<div class="font-weight-bold mb-1">{{ u.title }}</div>
 			<div class="text-body-2 muted mb-3">{{ u.summary }}</div>
-			<v-btn size="small" color="primary" variant="tonal" @click="open = false; emit('more', u.id)">Mehr erfahren</v-btn>
+			<v-btn size="small" color="primary" variant="tonal" @click="open = false; emit('more', u.id)">{{ t("hint.more") }}</v-btn>
 		</v-card>
 	</v-menu>
 </template>

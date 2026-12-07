@@ -7,6 +7,13 @@ Beim Umschreiben der Confluence-Artikel in Einheiten sind Widersprüche und Lüc
 - **Altansichten Kurse/Teams:** Viele Quellen beschreiben noch Kurse oder Teams. Aktuelle Abläufe wurden auf Räume umgestellt. Wo es nur die Altansicht gibt, steht „(Altansicht)“ im Titel. Offen ist, wie lange die Altansichten dokumentiert werden.
 - **Screenshots:** Bilder stammen aus der alten Dokumentation und zeigen teils ältere Oberflächen, z. B. „Kurse“, „Teams“ und „Lern-Store“ in der Seitenleiste. Für einige Einheiten fehlen passende Bilder.
 
+## Übersetzungen (Englisch)
+- Welche Sprachen braucht die Plattform in der Hilfe? Der Client bietet je Konfiguration `de`, `en`, `es` und `uk` an [bitte prüfen]; der Bedarf der Länder ist nicht geklärt.
+- Wer prüft Übersetzungen fachlich (Muttersprache, Fachbegriffe), und wer setzt dort `geprueft`?
+- Oberflächenbegriffe, die in `en.ts` des Clients **nicht** vorkommen und deshalb frei übersetzt sind: Anmeldeseite („Forgot password?“, „Reset password“) und Videokonferenz („With microphone“, „Listen only“, „Start audio“) stammen aus dem Legacy-Client bzw. aus BigBlueButton. Bitte gegen die englische Oberfläche prüfen.
+- Das Feld **Name** beim Hinzufügen von Mitgliedern heißt im englischen Client teils „Name“, teils „Last Name“ [bitte prüfen].
+- Screenshots zeigen die deutsche Oberfläche. Für andere Sprachen: Screenshots in der jeweiligen Sprache oder sprachneutral (SVG)?
+
 ## Anmelden & Konto
 - Altersgrenze bei der Registrierung: Eine Quelle nennt die Stufen unter 14, 14–16 und ab 16 Jahren. Eine andere Quelle und `de.ts` kennen nur unter 16 und ab 16. Übernommen wurde 16; `erste-anmeldung-lernende` muss geprüft werden.
 - Anmeldewege (LDAP, Landeslogin, Schulportale) werden in den Quellen nicht konkret beschrieben. `anmeldewege-ueberblick` ist deshalb allgemein gehalten.

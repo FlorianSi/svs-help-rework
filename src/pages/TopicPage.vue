@@ -2,6 +2,7 @@
 import AudiencePicker from "@/components/AudiencePicker.vue";
 import { useHelp } from "@/composables/useHelp";
 import { icon } from "@/icons";
+import { t, typeGroup } from "@/i18n";
 import { computed, ref } from "vue";
 
 const props = defineProps<{ topicId: string }>();
@@ -22,7 +23,7 @@ const groups = computed(() => {
 const total = computed(() => groups.value.reduce((n, g) => n + g.units.length, 0));
 const hidden = computed(() => repo.units({ tenant: tenant.value, topic: props.topicId }).length - total.value);
 const crumbs = computed(() => [
-	{ title: "Hilfe", href: "#" },
+	{ title: t("topic.crumb.home"), href: "#" },
 	{ title: topic.value.title, disabled: true },
 ]);
 </script>
@@ -39,26 +40,26 @@ const crumbs = computed(() => [
 			<v-text-field
 				v-model="filter"
 				:prepend-inner-icon="icon('mdiFilterVariant')"
-				:placeholder="`In „${topic.title}“ filtern`"
+				:placeholder="t('topic.filter.placeholder', { title: topic.title })"
 				hide-details
 				clearable
 				density="compact"
 				class="topic-filter"
-				:aria-label="`In ${topic.title} filtern`"
+				:aria-label="t('topic.filter.aria', { title: topic.title })"
 			/>
 			<AudiencePicker />
 			<v-chip v-if="hidden > 0 && !showAll" variant="text" :prepend-icon="icon('mdiFilterVariant')" @click="showAll = true">
-				{{ hidden }} weitere für andere Rollen einblenden
+				{{ t("topic.hidden", { count: hidden }) }}
 			</v-chip>
-			<v-chip v-if="showAll && audience" variant="text" @click="showAll = false">Nur passende anzeigen</v-chip>
+			<v-chip v-if="showAll && audience" variant="text" @click="showAll = false">{{ t("topic.onlyFitting") }}</v-chip>
 		</div>
 
 		<p v-if="!groups.length" class="muted">
-			Keine passenden Hilfen in diesem Thema. <a href="#suche">In allen Themen suchen</a>
+			{{ t("topic.empty") }} <a href="#suche">{{ t("topic.empty.link") }}</a>
 		</p>
 		<section v-for="g in groups" :key="g.type" class="group">
 			<h2 class="group-title">
-				{{ g.group }} <span class="muted font-weight-regular">({{ g.units.length }})</span>
+				{{ typeGroup(g.type) }} <span class="muted font-weight-regular">({{ g.units.length }})</span>
 			</h2>
 			<ul class="unit-list">
 				<li v-for="u in g.units" :key="u.id">

@@ -4,6 +4,7 @@ import UnitCard from "@/components/UnitCard.vue";
 import { useHelp } from "@/composables/useHelp";
 import { TYPE_META, type UnitType } from "@/help-core/types";
 import { icon } from "@/icons";
+import { t, typeGroup } from "@/i18n";
 import { computed, ref } from "vue";
 
 const { search, tenant, audience, query, repo } = useHelp();
@@ -20,11 +21,11 @@ const typeCounts = computed(() => {
 
 <template>
 	<div class="page">
-		<h1 class="text-h4 font-weight-bold mb-4">Suche</h1>
+		<h1 class="text-h4 font-weight-bold mb-4">{{ t("search.title") }}</h1>
 		<v-text-field
 			v-model="q"
 			:prepend-inner-icon="icon('mdiMagnify')"
-			label="Wonach suchen Sie?"
+			:label="t('search.label')"
 			autofocus
 			clearable
 			hide-details
@@ -33,24 +34,24 @@ const typeCounts = computed(() => {
 			style="max-width: 720px"
 			@update:model-value="query = q ?? ''"
 		/>
-		<AudiencePicker label="Bevorzugt für" class="mb-4" />
+		<AudiencePicker :label="t('audience.preferred')" class="mb-4" />
 		<div v-if="hits.length" class="d-flex flex-wrap ga-2 mb-6">
-			<v-chip :variant="!type ? 'flat' : 'outlined'" :color="!type ? 'primary' : undefined" @click="type = null">Alle ({{ hits.length }})</v-chip>
-			<template v-for="(meta, t) in TYPE_META" :key="t">
+			<v-chip :variant="!type ? 'flat' : 'outlined'" :color="!type ? 'primary' : undefined" @click="type = null">{{ t("search.all", { n: hits.length }) }}</v-chip>
+			<template v-for="(meta, tp) in TYPE_META" :key="tp">
 				<v-chip
-					v-if="typeCounts[t]"
-					:variant="type === t ? 'flat' : 'outlined'"
-					:color="type === t ? 'primary' : undefined"
+					v-if="typeCounts[tp]"
+					:variant="type === tp ? 'flat' : 'outlined'"
+					:color="type === tp ? 'primary' : undefined"
 					:prepend-icon="icon(meta.icon)"
-					@click="type = t"
+					@click="type = tp"
 				>
-					{{ meta.group }} ({{ typeCounts[t] }})
+					{{ typeGroup(String(tp)) }} ({{ typeCounts[tp] }})
 				</v-chip>
 			</template>
 		</div>
-		<p v-if="q && q.length >= 2 && !search.ready" class="muted">Suche wird vorbereitet …</p>
+		<p v-if="q && q.length >= 2 && !search.ready" class="muted">{{ t("search.preparing") }}</p>
 		<p v-else-if="q && q.length >= 2 && !hits.length" class="muted">
-			Keine Treffer für „{{ q }}“. Versuchen Sie ein anderes Wort – oder <a href="#kontakt">fragen Sie den Support</a>.
+			{{ t("search.none.before", { q: q ?? "" }) }} <a href="#kontakt">{{ t("search.none.link") }}</a>.
 		</p>
 		<div class="grid-tight">
 			<UnitCard v-for="h in filtered" :key="h.unit.id" :unit="h.unit" :topic-title="repo.topic(h.unit.topic)?.title" />

@@ -3,12 +3,12 @@
 import { useHelp } from "@/composables/useHelp";
 import { track } from "@/composables/useTelemetry";
 import { TYPE_META } from "@/help-core/types";
+import { locale, t, typeLabel } from "@/i18n";
 import { icon } from "@/icons";
 import { computed, ref, watch } from "vue";
 
 const props = withDefaults(defineProps<{ size?: "large" | "normal"; placeholder?: string; autofocus?: boolean; maxResults?: number }>(), {
 	size: "normal",
-	placeholder: "Suchen, z. B. „Passwort vergessen“ oder „Raum erstellen“",
 	maxResults: 7,
 });
 const emit = defineEmits<{ pick: [id: string]; submit: [q: string] }>();
@@ -77,7 +77,7 @@ const topicTitle = (id: string) => repo.topic(id)?.title ?? "";
 		<v-text-field
 			v-model="q"
 			:prepend-inner-icon="icon('mdiMagnify')"
-			:placeholder="placeholder"
+			:placeholder="placeholder ?? t('searchbox.placeholder')"
 			:autofocus="autofocus"
 			hide-details
 			clearable
@@ -86,7 +86,7 @@ const topicTitle = (id: string) => repo.topic(id)?.title ?? "";
 			rounded="lg"
 			role="combobox"
 			:aria-expanded="open"
-			aria-label="Hilfe durchsuchen"
+			:aria-label="t('searchbox.aria')"
 			autocomplete="off"
 			@update:model-value="active = 0"
 			@focus="onFocus"
@@ -107,28 +107,37 @@ const topicTitle = (id: string) => repo.topic(id)?.title ?? "";
 				>
 					<v-icon :icon="icon(TYPE_META[h.unit.type].icon)" size="20" class="mt-1" color="primary" />
 					<span class="d-block text-left">
-						<span class="d-block font-weight-bold">{{ h.unit.title }}</span>
+						<span class="d-block font-weight-bold">{{ h.unit.title }}<span v-if="h.unit.lang && h.unit.lang !== locale" class="lang-badge" :title="t('lang.de.badge')" :lang="h.unit.lang">{{ h.unit.lang.toUpperCase() }}</span></span>
 						<span class="d-block text-body-2 muted">{{ h.unit.summary }}</span>
 						<span class="d-block text-caption muted">
-							{{ TYPE_META[h.unit.type].label }} · {{ topicTitle(h.unit.topic) }}<template v-if="h.section"> · Abschnitt: {{ h.section.text }}</template>
+							{{ typeLabel(h.unit.type) }} · {{ topicTitle(h.unit.topic) }}<template v-if="h.section"> · {{ t("searchbox.section", { section: h.section.text }) }}</template>
 						</span>
 					</span>
 				</button>
 				<button class="hit all" :class="{ active: active === hits.length }" @mousedown.prevent="showAll">
 					<v-icon :icon="icon('mdiKeyboardReturn')" size="18" />
-					<span>Alle Ergebnisse für „{{ q }}“ anzeigen</span>
+					<span>{{ t("searchbox.all", { q: q ?? "" }) }}</span>
 				</button>
 			</template>
-			<div v-else-if="!search.ready" class="pa-4 text-body-2 muted">Suche wird vorbereitet …</div>
+			<div v-else-if="!search.ready" class="pa-4 text-body-2 muted">{{ t("search.preparing") }}</div>
 			<div v-else class="pa-4 text-body-2">
-				Keine passende Hilfe gefunden. Versuchen Sie ein anderes Wort oder
-				<a href="#kontakt">schreiben Sie uns</a>.
+				{{ t("searchbox.none.before") }}
+				<a href="#kontakt">{{ t("searchbox.none.link") }}</a>.
 			</div>
 		</v-card>
 	</div>
 </template>
 
 <style scoped>
+.lang-badge {
+	margin-left: 8px;
+	padding: 0 6px;
+	border: 1px solid rgba(var(--v-theme-on-surface), 0.35);
+	border-radius: 4px;
+	font-size: 0.7rem;
+	font-weight: 700;
+	vertical-align: 1px;
+}
 .search-box {
 	position: relative;
 	width: 100%;

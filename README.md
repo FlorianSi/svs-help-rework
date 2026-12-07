@@ -8,7 +8,8 @@ Design und Technik orientieren sich am `nuxt-client` (Vue 3, Vuetify 3, PT Sans,
 ```bash
 npm install
 npm run dev        # Inhalte bauen + Entwicklungsserver
-npm run validate   # nur Inhalte prüfen (Schema, Links, Bilder, Sprache)
+npm run validate   # nur Inhalte prüfen (Schema, Links, Bilder, Sprache, Übersetzungen)
+node scripts/build-content.mjs --scaffold en <einheit-id>   # Gerüst einer Übersetzung (Anker, Quell-Hash)
 npm test           # Unit-Tests (Vitest, *.unit.ts)
 npm run build      # Inhalte + Typprüfung + statischer Build nach dist/
 ```
@@ -24,6 +25,8 @@ npm run build      # Inhalte + Typprüfung + statischer Build nach dist/
 | `content/ui-contexts.yml` | Erlaubte App-Kontexte (= Routennamen im nuxt-client) für die In-App-Hilfe |
 | `content/guides/*.yml` | Geführte Problemlöser (Entscheidungsbäume → Einheiten) |
 | `content/home.yml` | „Häufige Anliegen“ je Zielgruppe |
+| `content/i18n/<sprache>/` | **Übersetzungen** (bisher Englisch): Einheiten, Themen, Startseiten-Gruppen, App-Kontexte, Problemlöser – nur Texte, Rückfall auf Deutsch |
+| `src/i18n/` | Oberflächentexte je Sprache (`de.ts`, `en.ts`), `t()` und Sprachliste |
 | `content/assets/` | Original-Screenshots und Dokumente (werden beim Build zu WebP) |
 | `scripts/build-content.mjs` | Prüft alle Inhalte und erzeugt das gestufte Inhaltspaket in `src/generated/` (Index, Suchtexte, HTML je Thema) und WebP-Bilder mit Maßen; `--ai` schreibt zusätzlich den KI-Export nach `ai-export/` |
 | `src/composables/useTelemetry.ts` | Ereignis-Vertrag des Messkonzepts (im Prototyp nur in der Sitzung) |

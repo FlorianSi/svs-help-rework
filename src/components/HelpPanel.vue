@@ -7,6 +7,7 @@
 import { useHelp } from "@/composables/useHelp";
 import { track } from "@/composables/useTelemetry";
 import { TYPE_META } from "@/help-core/types";
+import { locale, t } from "@/i18n";
 import { icon } from "@/icons";
 import { computed, ref, watch } from "vue";
 import UnitContent from "./UnitContent.vue";
@@ -45,7 +46,7 @@ const open = (target: string) => {
 	const u = repo.unit(id);
 	if (!u) return;
 	stack.value.push(id);
-	track({ name: "help_unit_view", unit: id, topic: u.topic, surface: "panel", tenant: tenant.value, audience: audience.value });
+	track({ name: "help_unit_view", unit: id, topic: u.topic, surface: "panel", lang: u.lang ?? "de", tenant: tenant.value, audience: audience.value });
 };
 const back = () => stack.value.pop();
 </script>
@@ -53,11 +54,11 @@ const back = () => stack.value.pop();
 <template>
 	<div class="help-panel">
 		<header class="panel-head">
-			<v-btn v-if="currentUnit" :icon="icon('mdiArrowLeft')" variant="text" size="small" aria-label="Zurück" @click="back" />
+			<v-btn v-if="currentUnit" :icon="icon('mdiArrowLeft')" variant="text" size="small" :aria-label="t('panel.back')" @click="back" />
 			<v-icon v-else :icon="icon('mdiLifebuoy')" color="primary" class="ml-2" />
 			<div class="flex-grow-1 min-w-0">
-				<div class="font-weight-bold text-truncate">{{ currentUnit ? currentUnit.title : "Hilfe" }}</div>
-				<div v-if="!currentUnit" class="text-caption muted text-truncate">zu: {{ contextLabel }}</div>
+				<div class="font-weight-bold text-truncate">{{ currentUnit ? currentUnit.title : t("panel.title") }}</div>
+				<div v-if="!currentUnit" class="text-caption muted text-truncate">{{ t("panel.context", { label: contextLabel }) }}</div>
 			</div>
 			<v-btn
 				v-if="currentUnit"
@@ -65,18 +66,19 @@ const back = () => stack.value.pop();
 				variant="text"
 				size="small"
 				:href="`#${currentUnit.id}`"
-				title="Im Hilfebereich öffnen"
-				aria-label="Im Hilfebereich öffnen"
+				:title="t('panel.open')"
+				:aria-label="t('panel.open')"
 			/>
-			<v-btn :icon="icon('mdiClose')" variant="text" size="small" aria-label="Hilfe schließen" @click="emit('close')" />
+			<v-btn :icon="icon('mdiClose')" variant="text" size="small" :aria-label="t('panel.close')" @click="emit('close')" />
 		</header>
 
 		<div class="panel-body">
 			<template v-if="currentUnit">
-				<p class="text-body-2 muted mb-3">{{ currentUnit.summary }}</p>
-				<UnitContent :unit="currentUnit" :tenant="tenant" compact @navigate="open" />
+				<p class="text-body-2 muted mb-3" :lang="currentUnit.lang">{{ currentUnit.summary }}</p>
+				<p v-if="currentUnit.lang && currentUnit.lang !== locale" class="text-caption mb-3 fallback-note">{{ t("unit.fallback") }}</p>
+				<UnitContent :unit="currentUnit" :tenant="tenant" :lang="currentUnit.lang" compact @navigate="open" />
 				<div v-if="currentUnit.related.length" class="mt-4">
-					<div class="text-caption font-weight-bold mb-1">Weiterlesen</div>
+					<div class="text-caption font-weight-bold mb-1">{{ t("panel.more") }}</div>
 					<button v-for="r in repo.related(currentUnit, tenant)" :key="r.id" class="panel-item" @click="open(r.id)">
 						<v-icon :icon="icon(TYPE_META[r.type].icon)" size="16" color="primary" /> {{ r.title }}
 					</button>
@@ -86,15 +88,15 @@ const back = () => stack.value.pop();
 				<v-text-field
 					v-model="q"
 					:prepend-inner-icon="icon('mdiMagnify')"
-					placeholder="Hilfe durchsuchen"
+					:placeholder="t('panel.search')"
 					density="compact"
 					hide-details
 					clearable
 					class="mb-3"
-					aria-label="Hilfe durchsuchen"
+					:aria-label="t('panel.search')"
 				/>
-				<div class="text-caption font-weight-bold mb-1">{{ q && q.length >= 2 ? `Treffer für „${q}“` : "Passend zu dieser Seite" }}</div>
-				<p v-if="!list.length" class="text-body-2 muted">Keine Hilfen gefunden.</p>
+				<div class="text-caption font-weight-bold mb-1">{{ q && q.length >= 2 ? t("panel.results", { q }) : t("panel.forPage") }}</div>
+				<p v-if="!list.length" class="text-body-2 muted">{{ t("panel.none") }}</p>
 				<button v-for="u in list" :key="u.id" class="panel-item" @click="open(u.id)">
 					<v-icon :icon="icon(TYPE_META[u.type].icon)" size="18" color="primary" class="mt-1" />
 					<span>
@@ -103,18 +105,23 @@ const back = () => stack.value.pop();
 					</span>
 				</button>
 				<v-btn v-if="!q && !showAll && contextUnits.length > 7" variant="text" size="small" color="primary" class="mt-1" @click="showAll = true">
-					Alle {{ contextUnits.length }} Hilfen zu dieser Seite
+					{{ t("panel.all", { n: contextUnits.length }) }}
 				</v-btn>
 			</template>
 		</div>
 		<footer class="panel-foot text-caption">
-			<a href="#" class="mr-3">Zum Hilfebereich</a>
-			<a href="#kontakt">Support kontaktieren</a>
+			<a href="#" class="mr-3">{{ t("panel.home") }}</a>
+			<a href="#kontakt">{{ t("panel.contact") }}</a>
 		</footer>
 	</div>
 </template>
 
 <style scoped>
+.fallback-note {
+	padding: 6px 10px;
+	border-radius: 6px;
+	background: rgb(var(--v-theme-primary-lighten));
+}
 .help-panel {
 	display: flex;
 	flex-direction: column;

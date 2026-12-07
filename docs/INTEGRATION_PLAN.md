@@ -60,7 +60,7 @@ Die `ui_contexts` der Einheiten sind bereits die Routennamen aus `src/router/rou
 - Hosting und Domain der öffentlichen Hilfe je Instanz.
 - Redaktionsverantwortung und Freigabeprozess (wer setzt `geprueft`?).
 - Umgang mit Altansichten (Kurse, Teams): Wie lange werden sie noch dokumentiert?
-- Mehrsprachigkeit (de.ts kennt auch en/es/uk): Übersetzung der Einheiten ja/nein, ggf. KI-gestützt mit Review.
+- Mehrsprachigkeit: Der Prototyp zeigt den Weg (Deutsch + Englisch, Overlay, Rückfall). Offen: Welche Sprachen (de.ts kennt auch es/uk), wer prüft Übersetzungen, KI-gestützt mit Review?
 - Barrierefreiheit: BITV-Prüfung der Hilfeseite vor Livegang.
 
 ## Abgleich mit dem Entwurf im svs-nuxt-client (Branch `claude/schulcloud-help-migration-irxj4s`)
@@ -75,6 +75,6 @@ Der Entwurf von Jan baut die Hilfe direkt im Client (`src/modules/{data,feature,
 | Seiten Start, Thema, Einheit, Problemlöser | `HelpCenter.page`, `HelpArticle.page` | Seiten des Prototyps als Pages im Client nachbauen |
 | `HelpPanel`, `HelpHint` | `HelpContextButton`, `HelpSnippet` | gemeinsam entscheiden, ein Satz Komponenten |
 | Hash-Routing | Router-Routen `/help`, `/help/articles/:id` | Routen des Clients |
-| keine Mehrsprachigkeit | Sprachordner mit Fallback auf Deutsch | Mechanik des Clients übernehmen |
+| Deutsch + Englisch als Overlay (`content/i18n/<sprache>/`), Rückfall auf Deutsch, Sprachwahl im Benutzermenü | Sprachordner mit Fallback auf Deutsch | gemeinsam abgleichen; Sprachwahl des Clients (`LanguageMenu`, `useAppStore().locale`) statt eigener Auswahl nutzen |
 
 Offen und mit Entwicklung und Jan zu klären: Inhalte im Frontend-Repository (Übergang) oder eigenes Content-Repository (Zielbild in beiden Entwürfen).

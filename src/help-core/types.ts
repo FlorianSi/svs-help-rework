@@ -39,6 +39,10 @@ export interface HelpUnit {
 	/** Enthält landesspezifische Blöcke (::: tenant …) */
 	has_tenant_blocks: boolean;
 	words: number;
+	/** Sprache des Textes (fehlt = Deutsch). Weicht sie von der Oberflächensprache ab, ist es der deutsche Rückfall. */
+	lang?: string;
+	/** Übersetzung ist älter als das deutsche Original */
+	stale?: boolean;
 }
 
 export interface HelpTopic {
@@ -78,6 +82,8 @@ export interface HelpGuide {
 }
 
 export interface HelpContent {
+	/** Sprache der Oberfläche, für die dieses Paket zusammengesetzt ist (fehlt = Deutsch) */
+	locale?: string;
 	schema_version: string;
 	generated_at: string;
 	topics: HelpTopic[];
@@ -87,9 +93,36 @@ export interface HelpContent {
 	home: {
 		top_tasks: Partial<Record<Audience, string[]>>;
 		top_problems: string[];
-		topic_groups: { title: string; description: string; topics: string[] }[];
+		topic_groups: { id: string; title: string; description: string; topics: string[] }[];
 	};
 	stats: { units: number; reviewed: number; images: number; sections: number; fixed_anchors: number };
+}
+
+/**
+ * Übersetzung als Overlay (src/generated/<sprache>/overlay.json): nur Texte. Alles andere (Typ, Zielgruppe,
+ * Mandanten, Verknüpfungen, Anker) erbt die Einheit vom deutschen Original – `localize()` setzt beides zusammen.
+ */
+export interface HelpOverlay {
+	locale: string;
+	units: Record<
+		string,
+		{
+			title: string;
+			summary: string;
+			keywords: string[];
+			steps_time?: string;
+			prerequisites?: string[];
+			headings: Heading[];
+			words: number;
+			updated: string;
+			status: UnitStatus;
+			stale: boolean;
+		}
+	>;
+	topics: Record<string, { title: string; description: string; teaser?: string }>;
+	ui_contexts: Record<string, string>;
+	topic_groups: Record<string, { title: string; description: string }>;
+	guides: Record<string, { title: string; summary: string; nodes: Record<string, { question?: string; text?: string; options?: { label: string; hint?: string }[] }> }>;
 }
 
 /** Klartext je Einheit (help-search.json), wird erst für die Suche geladen */

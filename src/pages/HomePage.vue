@@ -9,6 +9,7 @@ import AudiencePicker from "@/components/AudiencePicker.vue";
 import SearchBox from "@/components/SearchBox.vue";
 import { useHelp } from "@/composables/useHelp";
 import { icon } from "@/icons";
+import { t } from "@/i18n";
 import { computed } from "vue";
 
 const { repo, tenant, audience } = useHelp();
@@ -33,14 +34,14 @@ const groups = computed(() =>
 	repo.content.home.topic_groups.map((g) => ({
 		...g,
 		topics: g.topics.map((id) => repo.topic(id)).filter((t): t is NonNullable<typeof t> => !!t),
-		dimmed: !!audience.value && !groupFits(g.title),
+		dimmed: !!audience.value && !groupFits(g.id),
 	})),
 );
 /** Gruppen, die zur gewählten Rolle passen, bleiben voll sichtbar; die anderen treten leicht zurück (nicht versteckt). */
-function groupFits(title: string) {
+function groupFits(groupId: string) {
 	const a = audience.value;
-	if (!a || title.startsWith("Konto")) return true;
-	if (title.startsWith("Unterricht")) return a === "lehrende" || a === "lernende";
+	if (!a || groupId === "konto") return true;
+	if (groupId === "unterricht") return a === "lehrende" || a === "lernende";
 	return a === "admins" || a === "schulleitung";
 }
 
@@ -52,11 +53,11 @@ const du = computed(() => audience.value === "lernende");
 	<div>
 		<section class="hero" aria-labelledby="h-hero">
 			<div class="hero-inner">
-				<h1 id="h-hero" class="hero-title">{{ du ? "Wobei können wir dir helfen?" : "Wie können wir helfen?" }}</h1>
-				<SearchBox size="large" autofocus :placeholder="du ? 'Wonach suchst du?' : 'Wonach suchen Sie?'" />
+				<h1 id="h-hero" class="hero-title">{{ du ? t("home.title.du") : t("home.title") }}</h1>
+				<SearchBox size="large" autofocus :placeholder="du ? t('home.search.placeholder.du') : t('home.search.placeholder')" />
 				<AudiencePicker center class="mt-4" />
-				<nav v-if="quickLinks.length" class="quick" aria-label="Häufig gesucht">
-					<span class="quick-label">Häufig gesucht:</span>
+				<nav v-if="quickLinks.length" class="quick" :aria-label="t('home.quick.aria')">
+					<span class="quick-label">{{ t("home.quick.label") }}</span>
 					<a v-for="q in quickLinks" :key="q.id" :href="`#${q.id}`" class="quick-chip">{{ q.label }}</a>
 				</nav>
 			</div>
@@ -65,8 +66,8 @@ const du = computed(() => audience.value === "lernende");
 		<section class="trouble" aria-labelledby="h-trouble">
 			<div class="page trouble-inner">
 				<div class="trouble-head">
-					<h2 id="h-trouble" class="section-title mb-1">Etwas klappt nicht?</h2>
-					<p class="muted mb-0">Beantworten Sie zwei, drei Fragen – wir führen Sie zur passenden Lösung.</p>
+					<h2 id="h-trouble" class="section-title mb-1">{{ t("home.trouble.title") }}</h2>
+					<p class="muted mb-0">{{ t("home.trouble.text") }}</p>
 				</div>
 				<div class="guides">
 					<a v-for="g in guides" :key="g.id" :href="`#loesen-${g.id}`" class="guide">
@@ -76,15 +77,15 @@ const du = computed(() => audience.value === "lernende");
 					</a>
 				</div>
 				<p class="contact-line">
-					Ihr Problem ist nicht dabei? <a href="#kontakt">Support kontaktieren</a>
+					{{ t("home.trouble.contact") }} <a href="#kontakt">{{ t("home.trouble.contact.link") }}</a>
 				</p>
 			</div>
 		</section>
 
 		<section class="page topics-section" aria-labelledby="h-topics">
-			<h2 id="h-topics" class="section-title">Themen</h2>
+			<h2 id="h-topics" class="section-title">{{ t("home.topics") }}</h2>
 			<div class="groups">
-				<div v-for="g in groups" :key="g.title" class="group" :class="{ dimmed: g.dimmed }">
+				<div v-for="g in groups" :key="g.id" class="group" :class="{ dimmed: g.dimmed }">
 					<h3 class="group-title">{{ g.title }}</h3>
 					<p class="group-desc">{{ g.description }}</p>
 					<ul class="topic-list">

@@ -53,6 +53,28 @@ Optional: `steps_time: 2 Min.` (geschätzte Dauer bei Anleitungen), `prerequisit
 - Keine Verweise auf Confluence, `docs.dbildungscloud.de`, Jira, Personen oder Autor:innen. Keine Datumsangaben wie „ab Sommer 2023“, außer sie sind dauerhaft relevant.
 - Veraltete Begriffe ersetzen: „Kurse/Teams“ → in aktuellen Abläufen **Räume** (Kurse nur nennen, wo es um die Altansicht geht), „Lern-Store“ → **Medienregal**, „Themen“ in Räumen → **Bereiche**.
 
+## 4a. Übersetzungen
+
+Deutsch ist die Quelle. Übersetzungen liegen unter `content/i18n/<sprache>/` und enthalten **nur Texte**. Typ, Zielgruppe, Mandanten, Verknüpfungen, Reihenfolge und Abschnittsanker erbt die Einheit vom deutschen Original. Fehlt eine Übersetzung, zeigt der Hilfebereich den deutschen Text mit Hinweis (Rückfall). Die Oberflächentexte stehen in `src/i18n/`.
+
+| Datei | Inhalt |
+|---|---|
+| `units/<thema>/<id>.md` | Übersetzte Einheit (Frontmatter: `id`, `title`, `summary`, `keywords`, `steps_time`, `prerequisites`, `status`, `updated`, `source_hash`) |
+| `topics.yml` | je Thema `title`, `description`, `teaser` |
+| `home.yml` | je Gruppe der Startseite `title`, `description` |
+| `ui-contexts.yml` | Name der Stelle in der App je Kontext |
+| `guides/<id>.yml` | Texte des Problemlösers (gleiche Knoten, gleiche Zahl an Antworten; Ziele erbt er) |
+
+**So übersetzen Sie eine Einheit**
+
+1. Gerüst erzeugen: `node scripts/build-content.mjs --scaffold en <id>`. Es enthält den deutschen Text, die **festen Anker** `{#…}` an jeder Überschrift und den `source_hash`.
+2. Text übersetzen. **Anker, `unit:`-Links, Bildpfade und `::: tenant`-Blöcke bleiben unverändert**, nur Linktexte und Alt-Texte werden übersetzt. Datei unter `content/i18n/<sprache>/units/<thema>/<id>.md` ablegen.
+3. `npm run validate` prüft: gleiche Abschnitte und Anker wie das Original, gleiche Mandantenblöcke, gültige Links und Bilder.
+4. Ändert sich das deutsche Original, meldet der Build „Quelle hat sich geändert“ und die Einheit zeigt den Hinweis „Übersetzung möglicherweise nicht aktuell“. Nach der Prüfung den neuen `source_hash` eintragen.
+5. `status: entwurf` bleibt, bis eine Muttersprachlerin oder ein Muttersprachler fachlich geprüft hat.
+
+**Regeln:** Begriffe für Oberfläche und Rollen wie im Schulcloud-Client (`src/locales/<sprache>.ts`), nicht frei übersetzen (z. B. *Rooms*, *Boards*, *Tasks*, *Manage Members*). Bezeichnungen, die der Client nicht kennt (Anmeldeseite, Videokonferenz), stehen in `OPEN_QUESTIONS.md` und sind bis zur Prüfung unverbindlich. Neutral formulieren (*teachers*, *students*, *users*). Keine Sie/du-Unterscheidung nötig.
+
 ## 5. Bausteine im Text
 
 - **Schritte:** nummerierte Liste `1.` `2.` … Jeder Schritt beginnt mit dem Verb oder dem Ort („Öffnen Sie …“, „Klicken Sie im Raum auf …“).

@@ -9,6 +9,8 @@ Prototyp eines komplett neuen, kleinteiligen Hilfebereichs für die Schul-Cloud 
 ## Aufbau
 - `content/units/**`: Hilfe-Einheiten als Markdown mit Frontmatter (eine Frage oder Aufgabe je Einheit). Format: `docs/CONTENT_GUIDE.md`
 - `content/{topics,home,ui-contexts}.yml`, `content/guides/*.yml`: Themen, Startseite, In-App-Kontexte, Problemlöser
+- `content/i18n/<sprache>/**`: Übersetzungen (nur Texte; Struktur und Anker erbt die Einheit vom deutschen Original). Deutsch ist die Quelle. Regeln: `docs/CONTENT_GUIDE.md`, Abschnitt Übersetzungen
+- `src/i18n/`: Oberflächentexte je Sprache (`de.ts` ist die Quelle, `en.ts` wird vom Compiler gegengeprüft)
 - `scripts/build-content.mjs`: Validierung (zod, Links bis auf Abschnitte, ungenutzte Dateien) und Erzeugung des gestuften Pakets in `src/generated/` (help-index.json, help-search.json, html/<thema>.json) und der Bilder mit Maßen
 - `src/help-core/`: frameworkunabhängige Logik (Repository, Suche) für spätere Wiederverwendung
 - `src/pages`, `src/components`: Vue 3 + Vuetify 3 Oberfläche, Hash-Routing

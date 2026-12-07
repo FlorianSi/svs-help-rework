@@ -9,7 +9,8 @@
  * auch wenn es aus dem eigenen Repository stammt (zweite Sicherung, wie im nuxt-client üblich).
  */
 import { loadUnitHtml } from "@/composables/useHelp";
-import { TENANT_META, type HelpUnit, type Tenant } from "@/help-core/types";
+import type { HelpUnit, Tenant } from "@/help-core/types";
+import { locale, t, tenantLabel } from "@/i18n";
 import DOMPurify from "dompurify";
 import { nextTick, ref, watch } from "vue";
 import ImageLightbox from "./ImageLightbox.vue";
@@ -48,14 +49,14 @@ function enhance() {
 		const tenants = (b.dataset.tenants || "").split(/\s+/);
 		const show = tenants.includes(props.tenant);
 		b.hidden = !show;
-		b.dataset.label = "Nur " + tenants.map((t) => TENANT_META[t as Tenant]?.label ?? t).join(", ");
+		b.dataset.label = t("content.only", { list: tenants.map((x) => tenantLabel(x)).join(", ") });
 	});
 	// In der Artefakt-Vorschau sind Downloads gesperrt → Dokument-Links als Hinweis darstellen
 	if (import.meta.env.VITE_NO_DOCS)
 		el.querySelectorAll<HTMLAnchorElement>('a[href^="help-docs/"]').forEach((a) => {
 			const span = document.createElement("span");
 			span.className = "doc-link";
-			span.textContent = `${a.textContent} (Download in der Vollversion)`;
+			span.textContent = t("content.docNoDownload", { text: a.textContent ?? "" });
 			a.replaceWith(span);
 		});
 	const imgs = [...el.querySelectorAll<HTMLImageElement>("img[data-zoomable]")];
@@ -63,7 +64,7 @@ function enhance() {
 	imgs.forEach((img, idx) => {
 		img.tabIndex = 0;
 		img.setAttribute("role", "button");
-		img.setAttribute("aria-label", `Bild vergrößern: ${img.alt}`);
+		img.setAttribute("aria-label", t("content.zoom", { alt: img.alt }));
 		img.onclick = () => (lightboxIndex.value = idx);
 		img.onkeydown = (e) => {
 			if (e.key === "Enter" || e.key === " ") {
@@ -84,7 +85,9 @@ function onClick(e: MouseEvent) {
 	}
 }
 
-watch(() => props.unit.id, load, { immediate: true });
+// Neu laden, wenn die Einheit oder ihre Sprache wechselt (Sprachwechsel in der Menüleiste)
+watch(() => [props.unit.id, props.unit.lang], load, { immediate: true });
+watch(locale, () => nextTick(enhance));
 watch(() => props.tenant, () => nextTick(enhance));
 </script>
 

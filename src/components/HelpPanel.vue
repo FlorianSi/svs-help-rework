@@ -5,6 +5,7 @@
  * eine Suche und die Einheit selbst, ohne die Plattform zu verlassen.
  */
 import { useHelp } from "@/composables/useHelp";
+import { track } from "@/composables/useTelemetry";
 import { TYPE_META } from "@/help-core/types";
 import { icon } from "@/icons";
 import { computed, ref, watch } from "vue";
@@ -29,12 +30,22 @@ const contextLabel = computed(() => repo.content.ui_contexts[props.context]?.lab
 const contextUnits = computed(() => repo.forContext(props.context, tenant.value, audience.value));
 const hits = computed(() => (q.value.trim().length >= 2 ? search.search(q.value, { tenant: tenant.value, audience: audience.value, limit: 8 }).map((h) => h.unit) : []));
 const showAll = ref(false);
+watch(
+	() => props.context,
+	(context) =>
+		track({ name: "help_context_open", context, units_offered: contextUnits.value.length, tenant: tenant.value, audience: audience.value }),
+	{ immediate: true },
+);
 const list = computed(() =>
 	hits.value.length || q.value.trim().length >= 2 ? hits.value : showAll.value ? contextUnits.value : contextUnits.value.slice(0, 7),
 );
 
-const open = (id: string) => {
-	if (repo.unit(id)) stack.value.push(id);
+const open = (target: string) => {
+	const id = target.split("/")[0]; // Abschnitts-Links (#einheit/abschnitt) öffnen im Panel die Einheit
+	const u = repo.unit(id);
+	if (!u) return;
+	stack.value.push(id);
+	track({ name: "help_unit_view", unit: id, topic: u.topic, surface: "panel", tenant: tenant.value, audience: audience.value });
 };
 const back = () => stack.value.pop();
 </script>

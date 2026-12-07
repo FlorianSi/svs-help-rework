@@ -1,9 +1,10 @@
 <script setup lang="ts">
 /** Sofortsuche mit Trefferliste unter dem Feld (Tastatur: ↑ ↓ Enter, Esc). */
 import { useHelp } from "@/composables/useHelp";
+import { track } from "@/composables/useTelemetry";
 import { TYPE_META } from "@/help-core/types";
 import { icon } from "@/icons";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 
 const props = withDefaults(defineProps<{ size?: "large" | "normal"; placeholder?: string; autofocus?: boolean; maxResults?: number }>(), {
 	size: "normal",
@@ -11,7 +12,7 @@ const props = withDefaults(defineProps<{ size?: "large" | "normal"; placeholder?
 	maxResults: 7,
 });
 const emit = defineEmits<{ pick: [id: string]; submit: [q: string] }>();
-const { search, tenant, audience, repo, query } = useHelp();
+const { search, tenant, audience, repo, query, loadSearch } = useHelp();
 
 const q = ref(query.value);
 const focused = ref(false);
@@ -19,11 +20,34 @@ const active = ref(0);
 const hits = computed(() => search.search(q.value, { tenant: tenant.value, audience: audience.value, limit: props.maxResults }));
 const open = computed(() => focused.value && q.value.trim().length >= 2);
 
-function pick(id: string) {
+function onFocus() {
+	focused.value = true;
+	void loadSearch(); // Suchtexte laden, sobald jemand suchen will
+}
+function onBlur() {
+	setTimeout(() => (focused.value = false), 180);
+}
+
+// Messung: Suche erst zählen, wenn die Eingabe kurz ruht (keine Zwischenstände)
+let timer: ReturnType<typeof setTimeout> | undefined;
+watch([q, () => search.ready], () => {
+	clearTimeout(timer);
+	const term = (q.value ?? "").trim();
+	if (term.length < 2 || !search.ready) return;
+	timer = setTimeout(() => {
+		const common = { tenant: tenant.value, audience: audience.value };
+		track({ name: "help_search", results: hits.value.length, query_length: term.length, ...common });
+		if (!hits.value.length) track({ name: "help_search_no_result", query: term.toLowerCase(), ...common });
+	}, 900);
+});
+
+function pick(id: string, section?: string) {
+	const rank = hits.value.findIndex((h) => h.unit.id === id) + 1;
+	track({ name: "help_search_result_click", unit: id, rank, tenant: tenant.value, audience: audience.value });
 	query.value = q.value;
 	focused.value = false;
 	emit("pick", id);
-	location.hash = id;
+	location.hash = section ? `${id}/${section}` : id;
 }
 function onKey(e: KeyboardEvent) {
 	if (!open.value) return;
@@ -35,7 +59,7 @@ function onKey(e: KeyboardEvent) {
 		active.value = Math.max(active.value - 1, 0);
 	} else if (e.key === "Enter") {
 		e.preventDefault();
-		if (active.value < hits.value.length && hits.value[active.value]) pick(hits.value[active.value].unit.id);
+		if (active.value < hits.value.length && hits.value[active.value]) pick(hits.value[active.value].unit.id, hits.value[active.value].section?.id);
 		else showAll();
 	} else if (e.key === "Escape") focused.value = false;
 }
@@ -65,8 +89,8 @@ const topicTitle = (id: string) => repo.topic(id)?.title ?? "";
 			aria-label="Hilfe durchsuchen"
 			autocomplete="off"
 			@update:model-value="active = 0"
-			@focus="focused = true"
-			@blur="setTimeout(() => (focused = false), 180)"
+			@focus="onFocus"
+			@blur="onBlur"
 			@keydown="onKey"
 		/>
 		<v-card v-if="open" class="search-results" elevation="8" rounded="lg" role="listbox">
@@ -78,14 +102,16 @@ const topicTitle = (id: string) => repo.topic(id)?.title ?? "";
 					:class="{ active: i === active }"
 					role="option"
 					:aria-selected="i === active"
-					@mousedown.prevent="pick(h.unit.id)"
+					@mousedown.prevent="pick(h.unit.id, h.section?.id)"
 					@mouseenter="active = i"
 				>
 					<v-icon :icon="icon(TYPE_META[h.unit.type].icon)" size="20" class="mt-1" color="primary" />
 					<span class="d-block text-left">
 						<span class="d-block font-weight-bold">{{ h.unit.title }}</span>
 						<span class="d-block text-body-2 muted">{{ h.unit.summary }}</span>
-						<span class="d-block text-caption muted">{{ TYPE_META[h.unit.type].label }} · {{ topicTitle(h.unit.topic) }}</span>
+						<span class="d-block text-caption muted">
+							{{ TYPE_META[h.unit.type].label }} · {{ topicTitle(h.unit.topic) }}<template v-if="h.section"> · Abschnitt: {{ h.section.text }}</template>
+						</span>
 					</span>
 				</button>
 				<button class="hit all" :class="{ active: active === hits.length }" @mousedown.prevent="showAll">
@@ -93,6 +119,7 @@ const topicTitle = (id: string) => repo.topic(id)?.title ?? "";
 					<span>Alle Ergebnisse für „{{ q }}“ anzeigen</span>
 				</button>
 			</template>
+			<div v-else-if="!search.ready" class="pa-4 text-body-2 muted">Suche wird vorbereitet …</div>
 			<div v-else class="pa-4 text-body-2">
 				Keine passende Hilfe gefunden. Versuchen Sie ein anderes Wort oder
 				<a href="#kontakt">schreiben Sie uns</a>.
@@ -100,10 +127,6 @@ const topicTitle = (id: string) => repo.topic(id)?.title ?? "";
 		</v-card>
 	</div>
 </template>
-
-<script lang="ts">
-export default { methods: { setTimeout: (fn: () => void, ms: number) => window.setTimeout(fn, ms) } };
-</script>
 
 <style scoped>
 .search-box {

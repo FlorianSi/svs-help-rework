@@ -48,7 +48,8 @@ const typeCounts = computed(() => {
 				</v-chip>
 			</template>
 		</div>
-		<p v-if="q && q.length >= 2 && !hits.length" class="muted">
+		<p v-if="q && q.length >= 2 && !search.ready" class="muted">Suche wird vorbereitet …</p>
+		<p v-else-if="q && q.length >= 2 && !hits.length" class="muted">
 			Keine Treffer für „{{ q }}“. Versuchen Sie ein anderes Wort – oder <a href="#kontakt">fragen Sie den Support</a>.
 		</p>
 		<div class="grid-tight">

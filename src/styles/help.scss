@@ -284,3 +284,33 @@ a {
 		transition: none !important;
 	}
 }
+
+/* Abschnitts-Links (#einheit/abschnitt): Überschrift nicht unter der festen Kopfzeile verstecken und kurz hervorheben */
+.help-prose :is(h2, h3, h4)[id] {
+	scroll-margin-top: 128px;
+}
+.help-prose :is(h2, h3, h4)[id]:focus {
+	outline: none;
+	animation: help-section-target 1.6s ease-out;
+	border-radius: 6px;
+}
+@keyframes help-section-target {
+	0%,
+	40% {
+		background: rgb(var(--v-theme-primary-lighten));
+		box-shadow: 0 0 0 6px rgb(var(--v-theme-primary-lighten));
+	}
+	100% {
+		background: transparent;
+		box-shadow: 0 0 0 6px transparent;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.help-prose :is(h2, h3, h4)[id]:focus {
+		animation: none;
+		text-decoration: underline;
+	}
+}
+.toc-item.current {
+	font-weight: 700;
+}

@@ -77,7 +77,7 @@ watch(
 
 			<HomePage v-if="view.name === 'home'" />
 			<TopicPage v-else-if="view.name === 'topic'" :key="view.topic" :topic-id="view.topic" />
-			<UnitPage v-else-if="view.name === 'unit'" :key="view.id" :unit-id="view.id" />
+			<UnitPage v-else-if="view.name === 'unit'" :key="view.id" :unit-id="view.id" :section="view.section" />
 			<GuidePage v-else-if="view.name === 'guide'" :key="view.id" :guide-id="view.id" />
 			<SearchPage v-else-if="view.name === 'search'" />
 			<DemoPage v-else-if="view.name === 'demo'" />

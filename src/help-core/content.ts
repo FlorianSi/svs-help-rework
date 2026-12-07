@@ -80,10 +80,6 @@ export class HelpRepository {
 		return this.units({ tenant, topic: u.topic });
 	}
 
-	resolveLegacy(confluenceId: string) {
-		return this.content.legacy_redirects[confluenceId];
-	}
-
 	countByTopic(tenant: Tenant, audience: Audience | null) {
 		const m: Record<string, number> = {};
 		for (const u of this.units({ tenant, audience })) m[u.topic] = (m[u.topic] ?? 0) + 1;

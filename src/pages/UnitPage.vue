@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import UnitContent from "@/components/UnitContent.vue";
 import { go, useHelp } from "@/composables/useHelp";
+import { track } from "@/composables/useTelemetry";
 import { AUDIENCE_META, TENANT_META, TYPE_META } from "@/help-core/types";
 import { icon } from "@/icons";
-import { computed, ref } from "vue";
+import DOMPurify from "dompurify";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 
-const props = defineProps<{ unitId: string }>();
+const props = defineProps<{ unitId: string; section?: string }>();
 const { repo, tenant, search, audience } = useHelp();
 const unit = computed(() => repo.unit(props.unitId)!);
 const topic = computed(() => repo.topic(unit.value.topic)!);
@@ -28,11 +30,37 @@ const notInTenant = computed(() => !unit.value.tenants.includes("all") && !unit.
 const tenantLabels = computed(() => unit.value.tenants.filter((t) => t !== "all").map((t) => TENANT_META[t as keyof typeof TENANT_META]?.label));
 
 const feedback = ref<"yes" | "no" | null>(null);
+function giveFeedback(v: "yes" | "no") {
+	feedback.value = v;
+	track({ name: "help_feedback", unit: unit.value.id, helpful: v === "yes", tenant: tenant.value, audience: audience.value });
+}
+onMounted(() =>
+	track({ name: "help_unit_view", unit: unit.value.id, topic: unit.value.topic, surface: "page", tenant: tenant.value, audience: audience.value }),
+);
 const crumbs = computed(() => [
 	{ title: "Hilfe", href: "#" },
 	{ title: topic.value.title, href: `#thema-${topic.value.id}` },
 	{ title: unit.value.title, disabled: true },
 ]);
+/** Abschnitt anspringen (#einheit/abschnitt), sobald das HTML da ist */
+const rendered = ref(false);
+function scrollToSection(id?: string) {
+	if (!id) return;
+	const el = document.getElementById(id);
+	if (!el) return;
+	el.scrollIntoView({ behavior: rendered.value ? "smooth" : "auto", block: "start" });
+	el.setAttribute("tabindex", "-1");
+	el.focus({ preventScroll: true });
+}
+function onRendered() {
+	scrollToSection(props.section);
+	rendered.value = true;
+}
+watch(
+	() => props.section,
+	(s) => nextTick(() => (s ? scrollToSection(s) : window.scrollTo({ top: 0 }))),
+);
+const prerequisites = computed(() => (unit.value.prerequisites ?? []).map((p) => DOMPurify.sanitize(p)));
 const copied = ref(false);
 async function copyLink() {
 	try {
@@ -81,16 +109,16 @@ async function copyLink() {
 			</v-alert>
 			<v-alert v-if="unit.prerequisites?.length" variant="tonal" color="info" density="compact" class="mb-5" :icon="icon('mdiInformationOutline')">
 				<strong>Voraussetzung:</strong>
-				<span v-for="p in unit.prerequisites" :key="p" class="d-block" v-html="p.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')" />
+				<span v-for="p in prerequisites" :key="p" class="d-block" v-html="p" />
 			</v-alert>
 
-			<UnitContent :unit="unit" :tenant="tenant" @navigate="go" />
+			<UnitContent :unit="unit" :tenant="tenant" @navigate="go" @rendered="onRendered" />
 
 			<v-card variant="flat" class="feedback pa-4 mt-8">
 				<div v-if="!feedback" class="d-flex flex-wrap align-center ga-3">
 					<span class="font-weight-bold">Hat Ihnen das geholfen?</span>
-					<v-btn variant="outlined" :prepend-icon="icon('mdiThumbUpOutline')" @click="feedback = 'yes'">Ja</v-btn>
-					<v-btn variant="outlined" :prepend-icon="icon('mdiThumbDownOutline')" @click="feedback = 'no'">Nein</v-btn>
+					<v-btn variant="outlined" :prepend-icon="icon('mdiThumbUpOutline')" @click="giveFeedback('yes')">Ja</v-btn>
+					<v-btn variant="outlined" :prepend-icon="icon('mdiThumbDownOutline')" @click="giveFeedback('no')">Nein</v-btn>
 					<v-spacer />
 					<v-btn variant="text" size="small" :prepend-icon="icon('mdiLinkVariant')" @click="copyLink">{{ copied ? "Link kopiert" : "Link kopieren" }}</v-btn>
 				</div>
@@ -99,7 +127,7 @@ async function copyLink() {
 				</div>
 				<div v-else>
 					<p class="mb-2">Schade. Was hat gefehlt? Wir helfen Ihnen gern persönlich weiter.</p>
-					<v-btn color="primary" :href="`#kontakt`" :prepend-icon="icon('mdiEmailOutline')">Support kontaktieren</v-btn>
+					<v-btn color="primary" :href="`#kontakt`" @click="track({ name: 'help_contact_open', from_unit: unit.id, tenant, audience })" :prepend-icon="icon('mdiEmailOutline')">Support kontaktieren</v-btn>
 				</div>
 			</v-card>
 
@@ -126,15 +154,19 @@ async function copyLink() {
 					<dd>{{ unit.status === "geprueft" ? "Fachlich geprüft" : "Entwurf – fachlich noch nicht geprüft" }}</dd>
 					<dt>Erscheint in der App</dt>
 					<dd>{{ contexts.length ? contexts.join(" · ") : "–" }}</dd>
-					<dt>Quelle</dt>
-					<dd>Confluence-Seite {{ unit.sources.join(", ") || "–" }} · aktualisiert {{ unit.updated }} · {{ unit.words }} Wörter</dd>
+					<dt>Stand</dt>
+					<dd>aktualisiert {{ unit.updated }} · {{ unit.words }} Wörter · {{ unit.headings.length }} Abschnitte</dd>
+					<dt v-if="unit.headings.length">Anker</dt>
+					<dd v-if="unit.headings.length">
+						<code v-for="h in unit.headings" :key="h.id" class="mr-2">#{{ unit.id }}/{{ h.id }}</code>
+					</dd>
 				</dl>
 			</details>
 		</article>
 
 		<aside v-if="unit.headings.length > 1" class="toc d-none d-xl-block" aria-label="Auf dieser Seite">
 			<div class="text-caption font-weight-bold mb-2">Auf dieser Seite</div>
-			<a v-for="h in unit.headings" :key="h.id" :href="`#${unit.id}`" class="toc-item" :style="{ paddingLeft: (h.level - 2) * 12 + 'px' }" @click.prevent="document.getElementById(h.id)?.scrollIntoView({ behavior: 'smooth' })">
+			<a v-for="h in unit.headings" :key="h.id" :href="`#${unit.id}/${h.id}`" class="toc-item" :class="{ current: h.id === section }" :style="{ paddingLeft: (h.level - 2) * 12 + 'px' }">
 				{{ h.text }}
 			</a>
 		</aside>

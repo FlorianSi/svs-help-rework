@@ -25,25 +25,27 @@ npm run build      # Inhalte + Typprüfung + statischer Build nach dist/
 | `content/guides/*.yml` | Geführte Problemlöser (Entscheidungsbäume → Einheiten) |
 | `content/home.yml` | „Häufige Anliegen“ je Zielgruppe |
 | `content/assets/` | Original-Screenshots und Dokumente (werden beim Build zu WebP) |
-| `scripts/build-content.mjs` | Prüft alle Inhalte und erzeugt das Inhaltspaket `src/generated/help-content.json` |
-| `scripts/import-archive.mjs` | Einmal-Import der veralteten Confluence-Seiten als archivierte Einheiten |
+| `scripts/build-content.mjs` | Prüft alle Inhalte und erzeugt das gestufte Inhaltspaket in `src/generated/` (Index, Suchtexte, HTML je Thema) und WebP-Bilder mit Maßen; `--ai` schreibt zusätzlich den KI-Export nach `ai-export/` |
+| `src/composables/useTelemetry.ts` | Ereignis-Vertrag des Messkonzepts (im Prototyp nur in der Sitzung) |
 | `src/help-core/` | **Framework-unabhängiger Kern** (Typen, Filter, Kontext-Zuordnung, Suche) – für den nuxt-client wiederverwendbar |
 | `src/components/HelpPanel.vue`, `HelpHint.vue` | **Einbettbare In-App-Hilfe** (Seitenleiste, ⓘ-Hinweis) |
 | `src/pages/` | Seiten des Hilfebereichs (Start, Thema, Einheit, Suche, Problemlöser, Kontakt, Demo, Konzept) |
 | `docs/CONTENT_GUIDE.md` | Redaktionsleitfaden (Regeln für Einheiten, Sprache, Syntax) |
 | `docs/INTEGRATION_PLAN.md` | Plan für die Überführung in die Produktivplattform |
 | `docs/OPEN_QUESTIONS.md` | Fachliche Unklarheiten aus der Umschreibung (für die Redaktion) |
+| `docs/DESIGN_DECISIONS.md` | Begründung aller Struktur-, Design- und Architekturentscheidungen (mit Für und Wider) |
+| `docs/MESSKONZEPT.md` | Ziel, Hypothese, Kennzahlen und Ereignisse |
 
 ## Navigation (Hash-Adressen)
 
-`#` Start · `#thema-raeume` Thema · `#raum-erstellen` Einheit · `#loesen-anmeldung` Problemlöser · `#suche` · `#kontakt` · `#demo` In-App-Demo · `#konzept` · `#confluence-<id>` Weiterleitung alter Confluence-Links.
+`#` Start · `#thema-raeume` Thema · `#raum-erstellen` Einheit · `#ich-kann-mich-nicht-anmelden/passwort` Abschnitt einer Einheit · `#loesen-anmeldung` Problemlöser · `#suche` · `#kontakt` · `#demo` In-App-Demo · `#konzept`.
 
 ## Status der Inhalte
 
-Alle Einheiten wurden KI-gestützt aus dem Confluence-Export (Stand 19.11.2026) umgeschrieben und haben den Status `entwurf`.
-UI-Begriffe wurden gegen `src/locales/de.ts` des nuxt-client abgeglichen. Veraltete Seiten (Kurse, Teams, Lern-Store …) liegen als `archiviert` vor und werden nicht angezeigt.
+Alle Einheiten sind KI-gestützt entstanden und haben den Status `entwurf` (fachlich nicht geprüft).
+UI-Begriffe wurden gegen `src/locales/de.ts` des nuxt-client abgeglichen. Alte Confluence-Seiten, archivierte Einheiten und Weiterleitungen gibt es nicht mehr.
 
 ## Hinweis zu Bildern
 
-`content/assets/` enthält nur die Screenshots und Dokumente, die von Einheiten verwendet werden (inkl. archivierter).
-Alle übrigen Originale liegen weiterhin im Blueprint-Export (`nuxt-help-center-blueprint/assets/`).
+`content/assets/` enthält nur Screenshots und Dokumente, die eine Einheit verwendet; `npm run validate` warnt bei ungenutzten Dateien.
+Viele Screenshots zeigen noch ältere Oberflächen. Sie sollen später automatisch gegen eine Demo-Schule neu entstehen (siehe `docs/INTEGRATION_PLAN.md`).

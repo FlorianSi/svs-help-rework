@@ -20,8 +20,7 @@ keywords: [Raum anlegen, Kurs erstellen, Klassenraum, neuer Raum]               
 ui_contexts: [rooms, rooms-new]   # Schlüssel aus content/ui-contexts.yml – wo in der App ist diese Hilfe relevant? Leer lassen, wenn unklar.
 related: [raum-bearbeiten, mitglieder-zu-einem-raum-hinzufuegen]  # 0–5 IDs anderer Einheiten (dürfen auch erst später existieren)
 order: 20                         # Sortierung im Thema (10, 20, 30 …), Einstiegs-/Erklärseiten zuerst
-status: entwurf                   # entwurf | geprueft | archiviert
-sources: ["381583517"]            # Confluence-Seiten-IDs der Quellartikel (für Nachvollziehbarkeit & Weiterleitungen)
+status: entwurf                   # entwurf | geprueft
 updated: 2026-12-05
 ---
 ```
@@ -79,6 +78,8 @@ Optional: `steps_time: 2 Min.` (geschätzte Dauer bei Anleitungen), `prerequisit
   ```
   Ist die ganze Einheit landesspezifisch, stattdessen `tenants: [n21]` setzen.
 - **Links auf andere Einheiten:** `[Mitglieder hinzufügen](unit:mitglieder-zu-einem-raum-hinzufuegen)` – immer per `unit:<id>`, nie per URL. Die Ziel-ID muss existieren oder im selben Arbeitspaket angelegt werden.
+- **Links auf einen Abschnitt:** `[Passwort stimmt nicht](unit:ich-kann-mich-nicht-anmelden#passwort)`. Der Build prüft, ob es den Abschnitt gibt. Im Hilfebereich wird daraus `#ich-kann-mich-nicht-anmelden/passwort`: Die Einheit öffnet sich und springt zum Abschnitt.
+- **Feste Anker:** Jede `##`/`###`-Überschrift bekommt automatisch einen Anker aus ihrem Text. Wird ein Abschnitt verlinkt oder in der App eingeblendet, einen festen, kurzen Anker setzen: `### Das Passwort stimmt nicht {#passwort}`. Er bleibt gleich, auch wenn sich die Überschrift ändert.
 - **Downloads:** `[Checkliste Schuljahreswechsel (PDF)](../../assets/docs/<dateiname>)`
 - Tabellen in normaler Markdown-Syntax.
 
@@ -86,11 +87,12 @@ Optional: `steps_time: 2 Min.` (geschätzte Dauer bei Anleitungen), `prerequisit
 
 - `entwurf` – neu geschrieben, fachlich noch nicht von der Redaktion geprüft (**Standard für alles, was KI erzeugt hat**).
 - `geprueft` – von einem Menschen fachlich geprüft.
-- `archiviert` – veraltet; wird nicht angezeigt und nicht durchsucht, bleibt aber für Weiterleitungen erhalten.
+
+Veraltetes wird gelöscht, nicht archiviert. Der Hilfebereich übernimmt keine alten Confluence-Seiten und leitet keine alten Links um.
 
 ## 7. Prüfen
 
-`npm run validate` prüft Schema, IDs, Themen, Kontexte, Links, Bilder, Wortanzahl und verbotene Begriffe. Fehler müssen behoben sein; Warnungen sollten.
+`npm run validate` prüft Schema, IDs, Themen, Kontexte, Links bis auf den Abschnitt, doppelte feste Anker, fehlende und ungenutzte Bilder/Dokumente, Wortanzahl und verbotene Begriffe. Fehler müssen behoben sein; Warnungen sollten.
 
 ## 8. Beispiel
 

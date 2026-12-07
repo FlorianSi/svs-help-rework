@@ -75,3 +75,23 @@ Stand: 05.12.2026, dritte Fassung der Startseite.
 - **Wenig Rahmen, viel Abstand**: Gliederung über Abstand und Überschriften statt über Kästen.
 - **Farbe nur mit Bedeutung**: Primärfarbe für Interaktives, getönte Fläche nur für das Problem-Band (anderer Modus).
 - **Barrierefreiheit**: Tastaturbedienung, sichtbarer Fokus, Klickflächen ≥ 44 px, aussagekräftige Alt-Texte, keine Information nur über Farbe.
+
+## Architektur: Übernahmen aus dem Entwurf im svs-nuxt-client (Dezember 2026)
+
+Parallel entstand im Repository `FWU-DE/svs-nuxt-client` ein Entwurf direkt im Client (Branch `claude/schulcloud-help-migration-irxj4s`, Jan). Übernommen wurden seine technischen Stärken; Inhalts- und Nutzermodell bleiben die des Prototyps. Alte Confluence-Inhalte wurden dabei vollständig entfernt.
+
+| Entscheidung | Dafür | Dagegen | Abwägung |
+|---|---|---|---|
+| **Keine Confluence-Inhalte mehr**: 29 archivierte Einheiten, Import-Skript, Seiten-IDs (`sources`) und Weiterleitungen gelöscht, 83 ungenutzte Dateien entfernt | Klarer Neustart, kleineres Repository, keine Pflege von Altlasten | Alte Lesezeichen und Links aus Mails landen ins Leere | Gewollt: Der Hilfebereich startet neu. Alte Adressen zeigen „Seite nicht gefunden“ mit Weg zur Startseite. |
+| **Feste Abschnittsanker** `### Titel {#anker}` und Deep-Links `#einheit/abschnitt` | Verweise, Kontexthilfe und KI-Quellen bleiben gültig, wenn Überschriften sich ändern; Suche springt direkt zum Abschnitt | Eine Regel mehr für die Redaktion | Automatische Anker bleiben Standard; feste nur dort, wo verlinkt oder eingeblendet wird. |
+| **Linkprüfung bis auf den Abschnitt** und Warnung bei ungenutzten Dateien | Kaputte Verweise fallen beim Build auf; Repository bleibt schlank | – | Klarer Gewinn. |
+| **Gestuftes Laden**: Index sofort, Suchtexte bei Fokus oder erster Suche, HTML je Thema beim Öffnen | Hauptbundle von 1,16 MB auf 0,67 MB; eingebettet in den Client belastet die Hilfe die Plattform kaum | Kurzer Ladezustand bei der ersten Suche; etwas mehr Code | Pakete je Thema statt je Einheit: wenige Dateien, trotzdem kleiner Start. |
+| **Bildmaße** (`width`/`height`) plus `loading="lazy"` und `decoding="async"` | Kein Springen der Seite beim Nachladen | – | Klarer Gewinn. Breite bleibt 1400 px (scharf auf hochauflösenden Displays); Jans Entwurf nutzt 1200 px. |
+| **DOMPurify** vor jeder HTML-Ausgabe, Voraussetzungen zur Build-Zeit gerendert | Zweite Sicherung, wie im nuxt-client vorgeschrieben; ersetzt ein Regex-`v-html` | Eine Abhängigkeit mehr | Markdown bleibt ohne Roh-HTML (`html: false`), DOMPurify kommt zusätzlich dazu. |
+| **KI-Export** (`npm run export-ai`: Abschnitte als JSONL, `llms.txt`, `llms-full.txt`) | Grundlage für Assistent oder Chat mit Quellenlinks (F5), ohne zweite Pflege | Noch kein Abnehmer | Kostet nichts im Betrieb, wird erst auf Befehl erzeugt. |
+| **Suche normalisiert auch „ae/oe/ue“** und liefert den passenden Abschnitt | „raeume“ findet „Räume“; Treffer führen direkt zur Stelle | Seltene Fehltreffer bei Wörtern mit echtem „ue“ | Gleiche Regel für Index und Anfrage, daher unkritisch. |
+| **Messkonzept mit Ereignis-Vertrag** (`useTelemetry.ts`, `docs/MESSKONZEPT.md`) | Wirkung belegbar; zeigt der Entwicklung, was gemessen werden muss | Plattform trackt heute nicht | Im Prototyp nur in der Sitzung sichtbar (Konzeptseite). |
+
+**Bewusst nicht übernommen:** Confluence-Abruf und -Import, Weiterleitungen alter Seiten-IDs, Inhalte im Frontend-Repository als Dauerlösung. **Noch nicht übernommen, aber sinnvoll:** Mehrsprachigkeit mit Fallback auf Deutsch, wiederverwendbare Textbausteine, themebare SVG-Screenshots. Siehe `docs/INTEGRATION_PLAN.md`.
+
+**Korrigiert:** Der Link „Auf dieser Seite“ (Inhaltsverzeichnis) und das Schließen der Suchvorschläge nutzten im Template `document` bzw. `setTimeout`, die Vue dort nicht bereitstellt. Beides läuft jetzt über Funktionen im Script. Das Aktualisierungsdatum wurde als langer Datumstext ausgegeben und ist jetzt JJJJ-MM-TT.

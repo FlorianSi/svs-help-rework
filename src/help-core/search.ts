@@ -1,6 +1,6 @@
 import MiniSearch, { type SearchResult } from "minisearch";
 import { HelpRepository } from "./content";
-import type { Audience, HelpUnit, Tenant } from "./types";
+import type { Audience, Heading, HelpSearchTexts, HelpUnit, Tenant } from "./types";
 
 /**
  * Clientseitige Sofortsuche über alle Einheiten (Titel, Schlagworte, Kurztext, Überschriften, Volltext).
@@ -11,9 +11,11 @@ import type { Audience, HelpUnit, Tenant } from "./types";
 export function normalize(term: string): string {
 	let t = term
 		.toLowerCase()
-		.replace(/ä/g, "a")
-		.replace(/ö/g, "o")
-		.replace(/ü/g, "u")
+		.normalize("NFKD")
+		.replace(/[\u0300-\u036f]/g, "") // ä → a, é → e (auch zerlegte Umlaute)
+		.replace(/ae/g, "a") // „Raeume“ ohne Umlaut-Taste findet „Räume“
+		.replace(/oe/g, "o")
+		.replace(/ue/g, "u")
 		.replace(/ß/g, "ss");
 	if (t.length > 5) t = t.replace(/(ern|en|er|es|e|n|s)$/, "");
 	return t;
@@ -66,18 +68,37 @@ export interface SearchHit {
 	unit: HelpUnit;
 	score: number;
 	match: string[];
+	/** Abschnitt, dessen Überschrift einen Suchbegriff enthält → Treffer springt direkt dorthin */
+	section?: Heading;
+}
+
+/** Bester Abschnitt für einen Treffer: Überschrift mit den meisten gefundenen Begriffen */
+export function bestSection(unit: HelpUnit, terms: string[]): Heading | undefined {
+	let best: Heading | undefined;
+	let bestCount = 0;
+	for (const h of unit.headings) {
+		const words = h.text.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2).map(normalize);
+		const count = terms.filter((t) => words.some((w) => w.startsWith(t) || t.startsWith(w))).length;
+		if (count > bestCount) [best, bestCount] = [h, count];
+	}
+	return best;
 }
 
 export class HelpSearch {
 	private ms: MiniSearch<HelpUnit>;
 
-	constructor(private repo: HelpRepository) {
+	/** `texts`: Klartext je Einheit aus help-search.json (wird erst für die Suche geladen) */
+	constructor(
+		private repo: HelpRepository,
+		private texts: HelpSearchTexts = {},
+	) {
 		this.ms = new MiniSearch<HelpUnit>({
 			fields: ["title", "keywordsText", "summary", "headingsText", "text"],
 			storeFields: ["id"],
 			extractField: (doc, field) => {
 				if (field === "keywordsText") return doc.keywords.join(" ");
 				if (field === "headingsText") return doc.headings.map((h) => h.text).join(" ");
+				if (field === "text") return this.texts[doc.id] ?? "";
 				return (doc as unknown as Record<string, string>)[field];
 			},
 			processTerm: (t) => (t.length < 2 ? null : normalize(t)),
@@ -115,7 +136,7 @@ export class HelpSearch {
 				if (opts.audience && opts.audience !== "alle" && HelpRepository.fitsAudience(unit, opts.audience)) score *= 1.6;
 				if (/Altansicht/.test(unit.title)) score *= 0.5; // aktuelle Abläufe vor Altansichten
 				if (unit.type === "problemloesung" && /nicht|fehler|geht|problem|kann/.test(q.toLowerCase())) score *= 1.5;
-				return { unit, score, match: r.terms };
+				return { unit, score, match: r.terms, section: bestSection(unit, r.terms) };
 			})
 			.filter((h) => HelpRepository.visibleIn(h.unit, opts.tenant))
 			.sort((a, b) => b.score - a.score)

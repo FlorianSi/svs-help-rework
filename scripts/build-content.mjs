@@ -2,7 +2,8 @@
 /**
  * Baut aus content/units/**.md das maschinenlesbare Inhaltspaket für den Hilfebereich.
  *
- *   node scripts/build-content.mjs           → validiert + schreibt src/generated/help-content.json + public/help-img/*.webp
+ *   node scripts/build-content.mjs           → validiert + schreibt src/generated/ (Index, Suchtexte, HTML je Thema) + public/help-img/*.webp
+ *   node scripts/build-content.mjs --ai      → zusätzlich KI-Export nach ai-export/ (help-chunks.jsonl, llms.txt, llms-full.txt)
  *   node scripts/build-content.mjs --check   → nur validieren (Fehler → Exit-Code 1)
  *   node scripts/build-content.mjs --check --topic raeume   → nur ein Thema prüfen (Links in andere Themen werden toleriert)
  *
@@ -22,12 +23,14 @@ const CONTENT = path.join(ROOT, "content");
 const UNITS_DIR = path.join(CONTENT, "units");
 const IMG_SRC = path.join(CONTENT, "assets", "img");
 const DOC_SRC = path.join(CONTENT, "assets", "docs");
-const OUT_JSON = path.join(ROOT, "src", "generated", "help-content.json");
+const OUT_DIR = path.join(ROOT, "src", "generated");
+const OUT_AI = path.join(ROOT, "ai-export");
 const OUT_IMG = path.join(ROOT, "public", "help-img");
 const OUT_DOC = path.join(ROOT, "public", "help-docs");
 
 const args = process.argv.slice(2);
 const CHECK_ONLY = args.includes("--check");
+const AI_EXPORT = args.includes("--ai");
 const ONLY_TOPIC = args.includes("--topic") ? args[args.indexOf("--topic") + 1] : null;
 
 const topics = yaml.parse(fs.readFileSync(path.join(CONTENT, "topics.yml"), "utf8"));
@@ -49,9 +52,9 @@ const Unit = z
 		ui_contexts: z.array(z.string()).default([]),
 		related: z.array(z.string()).max(6).default([]),
 		order: z.number().int().default(100),
-		status: z.enum(["entwurf", "geprueft", "archiviert"]),
-		sources: z.array(z.coerce.string()).default([]),
-		updated: z.coerce.string(),
+		status: z.enum(["entwurf", "geprueft"]),
+		// YAML liest 2026-12-05 als Datum → als ISO-Datum (JJJJ-MM-TT) weitergeben
+		updated: z.union([z.date(), z.string()]).transform((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v)),
 		steps_time: z.string().optional(),
 		prerequisites: z.array(z.string()).optional(),
 	})
@@ -77,13 +80,24 @@ md.core.ruler.push("heading_ids", (state) => {
 	const toks = state.tokens;
 	for (let i = 0; i < toks.length; i++) {
 		if (toks[i].type !== "heading_open") continue;
-		const text = toks[i + 1].children.map((c) => c.content).join("");
-		let id = slugify(text) || "abschnitt";
+		const inline = toks[i + 1];
+		// Fester Anker: „## Rollen im Raum {#rollen}“ – bleibt stabil, auch wenn sich die Überschrift ändert
+		let fixed = null;
+		const last = inline.children[inline.children.length - 1];
+		const m = last?.type === "text" && last.content.match(/\s*\{#([a-z0-9]+(?:-[a-z0-9]+)*)\}\s*$/);
+		if (m) {
+			fixed = m[1];
+			last.content = last.content.slice(0, m.index);
+			inline.content = inline.content.replace(/\s*\{#[^}]+\}\s*$/, "");
+		}
+		const text = inline.children.map((c) => c.content).join("");
+		let id = fixed || slugify(text) || "abschnitt";
+		if (fixed && used.has(id)) state.env.duplicateAnchors = [...(state.env.duplicateAnchors || []), id];
 		while (used.has(id)) id += "-2";
 		used.add(id);
 		toks[i].attrSet("id", id);
 		state.env.headings = state.env.headings || [];
-		state.env.headings.push({ level: Number(toks[i].tag.slice(1)), text, id });
+		state.env.headings.push({ level: Number(toks[i].tag.slice(1)), text, id, fixed: !!fixed });
 	}
 });
 
@@ -189,14 +203,13 @@ for (const file of files) {
 	for (const c of fm.ui_contexts) if (!uiContexts[c]) err(rel, `unbekannter ui_context „${c}“ (siehe content/ui-contexts.yml)`);
 
 	const body = parsed.content.trim();
-	if (fm.status !== "archiviert" && /^#\s/m.test(body)) warn(rel, "enthält #-Überschrift (Titel kommt aus dem Frontmatter)");
+	if (/^#\s/m.test(body)) warn(rel, "enthält #-Überschrift (Titel kommt aus dem Frontmatter)");
 	// Fett gesetzte UI-Bezeichnungen (exakt aus de.ts) sind von der Sprachregel ausgenommen
 	const prose = body.replace(/\*\*[^*]+\*\*/g, "");
-	if (fm.status !== "archiviert")
-		for (const [re, msg] of FORBIDDEN) if (re.test(re.source.startsWith("!") ? body : prose) || (re.source.includes("Schüler") && re.test(fm.title + fm.summary))) warn(rel, msg);
+	for (const [re, msg] of FORBIDDEN) if (re.test(re.source.startsWith("!") ? body : prose) || (re.source.includes("Schüler") && re.test(fm.title + fm.summary))) warn(rel, msg);
 
 	const words = body.replace(/!\[[^\]]*\]\([^)]*\)/g, "").split(/\s+/).filter(Boolean).length;
-	if (fm.status !== "archiviert") {
+	{
 		if (words > 400) warn(rel, `${words} Wörter – bitte aufteilen (Ziel 60–250)`);
 		if (words < 25 && fm.type !== "einstieg") warn(rel, `nur ${words} Wörter`);
 		if (fm.type === "anleitung" && !/^\s*1\.\s/m.test(body)) warn(rel, "Anleitung ohne nummerierte Schritte");
@@ -209,22 +222,40 @@ for (const file of files) {
 		const file = decodeURIComponent(name);
 		const src = path.join(kind === "img" ? IMG_SRC : DOC_SRC, file);
 		if (!fs.existsSync(src)) err(rel, `fehlende Datei assets/${kind}/${file}`);
-		else if (fm.status !== "archiviert") (kind === "img" ? usedImages : usedDocs).add(file);
+		else (kind === "img" ? usedImages : usedDocs).add(file);
 	}
-	const unitLinks = [...body.matchAll(/\]\(unit:([a-z0-9-]+)(#[a-z0-9-]+)?\)/g)].map((m) => m[1]);
+	const unitLinks = [...body.matchAll(/\]\(unit:([a-z0-9-]+)(?:#([a-z0-9-]+))?\)/g)].map((m) => ({ id: m[1], anchor: m[2] }));
 	const badLinks = [...body.matchAll(/\]\((https?:\/\/[^)]+|\/help\/[^)]+)\)/g)].map((m) => m[1]);
-	for (const l of badLinks) if (fm.status !== "archiviert" && /dbildungscloud\.de\/x\/|\/help\//.test(l)) warn(rel, `Altlink ${l}`);
+	for (const l of badLinks) if (/dbildungscloud\.de\/x\/|\/help\//.test(l)) warn(rel, `Altlink ${l}`);
 
-	units.push({ fm, body, rel, unitLinks, words });
+	// Abschnitte und Anker (gleiche Regeln wie beim Rendern)
+	const env = {};
+	md.parse(body, env);
+	const headings = env.headings || [];
+	for (const a of env.duplicateAnchors || []) err(rel, `fester Anker {#${a}} doppelt vergeben`);
+
+	units.push({ fm, body, rel, unitLinks, words, headings });
 }
 
 // Querverweise prüfen
 for (const u of units) {
 	if (ONLY_TOPIC && u.fm.topic !== ONLY_TOPIC) continue;
-	if (u.fm.status === "archiviert") continue;
-	for (const l of u.unitLinks) if (!ids.has(l)) (ONLY_TOPIC ? warn : err)(u.rel, `Link auf unbekannte Einheit unit:${l}`);
+	for (const { id, anchor } of u.unitLinks) {
+		const target = units.find((x) => x.fm.id === id);
+		if (!target) (ONLY_TOPIC ? warn : err)(u.rel, `Link auf unbekannte Einheit unit:${id}`);
+		else if (anchor && !target.headings.some((h) => h.id === anchor))
+			err(u.rel, `Link unit:${id}#${anchor}: Abschnitt gibt es nicht (vorhanden: ${target.headings.map((h) => h.id).join(", ") || "keine"})`);
+	}
 	for (const r of u.fm.related) if (!ids.has(r)) warn(u.rel, `related: unbekannte Einheit ${r}`);
 }
+
+// Dateien in content/assets, die keine Einheit verwendet, blähen Repository und Build auf
+if (!ONLY_TOPIC)
+	for (const [dir, used, kind] of [
+		[IMG_SRC, usedImages, "img"],
+		[DOC_SRC, usedDocs, "docs"],
+	])
+		if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (!used.has(f)) warn(`content/assets/${kind}/${f}`, "wird von keiner Einheit verwendet – löschen");
 
 const shown = (list) => (ONLY_TOPIC ? list.filter((l) => l.includes(`/units/${ONLY_TOPIC}/`)) : list);
 const outErrors = shown(errors);
@@ -244,48 +275,92 @@ fs.mkdirSync(OUT_IMG, { recursive: true });
 fs.mkdirSync(OUT_DOC, { recursive: true });
 const webpName = (f) => f.replace(/\.[a-z]+$/i, "") + ".webp";
 let converted = 0;
+/** Bildmaße je Ausgabedatei → width/height im HTML, damit beim Nachladen (loading=lazy) nichts springt */
+const dims = {};
 for (const f of usedImages) {
-	const out = path.join(OUT_IMG, webpName(f));
-	if (fs.existsSync(out)) continue;
-	await sharp(path.join(IMG_SRC, f), { animated: /\.gif$/i.test(f) })
-		.resize({ width: 1400, withoutEnlargement: true })
-		.webp({ quality: 78 })
-		.toFile(out);
-	converted++;
+	const name = webpName(f);
+	const out = path.join(OUT_IMG, name);
+	if (!fs.existsSync(out)) {
+		await sharp(path.join(IMG_SRC, f), { animated: /\.gif$/i.test(f) })
+			.resize({ width: 1400, withoutEnlargement: true })
+			.webp({ quality: 78 })
+			.toFile(out);
+		converted++;
+	}
+	const meta = await sharp(out).metadata();
+	dims[name] = { w: meta.width, h: meta.pageHeight ?? meta.height };
 }
 for (const f of usedDocs) {
 	const out = path.join(OUT_DOC, f);
 	if (!fs.existsSync(out)) fs.copyFileSync(path.join(DOC_SRC, f), out);
 }
 
-const titleOf = Object.fromEntries(units.map((u) => [u.fm.id, u.fm.title]));
-const out = [];
-for (const u of units) {
-	if (u.fm.status === "archiviert") continue;
-	let src = u.body
-		.replace(/\]\(\.\.\/\.\.\/assets\/img\/([^)\s]+)\)/g, (_, f) => `](help-img/${webpName(decodeURIComponent(f))})`)
-		.replace(/\]\(\.\.\/\.\.\/assets\/docs\/([^)\s]+)\)/g, (_, f) => `](help-docs/${f})`)
-		.replace(/\]\(unit:([a-z0-9-]+)(#[a-z0-9-]+)?\)/g, (_, id) => `](#${id})`);
-	const env = {};
-	let html = md.render(src, env);
-	html = html
-		.replace(/<img src="([^"]+)" alt="([^"]*)">/g, '<img src="$1" alt="$2" loading="lazy" data-zoomable>')
-		.replace(/<a href="(https?:[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener"');
-	const text = md
-		.render(u.body.replace(/!\[[^\]]*\]\([^)]*\)/g, ""))
+const ids2 = new Set(units.map((u) => u.fm.id));
+const toText = (markdown) =>
+	md
+		.render(markdown.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\s*\{#[a-z0-9-]+\}\s*$/gm, ""))
+		.replace(/<\/?(strong|em|code|a)\b[^>]*>/g, "")
 		.replace(/<[^>]+>/g, " ")
+		.replace(/&amp;/g, "&")
 		.replace(/&[a-z]+;/g, " ")
 		.replace(/\s+/g, " ")
 		.trim();
-	out.push({
+
+const index = [];
+const searchTexts = {};
+const htmlByTopic = {};
+const aiChunks = [];
+for (const u of units) {
+	const src = u.body
+		.replace(/\]\(\.\.\/\.\.\/assets\/img\/([^)\s]+)\)/g, (_, f) => `](help-img/${webpName(decodeURIComponent(f))})`)
+		.replace(/\]\(\.\.\/\.\.\/assets\/docs\/([^)\s]+)\)/g, (_, f) => `](help-docs/${f})`)
+		// Querverweise: unit:id → #id, unit:id#abschnitt → #id/abschnitt (Abschnitt direkt anspringen)
+		.replace(/\]\(unit:([a-z0-9-]+)(?:#([a-z0-9-]+))?\)/g, (_, id, a) => `](#${id}${a ? "/" + a : ""})`);
+	const env = {};
+	let html = md.render(src, env);
+	html = html
+		.replace(/<img src="([^"]+)" alt="([^"]*)">/g, (_, s, alt) => {
+			const d = dims[s.replace(/^help-img\//, "")];
+			const size = d ? ` width="${d.w}" height="${d.h}"` : "";
+			return `<img src="${s}" alt="${alt}"${size} loading="lazy" decoding="async" data-zoomable>`;
+		})
+		.replace(/<a href="(https?:[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener"');
+	(htmlByTopic[u.fm.topic] ??= {})[u.fm.id] = html;
+	searchTexts[u.fm.id] = toText(u.body);
+	index.push({
 		...u.fm,
-		sources: u.fm.sources,
-		related: u.fm.related.filter((r) => titleOf[r] && units.find((x) => x.fm.id === r)?.fm.status !== "archiviert"),
-		headings: (env.headings || []).filter((h) => h.level <= 3),
-		html,
-		text,
+		related: u.fm.related.filter((r) => ids2.has(r)),
+		prerequisites: u.fm.prerequisites?.map((x) => md.renderInline(x)),
+		headings: (env.headings || []).filter((h) => h.level <= 3).map(({ level, text, id }) => ({ level, text, id })),
+		has_tenant_blocks: html.includes("tenant-block"),
 		words: u.words,
 	});
+
+	// KI-Export: ein Abschnitt = ein Chunk (gleiche Anker wie im Hilfebereich)
+	if (AI_EXPORT) {
+		const hs = (env.headings || []).filter((h) => h.level <= 3);
+		const parts = u.body.split(/^(?=#{2,3}\s)/m);
+		let hi = 0;
+		for (const part of parts) {
+			const isSection = /^#{2,3}\s/.test(part);
+			const h = isSection ? hs[hi++] : null;
+			const text = toText(part.replace(/^#{2,3}\s.*$/m, ""));
+			if (!text) continue;
+			aiChunks.push({
+				id: h ? `${u.fm.id}#${h.id}` : u.fm.id,
+				unit: u.fm.id,
+				title: u.fm.title,
+				section: h?.text ?? null,
+				url: `#${u.fm.id}${h ? "/" + h.id : ""}`,
+				topic: u.fm.topic,
+				audience: u.fm.audience,
+				tenants: u.fm.tenants,
+				status: u.fm.status,
+				updated: u.fm.updated,
+				text,
+			});
+		}
+	}
 }
 
 // Geführte Problemlöser (Entscheidungsbäume) & kuratierte Startseite
@@ -311,33 +386,47 @@ if (errors.length) {
 	process.exit(1);
 }
 
-const redirects = {};
-// Alte Confluence-ID → aktive Einheit; nur archivierte Nachfolger → Themenseite
-for (const u of units.filter((x) => x.fm.status !== "archiviert")) for (const s of u.fm.sources) redirects[s] ??= u.fm.id;
-for (const u of units.filter((x) => x.fm.status === "archiviert")) for (const s of u.fm.sources) redirects[s] ??= `thema-${u.fm.topic}`;
+// Gestuft ladbares Inhaltspaket: Index sofort, Suchtexte bei der ersten Suche, HTML je Thema beim Öffnen
+fs.rmSync(OUT_DIR, { recursive: true, force: true });
+fs.mkdirSync(path.join(OUT_DIR, "html"), { recursive: true });
+const write = (rel, data) => fs.writeFileSync(path.join(OUT_DIR, rel), JSON.stringify(data));
+write("help-index.json", {
+	schema_version: "2.0",
+	generated_at: new Date().toISOString(),
+	topics,
+	ui_contexts: uiContexts,
+	units: index,
+	guides,
+	home,
+	stats: {
+		units: index.length,
+		reviewed: index.filter((u) => u.status === "geprueft").length,
+		images: usedImages.size,
+		sections: index.reduce((n, u) => n + u.headings.length, 0),
+		fixed_anchors: units.reduce((n, u) => n + u.headings.filter((h) => h.fixed).length, 0),
+	},
+});
+write("help-search.json", searchTexts);
+for (const [topic, map] of Object.entries(htmlByTopic)) write(`html/${topic}.json`, map);
 
-fs.mkdirSync(path.dirname(OUT_JSON), { recursive: true });
-fs.writeFileSync(
-	OUT_JSON,
-	JSON.stringify(
-		{
-			schema_version: "1.0",
-			generated_at: new Date().toISOString(),
-			topics,
-			ui_contexts: uiContexts,
-			units: out,
-			legacy_redirects: redirects,
-			guides,
-			home,
-			stats: {
-				units: out.length,
-				archived: units.length - out.length,
-				reviewed: out.filter((u) => u.status === "geprueft").length,
-				images: usedImages.size,
-			},
-		},
-		null,
-		0,
-	),
+const kb = (rel) => Math.round(fs.statSync(path.join(OUT_DIR, rel)).size / 1024);
+console.log(
+	`→ src/generated: Index ${kb("help-index.json")} KB, Suchtexte ${kb("help-search.json")} KB, HTML in ${Object.keys(htmlByTopic).length} Themenpaketen (${index.length} Einheiten, ${usedImages.size} Bilder, ${converted} neu konvertiert)`,
 );
-console.log(`→ ${path.relative(ROOT, OUT_JSON)} (${out.length} Einheiten, ${usedImages.size} Bilder, ${converted} neu konvertiert)`);
+
+if (AI_EXPORT) {
+	fs.mkdirSync(OUT_AI, { recursive: true });
+	fs.writeFileSync(path.join(OUT_AI, "help-chunks.jsonl"), aiChunks.map((c) => JSON.stringify(c)).join("\n") + "\n");
+	const byTopic = topics.map((t) => [t, index.filter((u) => u.topic === t.id)]).filter(([, l]) => l.length);
+	const llms = [
+		"# Hilfebereich Schul-Cloud (Prototyp)",
+		"",
+		"> Kurze Hilfe-Einheiten für Lehrende, Lernende, Schulleitung und Admins der Landesinstanzen Brandenburg, Niedersachsen und Thüringen. Status: Entwurf, fachlich nicht geprüft.",
+		"",
+		...byTopic.flatMap(([t, list]) => [`## ${t.title}`, "", ...list.map((u) => `- [${u.title}](#${u.id}): ${u.summary}`), ""]),
+	].join("\n");
+	fs.writeFileSync(path.join(OUT_AI, "llms.txt"), llms);
+	const full = index.map((u) => `# ${u.title}\n\n${u.summary}\n\n${searchTexts[u.id]}\n`).join("\n");
+	fs.writeFileSync(path.join(OUT_AI, "llms-full.txt"), full);
+	console.log(`→ ai-export/: ${aiChunks.length} Abschnitte (help-chunks.jsonl), llms.txt, llms-full.txt`);
+}

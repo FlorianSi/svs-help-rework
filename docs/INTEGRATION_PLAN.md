@@ -1,6 +1,6 @@
 # Integrationsplan: vom Prototyp zur Produktivplattform
 
-Entwurf, Stand 05.12.2026. Grundlage für die Abstimmung mit Entwicklung, Redaktion und Betrieb.
+Entwurf, Stand 08.12.2026. Grundlage für die Abstimmung mit Entwicklung, Redaktion und Betrieb.
 
 ## Zielbild
 
@@ -28,7 +28,7 @@ Der nuxt-client bekommt nur den kleinen Kern (`help-core`) und zwei Komponenten 
 2. **Redaktions-Workflow festlegen:** Wer prüft fachlich (Status `entwurf` → `geprueft`)? Review per Pull-Request; für Nicht-Entwickler optional ein Git-basiertes Web-CMS (z. B. Decap/Tina) auf denselben Markdown-Dateien.
 3. **Fachliche Prüfung der Showcase-Bereiche** (Anmelden & Konto, Räume, Bereiche) inkl. der offenen Fragen in `docs/OPEN_QUESTIONS.md`.
 4. **Hilfeseite produktiv bauen:** statische Auslieferung je Instanz (Build-Variable `TENANT` statt Umschalter), echte URLs (`/raeume/raum-erstellen`) statt Hash-Adressen, Vorab-Rendering (SSG) für Suchmaschinen und Barrierefreiheit, Impressum/Datenschutz der Instanz.
-5. **Weiterleitungen:** alte Confluence-Links (`docs.dbildungscloud.de/...` bzw. `/help/confluence/:id`) auf neue Seiten umleiten (`legacy_redirects` im Inhaltspaket).
+5. **Messung einführen:** Ereignisse aus `docs/MESSKONZEPT.md` an die Tracking-Lösung der Plattform anbinden (heute gibt es keine), Ausgangswerte in den ersten Wochen erheben.
 
 ## Phase 2 – In-App-Hilfe im nuxt-client (ca. 1–2 Sprints)
 
@@ -62,3 +62,19 @@ Die `ui_contexts` der Einheiten sind bereits die Routennamen aus `src/router/rou
 - Umgang mit Altansichten (Kurse, Teams): Wie lange werden sie noch dokumentiert?
 - Mehrsprachigkeit (de.ts kennt auch en/es/uk): Übersetzung der Einheiten ja/nein, ggf. KI-gestützt mit Review.
 - Barrierefreiheit: BITV-Prüfung der Hilfeseite vor Livegang.
+
+## Abgleich mit dem Entwurf im svs-nuxt-client (Branch `claude/schulcloud-help-migration-irxj4s`)
+
+Der Entwurf von Jan baut die Hilfe direkt im Client (`src/modules/{data,feature,page}/help`, Vite-Plugin `virtual:help-content`). Dieser Prototyp hat dessen technische Stärken übernommen (siehe `docs/DESIGN_DECISIONS.md`, Abschnitt Architektur). Für die Zusammenführung:
+
+| Prototyp | Entwurf im Client | Vorschlag |
+|---|---|---|
+| `scripts/build-content.mjs` (Skript, schreibt `src/generated/`) | Vite-Plugin + `help-content.mjs` | Plugin des Clients behalten, Schema und Prüfregeln des Prototyps hineinnehmen |
+| Einheiten mit `type`, `audience`, `tenants`, `ui_contexts` | Artikel mit `roles`, `context` (Schlüssel → Abschnitt) | Einheiten-Modell übernehmen; `context` als Ergänzung für Abschnitts-Kontexthilfe |
+| `help-core` (Repository, Suche) | `src/modules/data/help` (Store, Suche) | Filter- und Kontextlogik aus `help-core` in den Store übernehmen |
+| Seiten Start, Thema, Einheit, Problemlöser | `HelpCenter.page`, `HelpArticle.page` | Seiten des Prototyps als Pages im Client nachbauen |
+| `HelpPanel`, `HelpHint` | `HelpContextButton`, `HelpSnippet` | gemeinsam entscheiden, ein Satz Komponenten |
+| Hash-Routing | Router-Routen `/help`, `/help/articles/:id` | Routen des Clients |
+| keine Mehrsprachigkeit | Sprachordner mit Fallback auf Deutsch | Mechanik des Clients übernehmen |
+
+Offen und mit Entwicklung und Jan zu klären: Inhalte im Frontend-Repository (Übergang) oder eigenes Content-Repository (Zielbild in beiden Entwürfen).

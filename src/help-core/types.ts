@@ -1,5 +1,7 @@
 /**
- * Vertrag des Inhaltspakets (src/generated/help-content.json).
+ * Vertrag des Inhaltspakets (src/generated/: help-index.json, help-search.json, html/<thema>.json).
+ * Das Paket ist gestuft: Der Index (Titel, Kurztext, Abschnitte, Filterfelder) wird sofort geladen,
+ * die Suchtexte bei der ersten Suche und das HTML je Thema erst beim Öffnen einer Einheit.
  * Dieser Ordner (help-core) ist framework-unabhängig und kann 1:1 in den nuxt-client
  * übernommen werden (z. B. nach src/modules/data/help/).
  */
@@ -7,7 +9,7 @@ export type UnitType = "anleitung" | "erklaerung" | "referenz" | "problemloesung
 export type Audience = "lehrende" | "lernende" | "schulleitung" | "admins" | "alle";
 export type Tenant = "brb" | "n21" | "thr";
 export type TenantTag = Tenant | "all";
-export type UnitStatus = "entwurf" | "geprueft" | "archiviert";
+export type UnitStatus = "entwurf" | "geprueft";
 
 export interface Heading {
 	level: number;
@@ -28,15 +30,14 @@ export interface HelpUnit {
 	related: string[];
 	order: number;
 	status: UnitStatus;
-	sources: string[];
 	updated: string;
 	steps_time?: string;
+	/** Voraussetzungen als Inline-HTML (zur Build-Zeit aus Markdown gerendert) */
 	prerequisites?: string[];
+	/** Abschnitte (## / ###) mit stabilen Ankern – Ziel für Deep-Links, Kontexthilfe und KI-Chunks */
 	headings: Heading[];
-	/** Vorgerendertes, bereinigtes HTML (Markdown → HTML zur Build-Zeit). */
-	html: string;
-	/** Reiner Text für Suche & Vorschau. */
-	text: string;
+	/** Enthält landesspezifische Blöcke (::: tenant …) */
+	has_tenant_blocks: boolean;
 	words: number;
 }
 
@@ -82,15 +83,19 @@ export interface HelpContent {
 	topics: HelpTopic[];
 	ui_contexts: Record<string, UiContext>;
 	units: HelpUnit[];
-	legacy_redirects: Record<string, string>;
 	guides: HelpGuide[];
 	home: {
 		top_tasks: Partial<Record<Audience, string[]>>;
 		top_problems: string[];
 		topic_groups: { title: string; description: string; topics: string[] }[];
 	};
-	stats: { units: number; archived: number; reviewed: number; images: number };
+	stats: { units: number; reviewed: number; images: number; sections: number; fixed_anchors: number };
 }
+
+/** Klartext je Einheit (help-search.json), wird erst für die Suche geladen */
+export type HelpSearchTexts = Record<string, string>;
+/** HTML je Einheit eines Themas (html/<thema>.json) */
+export type HelpHtmlBundle = Record<string, string>;
 
 export const TYPE_META: Record<UnitType, { label: string; group: string; icon: string; order: number }> = {
 	einstieg: { label: "Einstieg", group: "Für den Start", icon: "mdiFlagOutline", order: 0 },

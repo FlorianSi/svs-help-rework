@@ -1,11 +1,39 @@
 <script setup lang="ts">
 import { useHelp } from "@/composables/useHelp";
+import { useTelemetry } from "@/composables/useTelemetry";
 import { TYPE_META } from "@/help-core/types";
 import { icon } from "@/icons";
 import { computed } from "vue";
 
 const { repo } = useHelp();
+const { events } = useTelemetry();
 const c = repo.content;
+const recentEvents = computed(() => [...events.value].reverse().slice(0, 8));
+const eventDetail = (e: (typeof events.value)[number]) =>
+	Object.entries(e)
+		.filter(([k]) => !["name", "at", "tenant", "audience"].includes(k))
+		.map(([k, v]) => `${k}: ${v}`)
+		.join(" · ");
+
+/** Technische Bausteine: was aus welchem Entwurf stammt (Prototyp FWU / Entwurf Jan im svs-nuxt-client) */
+const merged = [
+	{ part: "Inhaltsmodell: kleine Einheiten, Typen, Rollen, Instanzen", from: "Prototyp", why: "Eine Frage je Seite; Filter nach Rolle und Bundesland ohne Textkopien." },
+	{ part: "Startseite mit Rollenwahl, Problem-Band, Problemlöser", from: "Prototyp", why: "Ordnet nach Situation der Besuchenden statt nach Ablage." },
+	{ part: "Stabile Abschnittsanker {#anker} und Deep-Links #einheit/abschnitt", from: "Entwurf Jan", why: "Links, Kontexthilfe und KI-Quellen bleiben gültig, wenn Überschriften sich ändern." },
+	{ part: "Linkprüfung bis auf den Abschnitt, Warnung bei ungenutzten Dateien", from: "Entwurf Jan", why: "Kaputte Verweise fallen beim Build auf, nicht bei Nutzenden; Repository bleibt schlank." },
+	{ part: "Gestuftes Laden: Index sofort, Suchtexte bei Bedarf, HTML je Thema", from: "Entwurf Jan", why: "Schneller Start, auch eingebettet in die Plattform." },
+	{ part: "Bildmaße im HTML, lazy loading, WebP", from: "beide", why: "Kein Springen beim Nachladen, kleine Bilder." },
+	{ part: "HTML-Bereinigung mit DOMPurify vor der Ausgabe", from: "Entwurf Jan", why: "Zweite Sicherung, wie im nuxt-client üblich." },
+	{ part: "KI-Export (Abschnitte als JSONL, llms.txt)", from: "Entwurf Jan", why: "Grundlage für Assistent oder Chat mit Quellenlinks (F5)." },
+	{ part: "Messkonzept mit Ereignis-Vertrag", from: "neu", why: "Wirkung belegbar machen; zeigt, was die Plattform tracken muss." },
+];
+
+const kpis = [
+	{ kpi: "Sucherfolg", how: "Anteil Suchen mit Klick auf einen Treffer (help_search → help_search_result_click)", goal: "steigt" },
+	{ kpi: "Suchen ohne Treffer", how: "Anzahl und Begriffe (help_search_no_result) – wöchentlicher Redaktions-Backlog", goal: "sinkt" },
+	{ kpi: "„Hat geholfen“-Quote", how: "Ja-Anteil je Einheit (help_feedback); Einheiten unter Schwelle werden überarbeitet", goal: "steigt" },
+	{ kpi: "Support-Anfragen zu Themen mit Hilfe", how: "Helpdesk-Tickets je Thema vor/nach Livegang; Kontaktaufrufe aus Einheiten (help_contact_open)", goal: "sinkt (Kontrollfaktor)" },
+];
 const byType = computed(() => {
 	const m: Record<string, number> = {};
 	for (const u of c.units) m[u.type] = (m[u.type] ?? 0) + 1;
@@ -17,7 +45,7 @@ const withContext = computed(() => c.units.filter((u) => u.ui_contexts.length).l
 const tenantStats = computed(() => {
 	const only = (t: string) => c.units.filter((u) => u.tenants.length === 1 && u.tenants[0] === t).length;
 	const shared = c.units.filter((u) => !u.tenants.includes("all") && u.tenants.length > 1).length;
-	const blocks = c.units.filter((u) => u.html.includes("tenant-block")).length;
+	const blocks = c.units.filter((u) => u.has_tenant_blocks).length;
 	return { brb: only("brb"), n21: only("n21"), thr: only("thr"), shared, blocks, all: c.units.filter((u) => u.tenants.includes("all")).length };
 });
 
@@ -37,8 +65,8 @@ const principles = [
 			<div class="text-overline muted">Prototyp · Stand Dezember 2026</div>
 			<h1 class="concept-title">Ein neuer Hilfebereich: klein, auffindbar, überall verfügbar</h1>
 			<p class="lead">
-				Die bisherige Hilfe bestand aus 122 langen Confluence-Seiten. Daraus sind
-				<strong>{{ c.stats.units }} kleine Hilfe-Einheiten</strong> mit durchschnittlich {{ avgWords }} Wörtern geworden – durchsuchbar, nach Rollen sortiert und
+				Statt langer Sammelartikel gibt es
+				<strong>{{ c.stats.units }} kleine Hilfe-Einheiten</strong> mit durchschnittlich {{ avgWords }} Wörtern – durchsuchbar, nach Rollen sortiert und
 				direkt in die Plattform einbettbar.
 			</p>
 		</header>
@@ -48,7 +76,7 @@ const principles = [
 			<div class="stat"><span class="num">{{ c.topics.length }}</span><span>Themen</span></div>
 			<div class="stat"><span class="num">{{ withContext }}</span><span>mit App-Bezug</span></div>
 			<div class="stat"><span class="num">{{ c.stats.images }}</span><span>Screenshots</span></div>
-			<div class="stat"><span class="num">{{ Object.keys(c.legacy_redirects).length }}</span><span>alte Links umgeleitet</span></div>
+			<div class="stat"><span class="num">{{ c.stats.sections }}</span><span>Abschnitte mit Anker</span></div>
 		</section>
 
 		<section class="mb-10">
@@ -161,7 +189,7 @@ status: entwurf
 				<div class="flow-step">
 					<v-icon :icon="icon('mdiDatabaseOutline')" color="primary" />
 					<div class="font-weight-bold">Bauen</div>
-					<div class="text-body-2 muted">Ein Inhaltspaket (JSON + WebP-Bilder) für alle Oberflächen.</div>
+					<div class="text-body-2 muted">Ein gestuftes Inhaltspaket (Index, Suchtexte, HTML je Thema, WebP) plus KI-Export.</div>
 				</div>
 				<div class="flow-step">
 					<v-icon :icon="icon('mdiMonitorDashboard')" color="primary" />
@@ -193,9 +221,58 @@ status: entwurf
 					<li>Screenshots stammen aus der alten Dokumentation; neue, einheitliche Bilder entstehen später automatisch.</li>
 					<li>Feedback und Kontaktformular senden nichts – produktiv laufen sie über die vorhandene Helpdesk-Schnittstelle.</li>
 					<li>Die In-App-Demo ist eine vereinfachte Nachbildung der Plattform.</li>
-					<li>Veraltete Seiten (Kurse, Teams, Lern-Store …) sind archiviert und ausgeblendet, alte Links leiten weiter.</li>
+					<li>Alte Confluence-Seiten werden nicht übernommen und nicht umgeleitet: Der Hilfebereich startet neu.</li>
+					<li>Die Messung ist vorbereitet, aber die Plattform trackt heute noch nicht; die Ereignisse bleiben im Prototyp in dieser Sitzung.</li>
 				</ul>
 			</div>
+		</section>
+
+		<section class="mb-10">
+			<h2 class="text-h5 font-weight-bold mb-2">Das Beste aus zwei Entwürfen</h2>
+			<p class="mb-4" style="max-width: 75ch">
+				Parallel ist im Repository <code>svs-nuxt-client</code> ein Entwurf direkt im Client entstanden (Branch von Jan). Dieser Prototyp übernimmt dessen
+				technische Stärken und behält das eigene Inhalts- und Nutzermodell. Begründung mit Für und Wider: <code>docs/DESIGN_DECISIONS.md</code>.
+			</p>
+			<table class="types decisions">
+				<thead>
+					<tr><th>Baustein</th><th>Herkunft</th><th>Warum</th></tr>
+				</thead>
+				<tbody>
+					<tr v-for="m in merged" :key="m.part"><td>{{ m.part }}</td><td class="text-no-wrap">{{ m.from }}</td><td>{{ m.why }}</td></tr>
+				</tbody>
+			</table>
+		</section>
+
+		<section id="messkonzept" class="mb-10">
+			<h2 class="text-h5 font-weight-bold mb-2">Messkonzept</h2>
+			<table class="types decisions mb-4">
+				<tbody>
+					<tr><td><strong>Ziel</strong></td><td>Nutzende lösen Fragen und Probleme selbst, schnell und ohne Support.</td></tr>
+					<tr><td><strong>Hypothese</strong></td><td>Wer Räume, Bereiche und Aufgaben ohne Hürde einrichten und nutzen kann, nutzt sie regelmäßiger. Eine auffindbare Hilfe senkt diese Hürde.</td></tr>
+					<tr><td><strong>Handlungsfeld</strong></td><td>F3 Einfach unterrichten &amp; lernen (Selbsthilfe im Arbeitsablauf), F1 Verlässlich (weniger Supportlast), mit dem KI-Export Grundlage für F5.</td></tr>
+					<tr><td><strong>Nordstern</strong></td><td>Wöchentlich aktive Unterrichtsräume: indirekte Wirkung über weniger Abbrüche beim Einrichten und Nutzen von Räumen. Prüfbar, sobald beides gemessen wird: Kontexthilfe-Aufrufe in Räumen und Aktivität der Räume danach.</td></tr>
+					<tr><td><strong>Ausgangswert</strong></td><td>Unbekannt. Die Plattform trackt heute nicht; die Ausgangswerte entstehen in den ersten Wochen nach Einführung der Ereignisse. Tickets je Thema kommen aus dem Helpdesk [bitte prüfen, ob dort Themen erfasst werden].</td></tr>
+				</tbody>
+			</table>
+			<table class="types decisions mb-4">
+				<thead>
+					<tr><th>Kennzahl</th><th>Messweise</th><th>Erwartung</th></tr>
+				</thead>
+				<tbody>
+					<tr v-for="k in kpis" :key="k.kpi"><td><strong>{{ k.kpi }}</strong></td><td>{{ k.how }}</td><td class="text-no-wrap">{{ k.goal }}</td></tr>
+				</tbody>
+			</table>
+			<p class="text-body-2 muted mb-3" style="max-width: 75ch">
+				Datensparsam: keine Personen-, Konto- oder Schulkennungen; Rolle und Instanz nur als Kategorie; Freitext nur bei Suchen ohne Treffer. Der
+				Ereignis-Vertrag steht in <code>src/composables/useTelemetry.ts</code> und <code>docs/MESSKONZEPT.md</code>.
+			</p>
+			<v-card variant="flat" class="pa-4 bordered">
+				<div class="font-weight-bold mb-2">Ereignisse in dieser Sitzung ({{ events.length }})</div>
+				<div v-if="!events.length" class="text-body-2 muted">Noch keine. Suchen Sie etwas oder öffnen Sie eine Einheit, dann kommen Sie hierher zurück.</div>
+				<ul v-else class="events">
+					<li v-for="(e, i) in recentEvents" :key="i"><code>{{ e.name }}</code> <span class="muted">{{ eventDetail(e) }}</span></li>
+				</ul>
+			</v-card>
 		</section>
 
 		<v-card variant="flat" class="pa-6 bordered">
@@ -213,6 +290,17 @@ status: entwurf
 </template>
 
 <style scoped>
+.events {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	font-size: 0.875rem;
+	display: grid;
+	gap: 4px;
+}
+.events code {
+	font-size: 0.8rem;
+}
 .concept {
 	max-width: 1120px;
 }

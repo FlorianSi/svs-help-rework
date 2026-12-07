@@ -11,7 +11,6 @@ ui_contexts: [boards-card-detail, folder-id]
 related: [element-datei, element-dateiordner]
 order: 180
 status: entwurf
-sources: ["270827606"]
 updated: 2026-12-05
 ---
 

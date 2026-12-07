@@ -11,7 +11,6 @@ ui_contexts: [administration-migration]
 related: [schulportal-zugangsdaten-drucken, webbschule-admin-voraussetzungen]
 order: 190
 status: entwurf
-sources: ["199000427"]
 updated: 2026-12-05
 ---
 

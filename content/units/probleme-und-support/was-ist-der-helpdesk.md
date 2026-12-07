@@ -11,7 +11,6 @@ ui_contexts: [help-contact]
 related: [helpdesk-eintrag-bearbeiten,helpdesk-eintrag-abschliessen-oder-weiterleiten]
 order: 60
 status: entwurf
-sources: ["39649285"]
 updated: 2026-12-05
 ---
 

@@ -11,7 +11,6 @@ ui_contexts: [administration-migration]
 related: [migrationsassistent-konten-verknuepfen, migrationsassistent-wiederholen, moin-schule-migration-starten]
 order: 340
 status: entwurf
-sources: ["308413368"]
 updated: 2026-12-05
 ---
 

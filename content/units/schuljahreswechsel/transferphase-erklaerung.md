@@ -11,7 +11,6 @@ ui_contexts: [administration-school-settings, administration-ldap-config]
 related: [transferphase-starten, ldap-daten-anpassen-und-pruefen, transferphase-beenden, schuljahreswechsel-ueberblick]
 order: 140
 status: entwurf
-sources: ["123407528", "123407337"]
 updated: 2026-12-05
 ---
 

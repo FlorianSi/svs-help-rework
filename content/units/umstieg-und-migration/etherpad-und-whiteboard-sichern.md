@@ -11,7 +11,6 @@ ui_contexts: [room-details, boards-card-detail]
 related: [inhalte-sichern-ueberblick]
 order: 60
 status: entwurf
-sources: ["485132545"]
 updated: 2026-12-05
 ---
 

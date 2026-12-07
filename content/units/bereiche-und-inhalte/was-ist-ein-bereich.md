@@ -11,7 +11,6 @@ ui_contexts: [boards-id, room-details]
 related: [bereich-erstellen, bereich-ansicht-aendern, elemente-in-karten-ueberblick, themen-alte-bezeichnung]
 order: 10
 status: entwurf
-sources: ["270827606", "424706075"]
 updated: 2026-12-05
 ---
 

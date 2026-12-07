@@ -11,7 +11,6 @@ ui_contexts: [administration-tool-config-overview, administration-school-setting
 related: [externe-tools-was-ist-lti, externes-tool-aktualisieren]
 order: 310
 status: entwurf
-sources: ["246055610"]
 updated: 2026-12-05
 steps_time: 3 Min.
 ---

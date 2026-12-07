@@ -11,7 +11,6 @@ ui_contexts: []
 related: [thr-learning-analytics,datenschutz-was-passiert-mit-meinen-daten]
 order: 220
 status: entwurf
-sources: ["110723396"]
 updated: 2026-12-05
 ---
 

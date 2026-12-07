@@ -11,7 +11,6 @@ ui_contexts: [administration-school-settings]
 related: [rollen-und-berechtigungen-ueberblick]
 order: 290
 status: entwurf
-sources: ["154188223"]
 updated: 2026-12-05
 ---
 

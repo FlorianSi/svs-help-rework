@@ -11,7 +11,6 @@ ui_contexts: [boards-id, boards-card-detail]
 related: [element-hinzufuegen, element-text, element-datei, element-dateiordner, element-whiteboard, office-dokument-in-karte-erstellen]
 order: 140
 status: entwurf
-sources: ["270827606", "424706131"]
 updated: 2026-12-05
 ---
 

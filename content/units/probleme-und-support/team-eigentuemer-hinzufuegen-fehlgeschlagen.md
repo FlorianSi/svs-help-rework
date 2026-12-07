@@ -11,7 +11,6 @@ ui_contexts: [administration-teachers]
 related: [bekannte-fehler-uebersicht,team-verlassen-fehlermeldung]
 order: 200
 status: entwurf
-sources: ["148537858"]
 updated: 2026-12-05
 ---
 

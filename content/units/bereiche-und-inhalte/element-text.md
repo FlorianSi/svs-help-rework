@@ -11,7 +11,6 @@ ui_contexts: [boards-card-detail, boards-id]
 related: [element-hinzufuegen, texteditor-ueberblick]
 order: 160
 status: entwurf
-sources: ["270827606"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

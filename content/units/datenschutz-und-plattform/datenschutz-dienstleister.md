@@ -11,7 +11,6 @@ ui_contexts: []
 related: [datenschutz-was-passiert-mit-meinen-daten,datenschutz-weitere-informationen]
 order: 20
 status: entwurf
-sources: ["113645339"]
 updated: 2026-12-05
 ---
 

@@ -11,7 +11,6 @@ ui_contexts: [administration-students]
 related: [e-mail-adresse-ungueltig-machen-admin, eigene-e-mail-adresse-ungueltig-machen, schulwechsel-ldap-schulen]
 order: 180
 status: entwurf
-sources: ["123407609", "123407337"]
 updated: 2026-12-05
 ---
 

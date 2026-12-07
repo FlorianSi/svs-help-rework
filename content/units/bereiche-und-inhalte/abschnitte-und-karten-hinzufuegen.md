@@ -11,7 +11,6 @@ ui_contexts: [boards-id]
 related: [abschnitt-titel-aendern, karte-bearbeiten, abschnitte-und-karten-verschieben]
 order: 60
 status: entwurf
-sources: ["270827606"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

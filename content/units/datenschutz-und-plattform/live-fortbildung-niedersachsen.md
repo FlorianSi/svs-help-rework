@@ -11,7 +11,6 @@ ui_contexts: [help-contact]
 related: [live-sprechstunde-thueringen,live-sprechzeiten-brandenburg]
 order: 320
 status: entwurf
-sources: ["102206214"]
 updated: 2026-12-05
 ---
 

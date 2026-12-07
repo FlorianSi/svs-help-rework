@@ -11,7 +11,6 @@ ui_contexts: [administration-migration, administration-school-settings]
 related: [moin-schule-migration-starten, nutzende-ziehen-selbst-um, migrationsassistent-moin-schule]
 order: 310
 status: entwurf
-sources: ["417595933", "308413368"]
 updated: 2026-12-05
 ---
 

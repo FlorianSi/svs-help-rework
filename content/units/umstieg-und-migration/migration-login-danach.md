@@ -11,7 +11,6 @@ ui_contexts: [login, user-login-migration-consent]
 related: [migration-abschliessen, anmeldesystem-migration-erklaerung]
 order: 160
 status: entwurf
-sources: ["199000427", "196739599", "236650836"]
 updated: 2026-12-05
 ---
 

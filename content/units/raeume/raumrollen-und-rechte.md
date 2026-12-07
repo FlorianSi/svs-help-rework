@@ -11,7 +11,6 @@ ui_contexts: [room-members, room-details]
 related: [raumberechtigung-aendern, raumbesitz-uebertragen, was-ist-ein-raum]
 order: 30
 status: entwurf
-sources: ["381583517"]
 updated: 2026-12-05
 ---
 

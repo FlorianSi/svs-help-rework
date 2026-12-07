@@ -11,7 +11,6 @@ ui_contexts: [media-shelf, administration-school-settings]
 related: [was-ist-das-medienregal]
 order: 400
 status: entwurf
-sources: ["144605442"]
 updated: 2026-12-05
 steps_time: 3 Min.
 ---

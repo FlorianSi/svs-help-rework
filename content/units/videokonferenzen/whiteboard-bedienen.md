@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [whiteboard-freigeben, notizen-ins-whiteboard-uebernehmen]
 order: 290
 status: entwurf
-sources: ["170594138"]
 updated: 2026-12-05
 ---
 

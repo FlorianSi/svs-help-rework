@@ -11,7 +11,6 @@ ui_contexts: [course-room-overview]
 related: [thema-importieren, thema-kopieren, themen-alte-bezeichnung]
 order: 500
 status: entwurf
-sources: ["424706092"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

@@ -11,7 +11,6 @@ ui_contexts: [media-shelf, fwu-media]
 related: [medienregal-abschnitte-gestalten, medienregal-ansicht-wechseln, medienregal-tools-hinzufuegen]
 order: 300
 status: entwurf
-sources: ["352583745"]
 updated: 2026-12-05
 ---
 

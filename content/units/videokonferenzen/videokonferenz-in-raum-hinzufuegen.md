@@ -11,7 +11,6 @@ ui_contexts: [room-details, boards-id]
 related: [videokonferenz-starten, videokonferenz-fuer-bearbeitende-erlauben, videokonferenz-voraussetzungen]
 order: 50
 status: entwurf
-sources: ["113652165"]
 updated: 2026-12-05
 steps_time: 1 Min.
 prerequisites: ["Sie haben im Raum die Berechtigung **Bearbeiten**, **Verwalten** oder **Besitzen**."]

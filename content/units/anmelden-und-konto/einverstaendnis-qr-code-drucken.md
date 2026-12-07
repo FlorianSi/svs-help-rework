@@ -11,7 +11,6 @@ ui_contexts: [administration-students, administration-teachers]
 related: [einverstaendnis-einholen-ueberblick, einverstaendnis-klassenweise-einholen, registrierungslink-funktioniert-nicht]
 order: 120
 status: entwurf
-sources: ["170596471"]
 updated: 2026-12-05
 steps_time: 3 Min.
 ---

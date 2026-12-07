@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [warteraum-aktivieren, externe-personen-einladen]
 order: 380
 status: entwurf
-sources: ["218530464", "215516270"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

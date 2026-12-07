@@ -11,7 +11,6 @@ ui_contexts: [rooms]
 related: [inhalte-sichern-ueberblick]
 order: 10
 status: entwurf
-sources: ["329285981"]
 updated: 2026-12-05
 ---
 

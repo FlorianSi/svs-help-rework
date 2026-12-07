@@ -11,7 +11,6 @@ ui_contexts: [files]
 related: [nextcloud-dateien-suchen]
 order: 200
 status: entwurf
-sources: ["214237489"]
 updated: 2026-12-05
 ---
 

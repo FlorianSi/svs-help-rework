@@ -11,7 +11,6 @@ ui_contexts: [boards-id, boards-card-detail]
 related: [dynamische-links-erklaerung, karte-vollansicht]
 order: 110
 status: entwurf
-sources: ["270827606"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

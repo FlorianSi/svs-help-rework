@@ -11,7 +11,6 @@ ui_contexts: [video-conference, boards-id]
 related: [videokonferenz-starten, warteraum-aktivieren, teilnehmerrollen-vergeben]
 order: 120
 status: entwurf
-sources: ["113653222", "154190409"]
 updated: 2026-12-05
 ---
 

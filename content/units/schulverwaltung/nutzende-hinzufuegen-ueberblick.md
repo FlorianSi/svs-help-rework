@@ -11,7 +11,6 @@ ui_contexts: [administration-students, administration-students-new, administrati
 related: [nutzende-manuell-anlegen, nutzende-csv-importieren, ldap-system-hinzufuegen, nutzende-voraussetzungen-email]
 order: 80
 status: entwurf
-sources: ["154189991"]
 updated: 2026-12-05
 ---
 

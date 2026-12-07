@@ -11,7 +11,6 @@ ui_contexts: []
 related: [thr-funktionen,thr-endgeraete-voraussetzungen]
 order: 100
 status: entwurf
-sources: ["110723396"]
 updated: 2026-12-05
 ---
 

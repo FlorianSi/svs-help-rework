@@ -11,13 +11,12 @@ ui_contexts: [administration-students]
 related: [passwort-regeln, sicheres-passwort-checkliste-lehrende, passwort-vergessen-lernende]
 order: 180
 status: entwurf
-sources: ["13828806", "493618947"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---
 
 1. Klicken Sie in der Seitenleiste auf **Verwaltung** und dann auf **Schüler:innen verwalten**.
-   ![Verwaltungsmenü mit dem Eintrag Schüler:innen verwalten](../../assets/img/55e622fc59_pw_sus_verwalten.png)
+   ![Verwaltungsmenü mit dem Eintrag zur Verwaltung der Lernenden](../../assets/img/55e622fc59_pw_sus_verwalten.png)
 2. Klicken Sie rechts in der Zeile der Person auf das Stiftsymbol.
 3. Klicken Sie im Bearbeitungsfenster auf **Passwort ändern**.
 4. Tragen Sie ein neues, vorläufiges Passwort ein. Beachten Sie die angezeigten Passwortregeln.

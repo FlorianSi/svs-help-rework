@@ -11,7 +11,6 @@ ui_contexts: [login]
 related: [passwort-regeln, passwort-zuruecksetzen-mail-kommt-nicht-an, ich-kann-mich-nicht-anmelden, passwort-vergessen-lernende]
 order: 160
 status: entwurf
-sources: ["13828806"]
 updated: 2026-12-05
 steps_time: 3 Min.
 prerequisites: ["Sie haben Zugriff auf das E-Mail-Postfach Ihres Accounts."]

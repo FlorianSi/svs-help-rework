@@ -11,7 +11,6 @@ ui_contexts: [administration-students, administration-teachers, administration-s
 related: [einverstaendnis-registrierungslink-per-email, einverstaendnis-qr-code-drucken, einverstaendnis-klassenweise-einholen, einverstaendnis-analog-erfassen, registrierungsstand-pruefen]
 order: 90
 status: entwurf
-sources: ["170596471"]
 updated: 2026-12-05
 ---
 

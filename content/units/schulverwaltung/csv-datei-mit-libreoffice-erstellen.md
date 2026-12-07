@@ -11,7 +11,6 @@ ui_contexts: [administration-students-new, administration-teachers-new]
 related: [csv-datei-spalten-und-regeln, nutzende-csv-importieren]
 order: 120
 status: entwurf
-sources: ["56655925"]
 updated: 2026-12-05
 steps_time: 5 Min.
 ---

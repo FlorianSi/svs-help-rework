@@ -11,7 +11,6 @@ ui_contexts: []
 related: [inhalteanbieter-ueberblick,datenschutz-dienstleister]
 order: 470
 status: entwurf
-sources: ["55345153"]
 updated: 2026-12-05
 ---
 

@@ -11,7 +11,6 @@ ui_contexts: [course-room-overview, course-room-list]
 related: [videokonferenz-im-kurs-starten, videokonferenz-voraussetzungen]
 order: 70
 status: entwurf
-sources: ["113652165"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

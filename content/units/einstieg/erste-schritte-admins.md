@@ -11,7 +11,6 @@ ui_contexts: [dashboard]
 related: [plattform-im-ueberblick, schulverwaltung-ueberblick]
 order: 40
 status: entwurf
-sources: ["40304667", "17956927", "29327368", "17170474"]
 updated: 2026-12-05
 ---
 

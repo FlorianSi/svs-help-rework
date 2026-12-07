@@ -11,7 +11,6 @@ ui_contexts: [administration-school-settings]
 related: [transferphase-erklaerung, ldap-daten-anpassen-und-pruefen]
 order: 150
 status: entwurf
-sources: ["123407528"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

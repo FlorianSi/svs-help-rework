@@ -11,7 +11,6 @@ ui_contexts: [boards-card-detail, collabora]
 related: [office-dokument-im-ordner-erstellen, office-dokument-formate, office-dokument-gemeinsam-bearbeiten]
 order: 240
 status: entwurf
-sources: ["442993551", "270827606"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

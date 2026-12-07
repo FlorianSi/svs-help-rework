@@ -11,7 +11,6 @@ ui_contexts: [administration-groups-classes, room-members]
 related: [klassen-mit-schulportal-synchronisieren, migration-abschliessen]
 order: 250
 status: entwurf
-sources: ["199000427"]
 updated: 2026-12-05
 ---
 

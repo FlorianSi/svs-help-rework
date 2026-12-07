@@ -11,7 +11,6 @@ ui_contexts: [dashboard]
 related: [plattform-im-ueberblick, was-ist-ein-raum, raum-erstellen]
 order: 10
 status: entwurf
-sources: ["40304726", "29327368", "17170472", "17170476"]
 updated: 2026-12-05
 ---
 

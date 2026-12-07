@@ -11,7 +11,6 @@ ui_contexts: [login]
 related: [thr-neues-login,thr-registrierungswege]
 order: 190
 status: entwurf
-sources: ["110723396"]
 updated: 2026-12-05
 ---
 

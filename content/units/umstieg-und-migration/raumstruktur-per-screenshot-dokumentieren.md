@@ -11,7 +11,6 @@ ui_contexts: [room-details, boards-id]
 related: [rauminhalte-sichern, inhalte-sichern-ueberblick]
 order: 50
 status: entwurf
-sources: ["485132545"]
 updated: 2026-12-05
 ---
 

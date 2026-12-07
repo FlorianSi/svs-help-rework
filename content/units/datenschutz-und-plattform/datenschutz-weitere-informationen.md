@@ -11,7 +11,6 @@ ui_contexts: [login,dashboard]
 related: [datenschutz-was-passiert-mit-meinen-daten,datenschutz-dienstleister]
 order: 70
 status: entwurf
-sources: ["113645339"]
 updated: 2026-12-05
 ---
 

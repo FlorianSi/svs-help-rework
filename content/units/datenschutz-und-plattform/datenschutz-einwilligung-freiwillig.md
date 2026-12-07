@@ -11,7 +11,6 @@ ui_contexts: [login,registration,administration-students-consent]
 related: [datenschutz-widerspruch,datenschutz-was-passiert-mit-meinen-daten]
 order: 40
 status: entwurf
-sources: ["113645339"]
 updated: 2026-12-05
 ---
 

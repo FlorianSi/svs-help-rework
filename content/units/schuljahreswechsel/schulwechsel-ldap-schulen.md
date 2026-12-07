@@ -11,7 +11,6 @@ ui_contexts: [administration-students]
 related: [schulwechsel-email-adresse-erklaerung, transferphase-erklaerung, e-mail-adresse-ungueltig-machen-admin]
 order: 210
 status: entwurf
-sources: ["123407871"]
 updated: 2026-12-05
 ---
 

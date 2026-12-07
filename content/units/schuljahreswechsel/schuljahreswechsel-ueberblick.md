@@ -11,7 +11,6 @@ ui_contexts: [administration-school-settings, administration-groups-classes]
 related: [aufgaben-der-admins-schuljahreswechsel, auswirkungen-schuljahreswechsel]
 order: 10
 status: entwurf
-sources: ["123407337", "123407528", "442991388"]
 updated: 2026-12-05
 ---
 

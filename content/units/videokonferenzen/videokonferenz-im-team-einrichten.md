@@ -11,7 +11,6 @@ ui_contexts: []
 related: [videokonferenz-im-team-starten, videokonferenz-voraussetzungen]
 order: 90
 status: entwurf
-sources: ["113652165"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

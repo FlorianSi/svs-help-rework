@@ -11,7 +11,6 @@ ui_contexts: [boards-card-detail]
 related: [texteditor-hoch-tiefgestellt-sonderzeichen, texteditor-ueberblick]
 order: 400
 status: entwurf
-sources: ["123409350"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

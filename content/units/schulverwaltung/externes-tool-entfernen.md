@@ -11,7 +11,6 @@ ui_contexts: [administration-tool-config-overview]
 related: [externes-tool-aktualisieren]
 order: 330
 status: entwurf
-sources: ["246055610"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

@@ -11,7 +11,6 @@ ui_contexts: [administration-school-settings]
 related: [bekannte-fehler-uebersicht]
 order: 110
 status: entwurf
-sources: ["148537858"]
 updated: 2026-12-05
 ---
 

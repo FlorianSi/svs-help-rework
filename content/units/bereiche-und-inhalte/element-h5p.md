@@ -11,7 +11,6 @@ ui_contexts: [boards-card-detail]
 related: [element-hinzufuegen, elemente-in-karten-ueberblick]
 order: 230
 status: entwurf
-sources: ["270827606", "423592596"]
 updated: 2026-12-05
 steps_time: 3 Min.
 ---

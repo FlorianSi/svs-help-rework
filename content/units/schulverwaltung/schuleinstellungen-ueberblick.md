@@ -11,7 +11,6 @@ ui_contexts: [administration-school-settings]
 related: [schulweite-funktionen-aktivieren, schulsprache-aendern, externes-tool-hinzufuegen]
 order: 250
 status: entwurf
-sources: ["102205394", "154188767"]
 updated: 2026-12-05
 ---
 

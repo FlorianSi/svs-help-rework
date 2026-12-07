@@ -11,7 +11,6 @@ ui_contexts: [tasks, course-room-overview]
 related: [aufgabe-felder-referenz, aufgabe-datei-anhaengen, aufgabe-abgaben-ansehen, aufgabenuebersicht]
 order: 20
 status: entwurf
-sources: ["424706267", "424706478"]
 updated: 2026-12-05
 steps_time: 5 Min.
 ---

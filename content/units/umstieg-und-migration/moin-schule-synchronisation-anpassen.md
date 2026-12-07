@@ -11,7 +11,6 @@ ui_contexts: [administration-school-settings]
 related: [moin-schule-synchronisierte-daten, kurssynchronisation-moin-schule]
 order: 290
 status: entwurf
-sources: ["412975226"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

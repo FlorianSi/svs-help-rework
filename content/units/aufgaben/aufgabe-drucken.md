@@ -11,7 +11,6 @@ ui_contexts: [tasks]
 related: [aufgabe-abgaben-ansehen, aufgabe-drucken-lernende]
 order: 70
 status: entwurf
-sources: ["424706478"]
 updated: 2026-12-05
 ---
 

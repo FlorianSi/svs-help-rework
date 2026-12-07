@@ -11,7 +11,6 @@ ui_contexts: [login,account]
 related: [datenschutz-dienstleister,datenschutz-einwilligung-freiwillig,datenschutz-weitere-informationen]
 order: 10
 status: entwurf
-sources: ["113645339"]
 updated: 2026-12-05
 ---
 

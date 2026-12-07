@@ -11,7 +11,6 @@ ui_contexts: [help-contact]
 related: [browser-empfehlung,wunsch-oder-problem-senden]
 order: 50
 status: entwurf
-sources: ["98598995"]
 updated: 2026-12-05
 ---
 

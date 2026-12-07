@@ -11,7 +11,6 @@ ui_contexts: [administration-school-settings, administration-students, administr
 related: [nutzende-hinzufuegen-ueberblick, klasse-anlegen, schuleinstellungen-ueberblick]
 order: 10
 status: entwurf
-sources: ["44073009", "426312891"]
 updated: 2026-12-05
 ---
 

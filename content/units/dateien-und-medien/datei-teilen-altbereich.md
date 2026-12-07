@@ -11,7 +11,6 @@ ui_contexts: [files]
 related: [dateibereiche-ueberblick, dateien-symbole-altbereich]
 order: 50
 status: entwurf
-sources: ["13828549"]
 updated: 2026-12-05
 ---
 

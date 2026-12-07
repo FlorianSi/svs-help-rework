@@ -11,7 +11,6 @@ ui_contexts: [room-details, files]
 related: [daten-vor-schuljahreswechsel-sichern, zugriff-auf-vorjahresinhalte]
 order: 90
 status: entwurf
-sources: ["123407337"]
 updated: 2026-12-05
 ---
 

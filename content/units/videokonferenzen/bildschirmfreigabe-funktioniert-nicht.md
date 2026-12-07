@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [bildschirm-in-videokonferenz-freigeben, mikrofon-funktioniert-nicht-in-videokonferenz]
 order: 420
 status: entwurf
-sources: ["170594138", "170596102"]
 updated: 2026-12-05
 ---
 

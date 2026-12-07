@@ -11,7 +11,6 @@ ui_contexts: [course-room-overview, course-room-list]
 related: [was-ist-ein-bereich, thema-erstellen, thema-inhalte-verwalten, thema-teilen]
 order: 440
 status: entwurf
-sources: ["423592596", "424706075"]
 updated: 2026-12-05
 ---
 

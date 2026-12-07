@@ -11,7 +11,6 @@ ui_contexts: [room-details, folder-id, boards-id]
 related: [inhalte-sichern-ueberblick, raumstruktur-per-screenshot-dokumentieren]
 order: 40
 status: entwurf
-sources: ["485132545"]
 updated: 2026-12-05
 ---
 

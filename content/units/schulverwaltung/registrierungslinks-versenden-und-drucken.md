@@ -11,7 +11,6 @@ ui_contexts: [administration-students, administration-teachers, administration-s
 related: [verwaltung-mehrfachauswahl, registrierungslink-an-wen, klasse-einverstaendnis-einholen]
 order: 170
 status: entwurf
-sources: ["13828662", "13828666"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

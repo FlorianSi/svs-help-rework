@@ -11,7 +11,6 @@ ui_contexts: [media-shelf]
 related: [was-ist-das-medienregal, medienregal-ansicht-wechseln]
 order: 310
 status: entwurf
-sources: ["352583745"]
 updated: 2026-12-05
 ---
 

@@ -11,7 +11,6 @@ ui_contexts: [folder-id]
 related: [element-dateiordner, office-dokument-im-ordner-erstellen]
 order: 200
 status: entwurf
-sources: ["270827606"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

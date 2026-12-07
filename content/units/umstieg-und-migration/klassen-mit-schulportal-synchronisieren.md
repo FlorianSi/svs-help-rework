@@ -11,7 +11,6 @@ ui_contexts: [administration-groups-classes, administration-migration]
 related: [schulportal-zugaenge-einrichten, klassen-nach-migration-ersetzen]
 order: 210
 status: entwurf
-sources: ["199000427"]
 updated: 2026-12-05
 ---
 

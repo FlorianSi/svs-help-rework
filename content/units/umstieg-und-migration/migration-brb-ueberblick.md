@@ -11,7 +11,6 @@ ui_contexts: [administration-migration]
 related: [webbschule-admin-voraussetzungen, schulportal-zugaenge-einrichten, kontenmigration-starten, klassen-nach-migration-ersetzen]
 order: 170
 status: entwurf
-sources: ["199000427", "196739599", "236650836"]
 updated: 2026-12-05
 ---
 

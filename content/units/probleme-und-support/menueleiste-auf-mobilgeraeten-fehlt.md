@@ -11,7 +11,6 @@ ui_contexts: []
 related: [bekannte-fehler-uebersicht]
 order: 140
 status: entwurf
-sources: ["148537858"]
 updated: 2026-12-05
 ---
 

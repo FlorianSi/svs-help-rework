@@ -11,7 +11,6 @@ ui_contexts: [help-contact]
 related: [datenschutz-was-passiert-mit-meinen-daten,veranstaltung-aktuelle-entwicklungen,inhalteanbieter-ueberblick,thr-zielsetzung,live-fortbildung-niedersachsen]
 order: 10
 status: entwurf
-sources: ["5964032"]
 updated: 2026-12-05
 ---
 

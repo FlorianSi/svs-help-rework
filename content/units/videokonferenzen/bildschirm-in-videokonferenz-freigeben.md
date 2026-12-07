@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [bildschirmfreigabe-funktioniert-nicht, kamera-als-inhalt-teilen, externes-video-teilen]
 order: 350
 status: entwurf
-sources: ["170594138"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

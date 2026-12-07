@@ -11,7 +11,6 @@ ui_contexts: [administration-school-settings]
 related: [schuljahreswechsel-ueberblick, klassen-pro-schuljahr, nutzende-per-csv-aktualisieren]
 order: 20
 status: entwurf
-sources: ["123407337"]
 updated: 2026-12-05
 ---
 

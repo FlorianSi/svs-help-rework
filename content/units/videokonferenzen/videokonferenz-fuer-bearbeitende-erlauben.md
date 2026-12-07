@@ -11,7 +11,6 @@ ui_contexts: [room-edit, room-details]
 related: [wer-darf-videokonferenz-starten, videokonferenz-in-raum-hinzufuegen]
 order: 60
 status: entwurf
-sources: ["113652165"]
 updated: 2026-12-05
 steps_time: 1 Min.
 prerequisites: ["Sie haben im Raum die Berechtigung **Verwalten** oder **Besitzen**."]

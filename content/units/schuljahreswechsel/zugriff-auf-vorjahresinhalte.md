@@ -11,7 +11,6 @@ ui_contexts: [room-details, course-room-overview]
 related: [dateien-beim-schuljahreswechsel, raeume-wiederverwenden, klassen-pro-schuljahr]
 order: 80
 status: entwurf
-sources: ["123407337"]
 updated: 2026-12-05
 ---
 

@@ -11,7 +11,6 @@ ui_contexts: [files]
 related: [was-ist-der-nextcloud-dateibereich, nextcloud-ansicht-wechseln]
 order: 110
 status: entwurf
-sources: ["214237489"]
 updated: 2026-12-05
 ---
 

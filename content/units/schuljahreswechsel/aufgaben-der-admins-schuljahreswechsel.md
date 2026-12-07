@@ -11,7 +11,6 @@ ui_contexts: [administration-school-settings]
 related: [schuljahreswechsel-ueberblick, auswirkungen-schuljahreswechsel, schuljahreswechsel-laender-und-support]
 order: 30
 status: entwurf
-sources: ["123407337"]
 updated: 2026-12-05
 ---
 

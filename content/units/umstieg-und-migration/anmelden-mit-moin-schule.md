@@ -11,7 +11,6 @@ ui_contexts: [login]
 related: [was-ist-moin-schule, moin-schule-synchronisierte-daten]
 order: 270
 status: entwurf
-sources: ["412975226"]
 updated: 2026-12-05
 ---
 

@@ -11,7 +11,6 @@ ui_contexts: [administration-migration]
 related: [webbschule-admin-voraussetzungen, migration-brb-ueberblick]
 order: 240
 status: entwurf
-sources: ["199000427"]
 updated: 2026-12-05
 ---
 

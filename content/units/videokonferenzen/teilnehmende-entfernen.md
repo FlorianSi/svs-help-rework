@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [teilnehmerrechte-einschraenken, teilnehmerrollen-vergeben]
 order: 220
 status: entwurf
-sources: ["113653222"]
 updated: 2026-12-05
 ---
 

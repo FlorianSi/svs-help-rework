@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [whiteboard-freigeben, notizen-ins-whiteboard-uebernehmen, videokonferenz-rollen]
 order: 270
 status: entwurf
-sources: ["170594138"]
 updated: 2026-12-05
 steps_time: 3 Min.
 prerequisites: ["Sie haben die Rolle **Präsentator:in**."]

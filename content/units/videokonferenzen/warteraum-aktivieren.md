@@ -11,7 +11,6 @@ ui_contexts: [video-conference, boards-id]
 related: [wartende-zulassen-oder-ablehnen, externe-personen-einladen, videokonferenz-voreinstellungen]
 order: 370
 status: entwurf
-sources: ["218530464", "215516270"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

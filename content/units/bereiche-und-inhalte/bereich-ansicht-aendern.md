@@ -11,7 +11,6 @@ ui_contexts: [boards-id]
 related: [was-ist-ein-bereich, abschnitte-und-karten-hinzufuegen]
 order: 40
 status: entwurf
-sources: ["270827606"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

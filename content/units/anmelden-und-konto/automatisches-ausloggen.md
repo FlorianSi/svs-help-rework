@@ -11,7 +11,6 @@ ui_contexts: [login, dashboard]
 related: [ich-kann-mich-nicht-anmelden, anmelden-mit-e-mail-und-passwort]
 order: 230
 status: entwurf
-sources: ["113646967"]
 updated: 2026-12-05
 ---
 

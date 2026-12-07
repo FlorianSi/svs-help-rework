@@ -11,7 +11,6 @@ ui_contexts: [administration-students, administration-teachers]
 related: [verwaltung-mehrfachauswahl]
 order: 180
 status: entwurf
-sources: ["154188727"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

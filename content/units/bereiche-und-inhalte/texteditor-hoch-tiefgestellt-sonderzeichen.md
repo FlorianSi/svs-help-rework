@@ -11,7 +11,6 @@ ui_contexts: [boards-card-detail]
 related: [texteditor-formel-einfuegen, texteditor-text-formatieren]
 order: 390
 status: entwurf
-sources: ["123409350"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

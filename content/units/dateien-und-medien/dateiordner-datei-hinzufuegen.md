@@ -11,7 +11,6 @@ ui_contexts: [boards-id, folder-id]
 related: [dateiordner-dateien-herunterladen, dateibereiche-ueberblick]
 order: 10
 status: entwurf
-sources: ["13828549"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

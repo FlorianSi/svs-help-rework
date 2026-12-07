@@ -11,7 +11,6 @@ ui_contexts: [boards-id]
 related: [abschnitte-und-karten-hinzufuegen, abschnitte-und-karten-verschieben]
 order: 50
 status: entwurf
-sources: ["270827606"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

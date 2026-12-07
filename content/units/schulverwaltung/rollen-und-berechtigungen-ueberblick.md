@@ -11,7 +11,6 @@ ui_contexts: [administration-students, administration-teachers]
 related: [rollen-in-videokonferenzen, rollen-in-teams-altansicht, zusaetzliche-admins-benennen]
 order: 20
 status: entwurf
-sources: ["167772883"]
 updated: 2026-12-05
 ---
 

@@ -11,7 +11,6 @@ ui_contexts: [login]
 related: [passwort-vergessen-zuruecksetzen, passwort-vergessen-lernende, passwort-fuer-lernende-zuruecksetzen, ich-kann-mich-nicht-anmelden]
 order: 320
 status: entwurf
-sources: ["13828806"]
 updated: 2026-12-05
 ---
 

@@ -11,7 +11,6 @@ ui_contexts: [files]
 related: [nextcloud-dateien-verschieben]
 order: 180
 status: entwurf
-sources: ["214237489"]
 updated: 2026-12-05
 ---
 

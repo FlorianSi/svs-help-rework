@@ -11,7 +11,6 @@ ui_contexts: [tasks]
 related: [aufgabe-abgaben-ansehen, aufgabe-abgeben-bewertung-ansehen]
 order: 60
 status: entwurf
-sources: ["424706478"]
 updated: 2026-12-05
 steps_time: 3 Min.
 ---

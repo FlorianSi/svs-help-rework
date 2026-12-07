@@ -11,7 +11,6 @@ ui_contexts: [course-room-overview]
 related: [themen-alte-bezeichnung, thema-inhalte-verwalten, bereich-im-kurs-erstellen]
 order: 450
 status: entwurf
-sources: ["424706075"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

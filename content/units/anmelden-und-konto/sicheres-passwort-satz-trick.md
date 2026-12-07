@@ -11,7 +11,6 @@ ui_contexts: [login, registration, account]
 related: [passwort-regeln, warum-sicheres-passwort-wichtig, passwort-vergessen-lernende]
 order: 210
 status: entwurf
-sources: ["493618947"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

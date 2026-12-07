@@ -11,7 +11,6 @@ ui_contexts: [administration-migration]
 related: [kontenmigration-starten, migration-login-danach]
 order: 150
 status: entwurf
-sources: ["196739599", "236650836"]
 updated: 2026-12-05
 steps_time: bis 1 Std.
 ---

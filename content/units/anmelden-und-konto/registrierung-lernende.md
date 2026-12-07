@@ -11,7 +11,6 @@ ui_contexts: [registration]
 related: [erste-anmeldung-lernende, registrierung-ueberblick, passwort-regeln, registrierungslink-funktioniert-nicht]
 order: 70
 status: entwurf
-sources: ["36700189"]
 updated: 2026-12-05
 steps_time: 5 Min.
 prerequisites: ["Du hast einen Registrierungslink (E-Mail oder QR-Code) von deiner Schule erhalten.", "Du hast eine eigene E-Mail-Adresse."]

@@ -11,7 +11,6 @@ ui_contexts: [administration-students, administration-groups-classes]
 related: [inhalte-sichern-ueberblick]
 order: 70
 status: entwurf
-sources: ["485132545"]
 updated: 2026-12-05
 ---
 

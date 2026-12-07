@@ -11,7 +11,6 @@ ui_contexts: [rooms, room-details]
 related: [raeume-vs-kurse-und-teams, raum-erstellen, raumrollen-und-rechte, einladungslink-erstellen]
 order: 10
 status: entwurf
-sources: ["375458794", "381583517"]
 updated: 2026-12-05
 ---
 

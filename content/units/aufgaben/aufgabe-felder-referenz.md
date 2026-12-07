@@ -11,7 +11,6 @@ ui_contexts: [tasks]
 related: [aufgabe-erstellen, aufgabe-datei-anhaengen]
 order: 30
 status: entwurf
-sources: ["424706478"]
 updated: 2026-12-05
 ---
 

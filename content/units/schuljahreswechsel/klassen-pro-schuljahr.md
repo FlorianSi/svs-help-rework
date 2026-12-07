@@ -11,7 +11,6 @@ ui_contexts: [administration-groups-classes, administration-classes-manage]
 related: [klasse-in-neues-schuljahr-versetzen, zugriff-auf-vorjahresinhalte]
 order: 50
 status: entwurf
-sources: ["123407337", "442991388"]
 updated: 2026-12-05
 ---
 

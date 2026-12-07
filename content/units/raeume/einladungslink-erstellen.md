@@ -11,7 +11,6 @@ ui_contexts: [room-members, rooms-invitation-link-id]
 related: [einladungslink-teilen, beitrittsanfragen-bestaetigen, externe-person-zu-einem-raum-hinzufuegen, einladungslink-bearbeiten-oder-loeschen]
 order: 160
 status: entwurf
-sources: ["381583517", "471172742"]
 updated: 2026-12-05
 steps_time: 3 Min.
 ---

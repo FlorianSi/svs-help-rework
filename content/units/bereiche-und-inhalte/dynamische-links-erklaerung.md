@@ -11,7 +11,6 @@ ui_contexts: [boards-id, boards-card-detail]
 related: [karte-link-kopieren, thema-aufgabe-einbinden]
 order: 120
 status: entwurf
-sources: ["270827606"]
 updated: 2026-12-05
 ---
 

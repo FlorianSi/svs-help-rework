@@ -11,7 +11,6 @@ ui_contexts: [room-details, boards-id, video-conference]
 related: [mikrofon-funktioniert-nicht-in-videokonferenz, tipps-fuer-eine-gute-videokonferenz, hand-heben-und-reagieren]
 order: 130
 status: entwurf
-sources: ["154186057"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

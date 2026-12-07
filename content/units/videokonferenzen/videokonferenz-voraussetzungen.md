@@ -11,7 +11,6 @@ ui_contexts: [room-details, boards-id, video-conference]
 related: [videokonferenz-fuer-bearbeitende-erlauben, wer-darf-videokonferenz-starten, videokonferenz-startet-nicht]
 order: 20
 status: entwurf
-sources: ["113652165", "154190409", "142181602"]
 updated: 2026-12-05
 ---
 

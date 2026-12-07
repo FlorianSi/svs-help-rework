@@ -11,7 +11,6 @@ ui_contexts: [room-details, boards-id, video-conference]
 related: [videokonferenz-voraussetzungen, videokonferenz-in-raum-hinzufuegen, videokonferenz-rollen]
 order: 10
 status: entwurf
-sources: ["113651065", "113652165", "154190409"]
 updated: 2026-12-05
 ---
 

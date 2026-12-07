@@ -11,7 +11,6 @@ ui_contexts: [dashboard]
 related: [plattform-im-ueberblick, raeume-vs-kurse-und-teams]
 order: 30
 status: entwurf
-sources: ["40304728", "29327368"]
 updated: 2026-12-05
 ---
 

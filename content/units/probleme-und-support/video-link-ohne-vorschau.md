@@ -11,7 +11,6 @@ ui_contexts: [boards-card-detail]
 related: [bekannte-fehler-uebersicht,videoplayer-probleme]
 order: 210
 status: entwurf
-sources: ["148537858"]
 updated: 2026-12-05
 ---
 

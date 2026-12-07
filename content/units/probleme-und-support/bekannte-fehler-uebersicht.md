@@ -11,7 +11,6 @@ ui_contexts: [help-contact]
 related: [wunsch-oder-problem-senden]
 order: 20
 status: entwurf
-sources: ["148537858"]
 updated: 2026-12-05
 ---
 

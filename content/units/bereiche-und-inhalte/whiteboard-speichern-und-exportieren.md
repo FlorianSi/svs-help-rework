@@ -11,7 +11,6 @@ ui_contexts: [boards-card-detail]
 related: [whiteboard-importieren, whiteboard-inhalte-beim-kopieren, element-whiteboard]
 order: 310
 status: entwurf
-sources: ["424706131"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

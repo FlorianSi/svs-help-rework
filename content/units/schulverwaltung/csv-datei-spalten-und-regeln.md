@@ -11,7 +11,6 @@ ui_contexts: [administration-students-new, administration-teachers-new]
 related: [csv-datei-mit-libreoffice-erstellen, nutzende-csv-importieren]
 order: 130
 status: entwurf
-sources: ["56655925"]
 updated: 2026-12-05
 ---
 

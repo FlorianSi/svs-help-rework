@@ -11,7 +11,6 @@ ui_contexts: [room-members]
 related: [einladungslink-erstellen, einladungslink-teilen]
 order: 180
 status: entwurf
-sources: ["381583517", "471172742"]
 updated: 2026-12-05
 ---
 

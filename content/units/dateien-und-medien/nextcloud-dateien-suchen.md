@@ -11,7 +11,6 @@ ui_contexts: [files]
 related: [nextcloud-favoriten]
 order: 190
 status: entwurf
-sources: ["214237489"]
 updated: 2026-12-05
 ---
 

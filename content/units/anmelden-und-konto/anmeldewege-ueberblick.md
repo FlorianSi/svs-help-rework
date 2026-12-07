@@ -11,7 +11,6 @@ ui_contexts: [login, registration]
 related: [anmelden-mit-e-mail-und-passwort, zugangsdaten-erhalten, ich-kann-mich-nicht-anmelden, passwort-vergessen-zuruecksetzen]
 order: 10
 status: entwurf
-sources: ["13828427", "13828806"]
 updated: 2026-12-05
 ---
 

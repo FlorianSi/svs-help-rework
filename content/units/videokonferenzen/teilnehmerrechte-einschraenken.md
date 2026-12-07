@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [teilnehmerrollen-vergeben, teilnehmende-entfernen, gemeinsame-notizen-in-videokonferenz]
 order: 210
 status: entwurf
-sources: ["113653222"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

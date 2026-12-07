@@ -11,7 +11,6 @@ ui_contexts: [course-room-overview, course-room-list]
 related: [was-ist-ein-bereich, bereich-erstellen, themen-alte-bezeichnung]
 order: 30
 status: entwurf
-sources: ["270827606", "424706075"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

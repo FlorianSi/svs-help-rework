@@ -11,7 +11,6 @@ ui_contexts: [administration-ldap-config]
 related: [ldap-system-hinzufuegen, ldap-iserv-niedersachsen]
 order: 380
 status: entwurf
-sources: ["113640783", "13828868"]
 updated: 2026-12-05
 ---
 

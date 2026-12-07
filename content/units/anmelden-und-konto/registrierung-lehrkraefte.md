@@ -11,7 +11,6 @@ ui_contexts: [registration]
 related: [registrierung-ueberblick, passwort-regeln, sprache-aendern, registrierungslink-funktioniert-nicht]
 order: 60
 status: entwurf
-sources: ["167772637"]
 updated: 2026-12-05
 steps_time: 5 Min.
 prerequisites: ["Sie haben von Admins Ihrer Schule einen Registrierungslink per E-Mail oder als QR-Code erhalten."]

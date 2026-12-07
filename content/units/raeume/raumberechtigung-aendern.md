@@ -11,7 +11,6 @@ ui_contexts: [room-members]
 related: [raumrollen-und-rechte, raumbesitz-uebertragen]
 order: 140
 status: entwurf
-sources: ["381583517"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

@@ -11,7 +11,6 @@ ui_contexts: [boards-card-detail, boards-id]
 related: [dateiformate-in-bereichen, element-dateiordner, element-hinzufuegen]
 order: 170
 status: entwurf
-sources: ["270827606"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

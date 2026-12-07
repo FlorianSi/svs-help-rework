@@ -11,7 +11,6 @@ ui_contexts: [calendar]
 related: [termin-anlegen]
 order: 50
 status: entwurf
-sources: ["13828371"]
 updated: 2026-12-05
 ---
 

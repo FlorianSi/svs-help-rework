@@ -11,7 +11,6 @@ ui_contexts: [tasks]
 related: [aufgabe-abgeben]
 order: 220
 status: entwurf
-sources: ["424706507"]
 updated: 2026-12-05
 ---
 

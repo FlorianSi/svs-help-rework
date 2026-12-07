@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [teilnehmerrollen-vergeben, wer-darf-videokonferenz-starten, videokonferenz-praesentation-hochladen]
 order: 30
 status: entwurf
-sources: ["154190409", "113653222", "170594138"]
 updated: 2026-12-05
 ---
 

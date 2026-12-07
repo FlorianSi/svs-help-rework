@@ -11,7 +11,6 @@ ui_contexts: [dashboard]
 related: [erste-schritte-lehrende, erste-schritte-lernende, was-ist-ein-raum, was-ist-ein-bereich]
 order: 50
 status: entwurf
-sources: ["17170472", "17170474", "17170476", "29327368"]
 updated: 2026-12-05
 ---
 

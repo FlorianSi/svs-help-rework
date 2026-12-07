@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [tipps-fuer-eine-gute-videokonferenz, videokonferenz-einstellungen-anpassen, mikrofon-funktioniert-nicht-in-videokonferenz]
 order: 440
 status: entwurf
-sources: ["142181602", "154186057"]
 updated: 2026-12-05
 ---
 

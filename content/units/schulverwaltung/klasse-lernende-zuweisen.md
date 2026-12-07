@@ -11,7 +11,6 @@ ui_contexts: [administration-groups-classes, administration-classes-manage]
 related: [klasse-anlegen, nutzende-hinzufuegen-ueberblick]
 order: 200
 status: entwurf
-sources: ["442991374"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

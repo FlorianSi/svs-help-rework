@@ -11,7 +11,6 @@ ui_contexts: [login, registration]
 related: [registrierung-ueberblick, anmelden-mit-e-mail-und-passwort, registrierungslink-funktioniert-nicht]
 order: 30
 status: entwurf
-sources: ["13828427"]
 updated: 2026-12-05
 ---
 

@@ -11,7 +11,6 @@ ui_contexts: [administration-ldap-config]
 related: [ldap-voraussetzungen, ldap-system-hinzufuegen]
 order: 360
 status: entwurf
-sources: ["55902270"]
 updated: 2026-12-05
 ---
 

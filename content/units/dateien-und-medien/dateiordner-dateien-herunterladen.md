@@ -11,7 +11,6 @@ ui_contexts: [folder-id]
 related: [dateiordner-datei-hinzufuegen]
 order: 20
 status: entwurf
-sources: ["13828549"]
 updated: 2026-12-05
 ---
 

@@ -11,7 +11,6 @@ ui_contexts: [administration-school-settings]
 related: [moin-schule-synchronisation-anpassen, was-ist-moin-schule]
 order: 280
 status: entwurf
-sources: ["412975226"]
 updated: 2026-12-05
 ---
 

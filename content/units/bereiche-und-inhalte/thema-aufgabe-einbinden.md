@@ -11,7 +11,6 @@ ui_contexts: [course-room-overview]
 related: [thema-inhalte-verwalten, dynamische-links-erklaerung]
 order: 490
 status: entwurf
-sources: ["424706092"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

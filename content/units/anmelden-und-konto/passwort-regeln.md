@@ -11,7 +11,6 @@ ui_contexts: [login, registration, account]
 related: [sicheres-passwort-satz-trick, passwort-aendern, warum-sicheres-passwort-wichtig]
 order: 190
 status: entwurf
-sources: ["493618947"]
 updated: 2026-12-05
 ---
 

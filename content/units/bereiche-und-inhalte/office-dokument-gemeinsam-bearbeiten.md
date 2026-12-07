@@ -11,7 +11,6 @@ ui_contexts: [collabora, boards-card-detail]
 related: [office-dokument-in-karte-erstellen, office-dokument-formate]
 order: 270
 status: entwurf
-sources: ["442993551", "270827606"]
 updated: 2026-12-05
 ---
 

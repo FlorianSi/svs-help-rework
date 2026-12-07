@@ -11,7 +11,6 @@ ui_contexts: [rooms-invitation-link-id]
 related: [einladungslink-erstellen, beitrittsanfragen-bestaetigen]
 order: 230
 status: entwurf
-sources: ["381583517"]
 updated: 2026-12-05
 ---
 

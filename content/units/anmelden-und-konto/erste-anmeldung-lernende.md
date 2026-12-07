@@ -11,7 +11,6 @@ ui_contexts: [login, registration]
 related: [registrierung-lernende, anmelden-mit-e-mail-und-passwort, passwort-regeln, sicheres-passwort-satz-trick]
 order: 40
 status: entwurf
-sources: ["13828427", "36700189"]
 updated: 2026-12-05
 ---
 

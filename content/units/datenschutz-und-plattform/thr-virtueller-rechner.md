@@ -11,7 +11,6 @@ ui_contexts: []
 related: [thr-endgeraete-voraussetzungen]
 order: 130
 status: entwurf
-sources: ["110723396"]
 updated: 2026-12-05
 ---
 

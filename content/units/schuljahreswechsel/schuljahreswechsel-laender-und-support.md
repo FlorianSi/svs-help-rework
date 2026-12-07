@@ -11,7 +11,6 @@ ui_contexts: [help-contact]
 related: [schuljahreswechsel-ueberblick, aufgaben-der-admins-schuljahreswechsel]
 order: 130
 status: entwurf
-sources: ["123407337"]
 updated: 2026-12-05
 ---
 

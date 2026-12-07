@@ -11,7 +11,6 @@ ui_contexts: [account]
 related: [passwort-regeln, passwort-vergessen-zuruecksetzen, sicheres-passwort-satz-trick]
 order: 150
 status: entwurf
-sources: ["13828806"]
 updated: 2026-12-05
 steps_time: 2 Min.
 prerequisites: ["Sie kennen Ihr aktuelles Passwort."]

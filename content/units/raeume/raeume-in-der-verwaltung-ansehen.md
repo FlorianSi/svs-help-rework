@@ -11,7 +11,6 @@ ui_contexts: [administration-rooms-manage]
 related: [mitglieder-in-der-verwaltung-verwalten, raumbesitz-in-der-verwaltung-aendern, raum-in-der-verwaltung-loeschen]
 order: 250
 status: entwurf
-sources: ["452396745"]
 updated: 2026-12-05
 ---
 

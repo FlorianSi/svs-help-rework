@@ -11,7 +11,6 @@ ui_contexts: [help-contact]
 related: [was-ist-der-helpdesk,helpdesk-eintrag-bearbeiten]
 order: 80
 status: entwurf
-sources: ["39649285"]
 updated: 2026-12-05
 ---
 

@@ -11,7 +11,6 @@ ui_contexts: [administration-school-settings]
 related: [schuleinstellungen-ueberblick, sichtbarkeit-lernende-fuer-lehrende]
 order: 260
 status: entwurf
-sources: ["102205394"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

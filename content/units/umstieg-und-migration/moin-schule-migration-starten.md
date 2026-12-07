@@ -11,7 +11,6 @@ ui_contexts: [administration-school-settings, administration-migration]
 related: [moin-schule-migration-ueberblick, migrationsassistent-moin-schule]
 order: 320
 status: entwurf
-sources: ["417595933", "308413368"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

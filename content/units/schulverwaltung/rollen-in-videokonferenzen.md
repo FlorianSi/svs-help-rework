@@ -11,7 +11,6 @@ ui_contexts: []
 related: [rollen-und-berechtigungen-ueberblick]
 order: 30
 status: entwurf
-sources: ["167772883"]
 updated: 2026-12-05
 ---
 

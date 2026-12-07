@@ -11,7 +11,6 @@ ui_contexts: [login]
 related: [anmelden-mit-moin-schule, moin-schule-synchronisierte-daten, moin-schule-migration-ueberblick]
 order: 260
 status: entwurf
-sources: ["412975226", "417595933"]
 updated: 2026-12-05
 ---
 

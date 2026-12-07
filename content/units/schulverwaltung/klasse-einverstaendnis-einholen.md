@@ -11,7 +11,6 @@ ui_contexts: [administration-groups-classes, administration-classes-manage, admi
 related: [einverstaendniserklaerung-bundeslaender, registrierungslink-an-wen, klasse-anlegen]
 order: 230
 status: entwurf
-sources: ["113641993", "442991374"]
 updated: 2026-12-05
 steps_time: 3 Min.
 prerequisites: ["Die Klasse ist angelegt."]

@@ -11,7 +11,6 @@ ui_contexts: [boards-card-detail]
 related: [element-hinzufuegen, thema-kopieren]
 order: 220
 status: entwurf
-sources: ["424706092"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

@@ -11,7 +11,6 @@ ui_contexts: [rooms, room-details]
 related: [checkliste-lehrende-schuljahresende, zugriff-auf-vorjahresinhalte]
 order: 120
 status: entwurf
-sources: ["123407337"]
 updated: 2026-12-05
 ---
 

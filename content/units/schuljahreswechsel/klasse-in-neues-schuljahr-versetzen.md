@@ -11,7 +11,6 @@ ui_contexts: [administration-groups-classes, administration-classes-manage]
 related: [klassen-pro-schuljahr, klasse-versetzen-probleme]
 order: 60
 status: entwurf
-sources: ["442991388", "123407337"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

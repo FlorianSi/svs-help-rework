@@ -11,7 +11,6 @@ ui_contexts: [news-list]
 related: []
 order: 60
 status: entwurf
-sources: ["72253462"]
 updated: 2026-12-05
 ---
 

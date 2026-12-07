@@ -11,7 +11,6 @@ ui_contexts: [room-members, rooms-invitation-link-id]
 related: [einladungslink-erstellen, raumrollen-und-rechte]
 order: 190
 status: entwurf
-sources: ["381583517", "471172742"]
 updated: 2026-12-05
 ---
 

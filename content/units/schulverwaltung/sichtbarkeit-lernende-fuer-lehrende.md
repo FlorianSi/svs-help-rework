@@ -11,7 +11,6 @@ ui_contexts: [administration-school-settings]
 related: [schulweite-funktionen-aktivieren, rollen-und-berechtigungen-ueberblick]
 order: 270
 status: entwurf
-sources: ["102205394"]
 updated: 2026-12-05
 ---
 

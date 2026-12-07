@@ -11,7 +11,6 @@ ui_contexts: [login]
 related: [passwort-regeln, sicheres-passwort-satz-trick, passwort-zuruecksetzen-mail-kommt-nicht-an, ich-kann-mich-nicht-anmelden]
 order: 170
 status: entwurf
-sources: ["13828806"]
 updated: 2026-12-05
 steps_time: 3 Min.
 ---

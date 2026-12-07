@@ -11,7 +11,6 @@ ui_contexts: [administration-tool-config-overview]
 related: [externes-tool-hinzufuegen, externes-tool-aktualisieren, externes-tool-entfernen]
 order: 300
 status: entwurf
-sources: ["246055610"]
 updated: 2026-12-05
 ---
 

@@ -11,7 +11,6 @@ ui_contexts: [room-members]
 related: [externe-person-zu-einem-raum-hinzufuegen]
 order: 210
 status: entwurf
-sources: ["471172742"]
 updated: 2026-12-05
 ---
 

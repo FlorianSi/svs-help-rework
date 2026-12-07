@@ -11,7 +11,6 @@ ui_contexts: [room-members]
 related: [mitglieder-zu-einem-raum-hinzufuegen, raumberechtigung-aendern]
 order: 130
 status: entwurf
-sources: ["381583517"]
 updated: 2026-12-05
 ---
 

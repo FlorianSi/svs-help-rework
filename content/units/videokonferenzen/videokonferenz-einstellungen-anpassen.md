@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [tipps-fuer-eine-gute-videokonferenz, videokonferenz-ruckelt-oder-bricht-ab]
 order: 190
 status: entwurf
-sources: ["154186057"]
 updated: 2026-12-05
 ---
 

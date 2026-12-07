@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [warteraum-aktivieren, wartende-zulassen-oder-ablehnen, an-videokonferenz-als-externe-person-teilnehmen]
 order: 390
 status: entwurf
-sources: ["215516270", "218530464"]
 updated: 2026-12-05
 steps_time: 3 Min.
 ---

@@ -11,7 +11,6 @@ ui_contexts: [administration-students-consent]
 related: [klasse-einverstaendnis-einholen, registrierungslink-an-wen]
 order: 240
 status: entwurf
-sources: ["113641993"]
 updated: 2026-12-05
 ---
 

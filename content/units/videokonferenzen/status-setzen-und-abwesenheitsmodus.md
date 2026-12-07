@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [hand-heben-und-reagieren, videokonferenz-beitreten]
 order: 160
 status: entwurf
-sources: ["154186057"]
 updated: 2026-12-05
 ---
 

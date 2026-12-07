@@ -11,7 +11,6 @@ ui_contexts: []
 related: [thr-technik-und-open-source]
 order: 210
 status: entwurf
-sources: ["110723396"]
 updated: 2026-12-05
 ---
 

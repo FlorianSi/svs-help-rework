@@ -11,7 +11,6 @@ ui_contexts: [folder-id, collabora]
 related: [office-dokument-in-karte-erstellen, office-dokument-formate, element-dateiordner]
 order: 250
 status: entwurf
-sources: ["270827606", "442993551"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

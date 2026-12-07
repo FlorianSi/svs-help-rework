@@ -11,7 +11,6 @@ ui_contexts: []
 related: [registrierungslinks-versenden-und-drucken]
 order: 390
 status: entwurf
-sources: ["13828660"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

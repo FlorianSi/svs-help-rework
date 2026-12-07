@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [videokonferenz-beitreten, status-setzen-und-abwesenheitsmodus, handmeldungen-verwalten]
 order: 150
 status: entwurf
-sources: ["154186057", "113653222"]
 updated: 2026-12-05
 ---
 

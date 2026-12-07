@@ -11,7 +11,6 @@ ui_contexts: [tasks]
 related: [aufgabe-erstellen, aufgabe-archivieren, aufgabe-kopieren]
 order: 10
 status: entwurf
-sources: ["424706267", "424706478", "424706507"]
 updated: 2026-12-05
 ---
 

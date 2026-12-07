@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [bildschirm-in-videokonferenz-freigeben, videokonferenz-praesentation-hochladen]
 order: 360
 status: entwurf
-sources: ["170594138"]
 updated: 2026-12-05
 steps_time: 1 Min.
 prerequisites: ["Sie haben die Rolle **Präsentator:in**."]

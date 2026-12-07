@@ -11,7 +11,6 @@ ui_contexts: [course-room-overview]
 related: [thema-geogebra-hinzufuegen, thema-lern-material-hinzufuegen, thema-aufgabe-einbinden, element-etherpad]
 order: 460
 status: entwurf
-sources: ["424706092"]
 updated: 2026-12-05
 steps_time: 3 Min.
 ---

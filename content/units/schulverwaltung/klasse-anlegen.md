@@ -11,7 +11,6 @@ ui_contexts: [administration-groups-classes, administration-classes-create]
 related: [klasse-lernende-zuweisen, klasse-bearbeiten, klasse-loeschen]
 order: 190
 status: entwurf
-sources: ["442991374", "426312891"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

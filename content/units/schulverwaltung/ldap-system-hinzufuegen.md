@@ -11,7 +11,6 @@ ui_contexts: [administration-ldap-config, administration-school-settings]
 related: [ldap-voraussetzungen, ldap-nutzer-und-klassenstruktur, sso-moodle-iserv-hinweis]
 order: 340
 status: entwurf
-sources: ["13828868"]
 updated: 2026-12-05
 steps_time: 10 Min.
 ---

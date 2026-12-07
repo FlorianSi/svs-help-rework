@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [whiteboard-bedienen, notizen-ins-whiteboard-uebernehmen]
 order: 280
 status: entwurf
-sources: ["170594138", "113653222"]
 updated: 2026-12-05
 prerequisites: ["Sie haben die Rolle **Präsentator:in** oder **Moderation**."]
 ---

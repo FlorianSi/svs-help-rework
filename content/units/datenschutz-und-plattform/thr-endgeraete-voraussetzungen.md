@@ -11,7 +11,6 @@ ui_contexts: []
 related: [thr-endgeraete-empfehlung,thr-virtueller-rechner]
 order: 140
 status: entwurf
-sources: ["110723396"]
 updated: 2026-12-05
 ---
 

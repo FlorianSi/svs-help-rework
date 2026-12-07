@@ -11,7 +11,6 @@ ui_contexts: [boards-card-detail]
 related: [whiteboard-menues-und-werkzeuge, element-whiteboard]
 order: 330
 status: entwurf
-sources: ["424706131"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

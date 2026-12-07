@@ -11,7 +11,6 @@ ui_contexts: [room-details]
 related: [raumbesitz-uebertragen, raum-loeschen]
 order: 110
 status: entwurf
-sources: ["381583517"]
 updated: 2026-12-05
 ---
 

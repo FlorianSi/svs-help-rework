@@ -11,7 +11,6 @@ ui_contexts: [files, collabora]
 related: [dateibereiche-ueberblick]
 order: 60
 status: entwurf
-sources: ["13828549"]
 updated: 2026-12-05
 ---
 

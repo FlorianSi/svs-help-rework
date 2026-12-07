@@ -11,7 +11,6 @@ ui_contexts: [help-contact]
 related: [bekannte-fehler-uebersicht,support-kontaktieren]
 order: 30
 status: entwurf
-sources: ["13828795"]
 updated: 2026-12-05
 ---
 

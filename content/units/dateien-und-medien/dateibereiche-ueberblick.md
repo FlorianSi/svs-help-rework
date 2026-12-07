@@ -11,7 +11,6 @@ ui_contexts: [files]
 related: [dateien-symbole-altbereich, datei-teilen-altbereich, libreoffice-abgeschaltet]
 order: 30
 status: entwurf
-sources: ["13828549"]
 updated: 2026-12-05
 ---
 

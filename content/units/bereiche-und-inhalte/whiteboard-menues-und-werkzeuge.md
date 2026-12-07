@@ -11,7 +11,6 @@ ui_contexts: [boards-card-detail]
 related: [element-whiteboard, whiteboard-objekte-anpassen, whiteboard-objekte-gruppieren-und-anordnen]
 order: 280
 status: entwurf
-sources: ["424706131"]
 updated: 2026-12-05
 ---
 

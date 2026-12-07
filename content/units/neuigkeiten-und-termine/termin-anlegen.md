@@ -11,7 +11,6 @@ ui_contexts: [calendar]
 related: [termin-in-team-anlegen]
 order: 30
 status: entwurf
-sources: ["13828371"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

@@ -11,7 +11,6 @@ ui_contexts: [help-contact]
 related: [live-fortbildung-niedersachsen]
 order: 330
 status: entwurf
-sources: ["320144063"]
 updated: 2026-12-05
 ---
 

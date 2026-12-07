@@ -11,7 +11,6 @@ ui_contexts: [administration-students, administration-groups-classes]
 related: [klasse-in-neues-schuljahr-versetzen, auswirkungen-schuljahreswechsel]
 order: 40
 status: entwurf
-sources: ["123407337"]
 updated: 2026-12-05
 ---
 

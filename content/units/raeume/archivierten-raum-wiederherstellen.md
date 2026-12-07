@@ -11,7 +11,6 @@ ui_contexts: [rooms, rooms-archive]
 related: [raum-archivieren, raum-loeschen]
 order: 90
 status: entwurf
-sources: ["381583517"]
 updated: 2026-12-05
 ---
 

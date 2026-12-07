@@ -11,7 +11,6 @@ ui_contexts: [course-room-list]
 related: [moin-schule-synchronisation-anpassen, moin-schule-synchronisierte-daten]
 order: 300
 status: entwurf
-sources: ["412975226"]
 updated: 2026-12-05
 steps_time: 3 Min.
 ---

@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [chat-in-videokonferenz-nutzen, notizen-ins-whiteboard-uebernehmen, teilnehmerrechte-einschraenken]
 order: 180
 status: entwurf
-sources: ["154186057"]
 updated: 2026-12-05
 ---
 

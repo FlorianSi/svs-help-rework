@@ -11,7 +11,6 @@ ui_contexts: [administration-students, administration-teachers]
 related: [registrierungslinks-versenden-und-drucken, nutzende-loeschen]
 order: 70
 status: entwurf
-sources: ["153452633"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

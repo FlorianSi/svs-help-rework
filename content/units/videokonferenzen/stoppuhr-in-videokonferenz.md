@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [gruppenraeume-erstellen, handmeldungen-verwalten]
 order: 240
 status: entwurf
-sources: ["113653222"]
 updated: 2026-12-05
 ---
 

@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [handmeldungen-verwalten, hand-heben-und-reagieren]
 order: 260
 status: entwurf
-sources: ["113653222"]
 updated: 2026-12-05
 ---
 

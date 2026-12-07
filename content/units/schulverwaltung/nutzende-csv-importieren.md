@@ -11,7 +11,6 @@ ui_contexts: [administration-students-new, administration-teachers-new, administ
 related: [csv-datei-mit-libreoffice-erstellen, csv-datei-spalten-und-regeln, csv-import-dauert-lange, registrierungslinks-versenden-und-drucken]
 order: 110
 status: entwurf
-sources: ["13828666"]
 updated: 2026-12-05
 steps_time: 3 Min.
 prerequisites: ["Eine fertige CSV-Datei liegt auf Ihrem Computer."]

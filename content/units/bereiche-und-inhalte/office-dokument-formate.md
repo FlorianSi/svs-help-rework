@@ -11,7 +11,6 @@ ui_contexts: [collabora, folder-id]
 related: [office-dokument-in-karte-erstellen, dateiformate-in-bereichen]
 order: 260
 status: entwurf
-sources: ["442993551"]
 updated: 2026-12-05
 ---
 

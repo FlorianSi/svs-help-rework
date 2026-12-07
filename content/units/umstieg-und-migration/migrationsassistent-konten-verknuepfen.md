@@ -11,7 +11,6 @@ ui_contexts: [administration-migration]
 related: [migrationsassistent-moin-schule, migration-filtersymbole, migrationsassistent-wiederholen]
 order: 350
 status: entwurf
-sources: ["308413368"]
 updated: 2026-12-05
 ---
 

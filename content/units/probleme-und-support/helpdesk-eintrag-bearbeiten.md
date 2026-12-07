@@ -11,7 +11,6 @@ ui_contexts: [help-contact]
 related: [was-ist-der-helpdesk,helpdesk-eintrag-abschliessen-oder-weiterleiten]
 order: 70
 status: entwurf
-sources: ["39649285"]
 updated: 2026-12-05
 ---
 

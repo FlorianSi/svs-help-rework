@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [handmeldungen-verwalten, videokonferenz-umfrage-erstellen]
 order: 310
 status: entwurf
-sources: ["170594138"]
 updated: 2026-12-05
 steps_time: 1 Min.
 prerequisites: ["Sie haben die Rolle **Präsentator:in**."]

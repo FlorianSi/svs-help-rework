@@ -11,7 +11,6 @@ ui_contexts: [room-members]
 related: [einladungslink-erstellen, einladungsverwaltung-externe-personen, raumrollen-und-rechte]
 order: 200
 status: entwurf
-sources: ["471172742"]
 updated: 2026-12-05
 ---
 

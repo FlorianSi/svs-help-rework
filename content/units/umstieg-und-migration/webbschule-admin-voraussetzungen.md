@@ -11,7 +11,6 @@ ui_contexts: [administration-migration]
 related: [schulportal-zugaenge-einrichten, migration-brb-ueberblick]
 order: 180
 status: entwurf
-sources: ["199000427"]
 updated: 2026-12-05
 ---
 

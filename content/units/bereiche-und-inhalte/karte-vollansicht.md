@@ -11,7 +11,6 @@ ui_contexts: [boards-id, boards-card-detail]
 related: [karte-bearbeiten, karte-link-kopieren]
 order: 100
 status: entwurf
-sources: ["270827606"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

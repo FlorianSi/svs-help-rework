@@ -11,7 +11,6 @@ ui_contexts: []
 related: [thr-sso,thr-registrierungswege]
 order: 230
 status: entwurf
-sources: ["110723396"]
 updated: 2026-12-05
 ---
 

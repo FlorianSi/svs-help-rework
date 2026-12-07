@@ -11,7 +11,6 @@ ui_contexts: [room-details, files]
 related: [dateien-beim-schuljahreswechsel, schuljahreswechsel-ueberblick]
 order: 100
 status: entwurf
-sources: ["123407337"]
 updated: 2026-12-05
 ---
 

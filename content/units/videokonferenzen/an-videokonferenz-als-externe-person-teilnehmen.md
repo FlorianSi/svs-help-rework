@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [externe-personen-einladen, videokonferenz-beitreten]
 order: 400
 status: entwurf
-sources: ["215516270"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

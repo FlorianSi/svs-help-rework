@@ -11,7 +11,6 @@ ui_contexts: [administration-students]
 related: [passwort-fuer-lernende-zuruecksetzen, passwort-regeln, warum-sicheres-passwort-wichtig]
 order: 220
 status: entwurf
-sources: ["493618947"]
 updated: 2026-12-05
 ---
 

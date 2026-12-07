@@ -11,7 +11,6 @@ ui_contexts: [room-details]
 related: [dateien-als-zip-herunterladen, rauminhalte-sichern]
 order: 20
 status: entwurf
-sources: ["485132545"]
 updated: 2026-12-05
 ---
 

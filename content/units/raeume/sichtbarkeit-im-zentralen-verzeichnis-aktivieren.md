@@ -11,7 +11,6 @@ ui_contexts: [account]
 related: [mitglieder-zu-einem-raum-hinzufuegen]
 order: 220
 status: entwurf
-sources: ["381583517", "471172742"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

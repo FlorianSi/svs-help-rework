@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [videokonferenz-beitreten, bildschirmfreigabe-funktioniert-nicht, videokonferenz-ruckelt-oder-bricht-ab]
 order: 410
 status: entwurf
-sources: ["170596102"]
 updated: 2026-12-05
 ---
 

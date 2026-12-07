@@ -11,7 +11,6 @@ ui_contexts: [media-shelf, help-contact]
 related: [was-ist-das-medienregal]
 order: 340
 status: entwurf
-sources: ["352583745"]
 updated: 2026-12-05
 ---
 

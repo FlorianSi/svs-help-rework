@@ -11,7 +11,6 @@ ui_contexts: [boards-card-detail]
 related: [texteditor-text-formatieren, texteditor-formel-einfuegen, texteditor-tabelle-einfuegen, texteditor-link-einfuegen, texteditor-bild-einfuegen]
 order: 350
 status: entwurf
-sources: ["123409350"]
 updated: 2026-12-05
 ---
 

@@ -11,7 +11,6 @@ ui_contexts: [administration-groups-classes, administration-classes-manage]
 related: [einverstaendnis-einholen-ueberblick, einverstaendnis-qr-code-drucken, registrierungsstand-pruefen]
 order: 130
 status: entwurf
-sources: ["170596471"]
 updated: 2026-12-05
 steps_time: 3 Min.
 prerequisites: ["Die Klasse ist bereits angelegt."]

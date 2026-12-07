@@ -11,7 +11,6 @@ ui_contexts: [administration-students, administration-students-consent]
 related: [registrierungslinks-versenden-und-drucken, einverstaendniserklaerung-bundeslaender]
 order: 160
 status: entwurf
-sources: ["13828662"]
 updated: 2026-12-05
 ---
 

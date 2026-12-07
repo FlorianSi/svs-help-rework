@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [videokonferenz-umfrage-erstellen]
 order: 330
 status: entwurf
-sources: ["123409850"]
 updated: 2026-12-05
 steps_time: 3 Min.
 prerequisites: ["Sie haben die Rolle **Präsentator:in**."]

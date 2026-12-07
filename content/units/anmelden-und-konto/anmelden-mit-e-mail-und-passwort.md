@@ -11,7 +11,6 @@ ui_contexts: [login]
 related: [anmeldewege-ueberblick, zugangsdaten-erhalten, passwort-vergessen-zuruecksetzen, ich-kann-mich-nicht-anmelden]
 order: 20
 status: entwurf
-sources: ["13828427"]
 updated: 2026-12-05
 steps_time: 1 Min.
 prerequisites: ["Sie haben sich bereits registriert und kennen Ihre E-Mail-Adresse und Ihr Passwort."]

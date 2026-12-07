@@ -11,7 +11,6 @@ ui_contexts: [room-members]
 related: [raumberechtigung-aendern, raum-verlassen, raum-loeschen]
 order: 150
 status: entwurf
-sources: ["381583517"]
 updated: 2026-12-05
 ---
 

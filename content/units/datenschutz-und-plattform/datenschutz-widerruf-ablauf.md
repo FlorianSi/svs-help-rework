@@ -11,7 +11,6 @@ ui_contexts: []
 related: [datenschutz-widerspruch]
 order: 60
 status: entwurf
-sources: ["113645339"]
 updated: 2026-12-05
 ---
 

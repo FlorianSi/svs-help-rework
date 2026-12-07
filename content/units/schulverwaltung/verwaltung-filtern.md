@@ -11,7 +11,6 @@ ui_contexts: [administration-students, administration-teachers]
 related: [verwaltung-suchen, verwaltung-mehrfachauswahl, aufgaben-filtern-und-sortieren]
 order: 60
 status: entwurf
-sources: ["153452633", "13829031"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

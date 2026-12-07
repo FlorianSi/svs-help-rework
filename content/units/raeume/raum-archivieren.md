@@ -11,7 +11,6 @@ ui_contexts: [room-details, rooms]
 related: [archivierten-raum-wiederherstellen, raum-loeschen]
 order: 80
 status: entwurf
-sources: ["381583517"]
 updated: 2026-12-05
 ---
 

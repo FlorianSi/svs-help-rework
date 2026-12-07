@@ -11,7 +11,6 @@ ui_contexts: [administration-groups-classes]
 related: [klasse-in-neues-schuljahr-versetzen, klassen-pro-schuljahr]
 order: 70
 status: entwurf
-sources: ["442991388"]
 updated: 2026-12-05
 ---
 

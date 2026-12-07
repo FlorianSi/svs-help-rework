@@ -11,7 +11,6 @@ ui_contexts: []
 related: [inhalteanbieter-lti,inhalteanbieter-oauth,inhalteanbieter-ueberblick]
 order: 410
 status: entwurf
-sources: ["55345153"]
 updated: 2026-12-05
 ---
 

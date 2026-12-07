@@ -11,7 +11,6 @@ ui_contexts: []
 related: [inhalteanbieter-integrationsarten,inhalteanbieter-lti,inhalteanbieter-depseudonymisierung]
 order: 430
 status: entwurf
-sources: ["55345153"]
 updated: 2026-12-05
 ---
 

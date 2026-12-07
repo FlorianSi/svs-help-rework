@@ -11,7 +11,6 @@ ui_contexts: [administration-students-new, administration-teachers-new, administ
 related: [nutzende-voraussetzungen-email, registrierungslink-an-wen, nutzende-csv-importieren]
 order: 100
 status: entwurf
-sources: ["13828662", "153452633"]
 updated: 2026-12-05
 steps_time: 2 Min.
 prerequisites: ["Sie haben die Rolle **Admin**.", "Die Person hat eine eigene E-Mail-Adresse."]

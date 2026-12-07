@@ -11,7 +11,6 @@ ui_contexts: [administration-students, administration-students-new]
 related: [nutzende-manuell-anlegen, registrierungslink-an-wen]
 order: 90
 status: entwurf
-sources: ["13828662", "56655925"]
 updated: 2026-12-05
 ---
 

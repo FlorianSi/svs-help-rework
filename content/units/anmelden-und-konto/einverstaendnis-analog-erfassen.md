@@ -11,7 +11,6 @@ ui_contexts: [administration-students, administration-students-consent]
 related: [einverstaendnis-einholen-ueberblick, registrierungsstand-pruefen, passwort-fuer-lernende-zuruecksetzen]
 order: 140
 status: entwurf
-sources: ["170596471"]
 updated: 2026-12-05
 steps_time: 5 Min.
 ---

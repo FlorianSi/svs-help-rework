@@ -11,7 +11,6 @@ ui_contexts: [video-conference, boards-id, room-details]
 related: [videokonferenz-voraussetzungen, wer-darf-videokonferenz-starten, videokonferenz-ruckelt-oder-bricht-ab]
 order: 430
 status: entwurf
-sources: ["142181602"]
 updated: 2026-12-05
 ---
 

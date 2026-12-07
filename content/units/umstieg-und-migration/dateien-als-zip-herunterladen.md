@@ -11,7 +11,6 @@ ui_contexts: [files]
 related: [inhalte-sichern-ueberblick, rauminhalte-sichern]
 order: 30
 status: entwurf
-sources: ["485132545"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

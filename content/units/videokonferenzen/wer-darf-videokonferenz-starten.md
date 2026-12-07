@@ -11,7 +11,6 @@ ui_contexts: [room-details, video-conference]
 related: [videokonferenz-fuer-bearbeitende-erlauben, videokonferenz-starten, videokonferenz-rollen]
 order: 40
 status: entwurf
-sources: ["154190409", "113652165"]
 updated: 2026-12-05
 ---
 

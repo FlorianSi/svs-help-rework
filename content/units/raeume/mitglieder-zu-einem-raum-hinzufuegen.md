@@ -11,7 +11,6 @@ ui_contexts: [room-members]
 related: [einladungslink-erstellen, mitglieder-aus-einem-raum-entfernen, sichtbarkeit-im-zentralen-verzeichnis-aktivieren, raumrollen-und-rechte]
 order: 120
 status: entwurf
-sources: ["381583517", "471172742"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

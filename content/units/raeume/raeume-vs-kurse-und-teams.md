@@ -11,7 +11,6 @@ ui_contexts: [rooms, course-room-list, course-room-overview]
 related: [was-ist-ein-raum, raumrollen-und-rechte, raum-kopieren]
 order: 20
 status: entwurf
-sources: ["417595572", "375458794"]
 updated: 2026-12-05
 ---
 

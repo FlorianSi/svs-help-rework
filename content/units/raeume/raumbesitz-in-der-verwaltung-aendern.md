@@ -11,7 +11,6 @@ ui_contexts: [administration-rooms-manage]
 related: [raum-ist-gesperrt, raum-in-der-verwaltung-loeschen, raeume-in-der-verwaltung-ansehen]
 order: 270
 status: entwurf
-sources: ["452396745"]
 updated: 2026-12-05
 ---
 

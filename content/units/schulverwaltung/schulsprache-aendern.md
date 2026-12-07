@@ -11,7 +11,6 @@ ui_contexts: [administration-school-settings]
 related: [schuleinstellungen-ueberblick]
 order: 280
 status: entwurf
-sources: ["154188767", "102205394"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

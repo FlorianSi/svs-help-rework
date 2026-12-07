@@ -11,7 +11,6 @@ ui_contexts: [boards-card-detail]
 related: [whiteboard-speichern-und-exportieren, whiteboard-inhalte-beim-kopieren]
 order: 320
 status: entwurf
-sources: ["424706131"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

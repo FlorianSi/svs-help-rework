@@ -11,7 +11,6 @@ ui_contexts: [administration-migration]
 related: [schulportal-zugaenge-einrichten, migration-login-danach]
 order: 200
 status: entwurf
-sources: ["199000427"]
 updated: 2026-12-05
 ---
 

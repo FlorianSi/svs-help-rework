@@ -11,7 +11,6 @@ ui_contexts: [administration-migration, administration-students, administration-
 related: [kontenmigration-starten, anmeldesystem-migration-erklaerung]
 order: 120
 status: entwurf
-sources: ["196739599", "236650836"]
 updated: 2026-12-05
 steps_time: Je nach Schulgröße
 ---

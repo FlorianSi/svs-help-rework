@@ -11,27 +11,26 @@ ui_contexts: [login]
 related: [passwort-vergessen-zuruecksetzen, anmeldewege-ueberblick, zugangsdaten-erhalten, registrierungslink-funktioniert-nicht, automatisches-ausloggen]
 order: 300
 status: entwurf
-sources: ["13828427", "13828806", "113646967"]
 updated: 2026-12-05
 ---
 
-### Das Passwort stimmt nicht
+### Das Passwort stimmt nicht {#passwort}
 
 Prüfen Sie Groß- und Kleinschreibung und ob die Feststelltaste aktiv ist. Wenn Sie das Passwort nicht mehr kennen, [setzen Sie es selbst zurück](unit:passwort-vergessen-zuruecksetzen). Lernende bitten ihre Lehrkraft, [ein vorläufiges Passwort zu vergeben](unit:passwort-fuer-lernende-zuruecksetzen).
 
-### Die E-Mail-Adresse stimmt nicht
+### Die E-Mail-Adresse stimmt nicht {#e-mail}
 
 Zur Anmeldung brauchen Sie genau die E-Mail-Adresse, die bei Ihrer Registrierung hinterlegt ist. Fragen Sie die Admins Ihrer Schule, welche Adresse im System steht.
 
-### Die Registrierung ist noch nicht abgeschlossen
+### Die Registrierung ist noch nicht abgeschlossen {#registrierung}
 
 Ohne abgeschlossene Registrierung gibt es kein eigenes Passwort. Suchen Sie die E-Mail mit dem Registrierungslink oder fragen Sie bei Ihrer Schule nach. Siehe [Woher bekomme ich meine Zugangsdaten?](unit:zugangsdaten-erhalten).
 
-### Ihre Schule nutzt ein anderes System für die Anmeldung
+### Ihre Schule nutzt ein anderes System für die Anmeldung {#anderes-system}
 
 Dann gelten die Zugangsdaten dieses Systems. Passwort-Änderungen erfolgen auch dort. Siehe [Überblick über Anmeldewege](unit:anmeldewege-ueberblick).
 
-### Sie wurden automatisch abgemeldet
+### Sie wurden automatisch abgemeldet {#automatisch-abgemeldet}
 
 Nach längerer Inaktivität meldet die Cloud automatisch ab. Melden Sie sich einfach neu an: [Automatisches Abmelden](unit:automatisches-ausloggen).
 

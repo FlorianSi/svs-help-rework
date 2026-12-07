@@ -11,7 +11,6 @@ ui_contexts: [room-details]
 related: [raum-kopieren, einladungslink-teilen]
 order: 70
 status: entwurf
-sources: ["381583517"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

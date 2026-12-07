@@ -11,7 +11,6 @@ ui_contexts: [administration-rooms-manage]
 related: [raeume-in-der-verwaltung-ansehen, raumbesitz-in-der-verwaltung-aendern]
 order: 260
 status: entwurf
-sources: ["452396745"]
 updated: 2026-12-05
 ---
 

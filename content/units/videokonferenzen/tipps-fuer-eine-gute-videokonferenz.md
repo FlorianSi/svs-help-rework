@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [videokonferenz-beitreten, mikrofon-funktioniert-nicht-in-videokonferenz, videokonferenz-ruckelt-oder-bricht-ab]
 order: 140
 status: entwurf
-sources: ["154186057"]
 updated: 2026-12-05
 ---
 

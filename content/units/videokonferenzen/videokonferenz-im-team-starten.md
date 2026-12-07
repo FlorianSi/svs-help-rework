@@ -11,7 +11,6 @@ ui_contexts: [video-conference, calendar]
 related: [videokonferenz-im-team-einrichten, videokonferenz-voreinstellungen]
 order: 100
 status: entwurf
-sources: ["154190409"]
 updated: 2026-12-05
 steps_time: 3 Min.
 prerequisites: ["Die Videokonferenz ist [im Team aktiviert](unit:videokonferenz-im-team-einrichten)."]

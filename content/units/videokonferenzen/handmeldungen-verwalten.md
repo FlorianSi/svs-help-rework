@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [hand-heben-und-reagieren, stoppuhr-in-videokonferenz, gruppenraeume-erstellen]
 order: 230
 status: entwurf
-sources: ["113653222"]
 updated: 2026-12-05
 ---
 

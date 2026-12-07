@@ -11,7 +11,6 @@ ui_contexts: [room-details, rooms-archive]
 related: [raum-archivieren, raumbesitz-uebertragen, raum-verlassen]
 order: 100
 status: entwurf
-sources: ["381583517", "452396745"]
 updated: 2026-12-05
 ---
 

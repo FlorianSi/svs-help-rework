@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [gemeinsame-notizen-in-videokonferenz, tipps-fuer-eine-gute-videokonferenz, teilnehmerrechte-einschraenken]
 order: 170
 status: entwurf
-sources: ["154186057"]
 updated: 2026-12-05
 ---
 

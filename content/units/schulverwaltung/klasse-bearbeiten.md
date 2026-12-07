@@ -11,7 +11,6 @@ ui_contexts: [administration-groups-classes, administration-classes-manage]
 related: [klasse-anlegen, klasse-loeschen]
 order: 210
 status: entwurf
-sources: ["442991374"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

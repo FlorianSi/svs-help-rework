@@ -11,7 +11,6 @@ ui_contexts: [room-details, boards-id]
 related: [was-ist-ein-bereich, bereich-im-kurs-erstellen, bereich-ansicht-aendern, abschnitte-und-karten-hinzufuegen]
 order: 20
 status: entwurf
-sources: ["270827606"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

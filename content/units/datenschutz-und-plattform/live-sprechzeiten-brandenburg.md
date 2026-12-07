@@ -11,7 +11,6 @@ ui_contexts: [help-contact]
 related: [live-sprechstunde-thueringen,live-fortbildung-niedersachsen]
 order: 310
 status: entwurf
-sources: ["102206214"]
 updated: 2026-12-05
 ---
 

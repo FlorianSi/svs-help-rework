@@ -11,7 +11,6 @@ ui_contexts: [registration]
 related: [registrierung-ueberblick, erste-anmeldung-lernende, registrierungslink-funktioniert-nicht]
 order: 80
 status: entwurf
-sources: ["36700189"]
 updated: 2026-12-05
 steps_time: 7 Min.
 prerequisites: ["Sie haben von der Schule einen Registrierungslink erhalten.", "Sie und Ihr Kind haben jeweils eine eigene E-Mail-Adresse."]

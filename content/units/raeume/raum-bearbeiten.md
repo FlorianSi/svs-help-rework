@@ -11,7 +11,6 @@ ui_contexts: [room-details, room-edit]
 related: [raum-erstellen, raumrollen-und-rechte]
 order: 50
 status: entwurf
-sources: ["381583517", "452396745"]
 updated: 2026-12-05
 ---
 

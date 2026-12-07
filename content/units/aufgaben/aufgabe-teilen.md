@@ -11,7 +11,6 @@ ui_contexts: [tasks]
 related: [aufgabe-kopieren]
 order: 110
 status: entwurf
-sources: ["424706478"]
 updated: 2026-12-05
 ---
 

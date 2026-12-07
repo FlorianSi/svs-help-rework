@@ -11,7 +11,6 @@ ui_contexts: [registration, login]
 related: [registrierung-lehrkraefte, registrierung-lernende, registrierung-lernende-unter-16-eltern, einverstaendnis-einholen-ueberblick]
 order: 50
 status: entwurf
-sources: ["44073004", "36700189", "167772637"]
 updated: 2026-12-05
 ---
 

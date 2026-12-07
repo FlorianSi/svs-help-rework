@@ -11,7 +11,6 @@ ui_contexts: [user-login-migration-consent, login]
 related: [moin-schule-migration-ueberblick, anmelden-mit-moin-schule]
 order: 330
 status: entwurf
-sources: ["417595933"]
 updated: 2026-12-05
 steps_time: 3 Min.
 ---

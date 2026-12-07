@@ -11,7 +11,6 @@ ui_contexts: [media-shelf]
 related: [medienregal-abschnitte-gestalten]
 order: 320
 status: entwurf
-sources: ["352583745"]
 updated: 2026-12-05
 ---
 

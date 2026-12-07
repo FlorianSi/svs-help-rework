@@ -11,7 +11,6 @@ ui_contexts: [room-details, boards-id, video-conference]
 related: [videokonferenz-voreinstellungen, videokonferenz-beitreten, warteraum-aktivieren]
 order: 110
 status: entwurf
-sources: ["154190409"]
 updated: 2026-12-05
 steps_time: 1 Min.
 prerequisites: ["Das Element ist [im Bereich angelegt](unit:videokonferenz-in-raum-hinzufuegen) und Sie haben die nötige Berechtigung."]

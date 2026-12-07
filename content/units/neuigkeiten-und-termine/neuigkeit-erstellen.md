@@ -11,7 +11,6 @@ ui_contexts: [news-list, news-new]
 related: [neuigkeit-veroeffentlichungstermin]
 order: 10
 status: entwurf
-sources: ["13828292"]
 updated: 2026-12-05
 steps_time: 3 Min.
 ---

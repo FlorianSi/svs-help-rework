@@ -11,7 +11,6 @@ ui_contexts: [boards-card-detail, boards-id]
 related: [elemente-in-karten-ueberblick, karte-bearbeiten]
 order: 150
 status: entwurf
-sources: ["270827606", "424706131"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

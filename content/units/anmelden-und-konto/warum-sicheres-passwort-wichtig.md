@@ -11,7 +11,6 @@ ui_contexts: [account, login]
 related: [passwort-regeln, sicheres-passwort-satz-trick, sicheres-passwort-checkliste-lehrende]
 order: 200
 status: entwurf
-sources: ["493618947"]
 updated: 2026-12-05
 ---
 

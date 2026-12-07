@@ -11,7 +11,6 @@ ui_contexts: [boards-id]
 related: [karte-bearbeiten, abschnitte-und-karten-verschieben]
 order: 130
 status: entwurf
-sources: ["270827606"]
 updated: 2026-12-05
 ---
 

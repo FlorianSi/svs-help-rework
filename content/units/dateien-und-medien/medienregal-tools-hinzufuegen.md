@@ -11,7 +11,6 @@ ui_contexts: [media-shelf, administration-tool-config-overview]
 related: [was-ist-das-medienregal, medienregal-vorschlag-einreichen]
 order: 330
 status: entwurf
-sources: ["352583745"]
 updated: 2026-12-05
 ---
 

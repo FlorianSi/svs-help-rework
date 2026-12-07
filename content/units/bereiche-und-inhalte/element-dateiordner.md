@@ -11,7 +11,6 @@ ui_contexts: [folder-id, boards-card-detail]
 related: [dateiordner-papierkorb, office-dokument-im-ordner-erstellen, element-datei]
 order: 190
 status: entwurf
-sources: ["270827606", "442993551"]
 updated: 2026-12-05
 ---
 

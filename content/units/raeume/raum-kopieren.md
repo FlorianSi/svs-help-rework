@@ -11,7 +11,6 @@ ui_contexts: [room-details]
 related: [raum-kopie-teilen, raum-bearbeiten]
 order: 60
 status: entwurf
-sources: ["381583517"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

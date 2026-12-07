@@ -11,7 +11,6 @@ ui_contexts: [account, registration, login]
 related: [registrierung-ueberblick, passwort-aendern]
 order: 240
 status: entwurf
-sources: ["130778703"]
 updated: 2026-12-05
 steps_time: 1 Min.
 ---

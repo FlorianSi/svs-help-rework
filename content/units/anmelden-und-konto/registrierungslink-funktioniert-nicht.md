@@ -11,7 +11,6 @@ ui_contexts: [registration]
 related: [registrierung-ueberblick, einverstaendnis-registrierungslink-per-email, registrierungsstand-pruefen, zugangsdaten-erhalten]
 order: 310
 status: entwurf
-sources: ["36700189", "167772637", "170596471"]
 updated: 2026-12-05
 ---
 

@@ -11,7 +11,6 @@ ui_contexts: [dashboard, rooms]
 related: [raeume-wiederverwenden, schuljahreswechsel-ueberblick]
 order: 110
 status: entwurf
-sources: ["123407337"]
 updated: 2026-12-05
 ---
 

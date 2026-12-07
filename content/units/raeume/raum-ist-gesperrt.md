@@ -11,7 +11,6 @@ ui_contexts: [room-details, administration-rooms-manage]
 related: [raumbesitz-in-der-verwaltung-aendern, raumbesitz-uebertragen]
 order: 240
 status: entwurf
-sources: ["381583517", "452396745"]
 updated: 2026-12-05
 ---
 

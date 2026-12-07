@@ -11,7 +11,6 @@ ui_contexts: [account]
 related: [schulwechsel-email-adresse-erklaerung, e-mail-adresse-ungueltig-machen-admin]
 order: 200
 status: entwurf
-sources: ["123407609"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

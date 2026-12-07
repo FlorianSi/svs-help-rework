@@ -11,7 +11,6 @@ ui_contexts: [rooms, rooms-new]
 related: [raum-bearbeiten, mitglieder-zu-einem-raum-hinzufuegen, was-ist-ein-raum]
 order: 40
 status: entwurf
-sources: ["381583517"]
 updated: 2026-12-05
 steps_time: 2 Min.
 ---

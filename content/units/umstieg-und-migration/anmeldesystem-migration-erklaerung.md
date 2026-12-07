@@ -11,7 +11,6 @@ ui_contexts: [administration-migration, administration-school-settings]
 related: [migration-konten-aufraeumen, kontenmigration-starten, migration-login-danach]
 order: 110
 status: entwurf
-sources: ["196739599", "236650836"]
 updated: 2026-12-05
 ---
 

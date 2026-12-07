@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [gemeinsame-notizen-in-videokonferenz, whiteboard-bedienen, videokonferenz-praesentation-hochladen]
 order: 300
 status: entwurf
-sources: ["170594138"]
 updated: 2026-12-05
 ---
 

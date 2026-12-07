@@ -11,7 +11,6 @@ ui_contexts: [administration-students]
 related: [schulportal-zugaenge-einrichten, webbschule-admin-voraussetzungen]
 order: 220
 status: entwurf
-sources: ["199000427"]
 updated: 2026-12-05
 ---
 

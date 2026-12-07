@@ -11,7 +11,6 @@ ui_contexts: [video-conference]
 related: [stoppuhr-in-videokonferenz, gemeinsame-notizen-in-videokonferenz, handmeldungen-verwalten]
 order: 250
 status: entwurf
-sources: ["113653222"]
 updated: 2026-12-05
 steps_time: 3 Min.
 ---

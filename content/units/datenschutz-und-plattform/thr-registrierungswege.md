@@ -11,7 +11,6 @@ ui_contexts: [administration-students-new,administration-teachers-new]
 related: [thr-sso,thr-neues-login]
 order: 200
 status: entwurf
-sources: ["110723396"]
 updated: 2026-12-05
 ---
 

@@ -11,7 +11,6 @@ ui_contexts: [dashboard]
 related: [plattform-im-ueberblick, was-ist-ein-raum, aufgabe-abgeben]
 order: 20
 status: entwurf
-sources: ["40304731", "29327368"]
 updated: 2026-12-05
 ---
 

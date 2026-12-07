@@ -78,7 +78,7 @@ Optional: `steps_time: 2 Min.` (geschätzte Dauer bei Anleitungen), `prerequisit
   ```
   Ist die ganze Einheit landesspezifisch, stattdessen `tenants: [n21]` setzen.
 - **Links auf andere Einheiten:** `[Mitglieder hinzufügen](unit:mitglieder-zu-einem-raum-hinzufuegen)` – immer per `unit:<id>`, nie per URL. Die Ziel-ID muss existieren oder im selben Arbeitspaket angelegt werden.
-- **Links auf einen Abschnitt:** `[Passwort stimmt nicht](unit:ich-kann-mich-nicht-anmelden#passwort)`. Der Build prüft, ob es den Abschnitt gibt. Im Hilfebereich wird daraus `#ich-kann-mich-nicht-anmelden/passwort`: Die Einheit öffnet sich und springt zum Abschnitt.
+- **Links auf einen Abschnitt:** `[Passwort stimmt nicht](unit:ich-kann-mich-nicht-anmelden#passwort)`. Der Build prüft, ob es den Abschnitt gibt. Im Hilfebereich wird daraus `#ich-kann-mich-nicht-anmelden--passwort`: Die Einheit öffnet sich und springt zum Abschnitt.
 - **Feste Anker:** Jede `##`/`###`-Überschrift bekommt automatisch einen Anker aus ihrem Text. Wird ein Abschnitt verlinkt oder in der App eingeblendet, einen festen, kurzen Anker setzen: `### Das Passwort stimmt nicht {#passwort}`. Er bleibt gleich, auch wenn sich die Überschrift ändert.
 - **Downloads:** `[Checkliste Schuljahreswechsel (PDF)](../../assets/docs/<dateiname>)`
 - Tabellen in normaler Markdown-Syntax.

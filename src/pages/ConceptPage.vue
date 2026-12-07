@@ -19,7 +19,7 @@ const eventDetail = (e: (typeof events.value)[number]) =>
 const merged = [
 	{ part: "Inhaltsmodell: kleine Einheiten, Typen, Rollen, Instanzen", from: "Prototyp", why: "Eine Frage je Seite; Filter nach Rolle und Bundesland ohne Textkopien." },
 	{ part: "Startseite mit Rollenwahl, Problem-Band, Problemlöser", from: "Prototyp", why: "Ordnet nach Situation der Besuchenden statt nach Ablage." },
-	{ part: "Stabile Abschnittsanker {#anker} und Deep-Links #einheit/abschnitt", from: "Entwurf Jan", why: "Links, Kontexthilfe und KI-Quellen bleiben gültig, wenn Überschriften sich ändern." },
+	{ part: "Stabile Abschnittsanker {#anker} und Deep-Links #einheit--abschnitt", from: "Entwurf Jan", why: "Links, Kontexthilfe und KI-Quellen bleiben gültig, wenn Überschriften sich ändern." },
 	{ part: "Linkprüfung bis auf den Abschnitt, Warnung bei ungenutzten Dateien", from: "Entwurf Jan", why: "Kaputte Verweise fallen beim Build auf, nicht bei Nutzenden; Repository bleibt schlank." },
 	{ part: "Gestuftes Laden: Index sofort, Suchtexte bei Bedarf, HTML je Thema", from: "Entwurf Jan", why: "Schneller Start, auch eingebettet in die Plattform." },
 	{ part: "Bildmaße im HTML, lazy loading, WebP", from: "beide", why: "Kein Springen beim Nachladen, kleine Bilder." },

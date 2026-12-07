@@ -3,7 +3,7 @@
  * Rendert den Inhalt einer Einheit (vorgerendertes HTML) und ergänzt:
  * - Ein-/Ausblenden landesspezifischer Blöcke je Mandant
  * - Klick-Lightbox für Screenshots (mit Blättern durch alle Bilder der Einheit)
- * - Abfangen interner Links (#id, #id/abschnitt), damit die Einheit auch eingebettet (In-App-Panel) funktioniert
+ * - Abfangen interner Links (#id, #id--abschnitt), damit die Einheit auch eingebettet (In-App-Panel) funktioniert
  *
  * Das HTML wird je Thema nachgeladen (loadUnitHtml) und vor der Ausgabe mit DOMPurify bereinigt –
  * auch wenn es aus dem eigenen Repository stammt (zweite Sicherung, wie im nuxt-client üblich).

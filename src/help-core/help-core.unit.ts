@@ -39,7 +39,7 @@ describe("Inhaltspaket", () => {
 			expect(new Set(anchors).size, u.id).toBe(anchors.length);
 		}
 		for (const [id, h] of Object.entries(html))
-			for (const [, target, section] of h.matchAll(/href="#([a-z0-9-]+)(?:\/([a-z0-9-]+))?"/g)) {
+			for (const [, target, section] of h.matchAll(/href="#([a-z0-9]+(?:-[a-z0-9]+)*)(?:--([a-z0-9-]+))?"/g)) {
 				if (target.startsWith("thema-") || target.startsWith("loesen-") || ["kontakt", "suche", "demo", "konzept"].includes(target)) continue;
 				const t = repo.unit(target);
 				expect(t, `${id} → ${target}`).toBeDefined();

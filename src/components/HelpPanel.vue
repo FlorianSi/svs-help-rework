@@ -41,7 +41,7 @@ const list = computed(() =>
 );
 
 const open = (target: string) => {
-	const id = target.split("/")[0]; // Abschnitts-Links (#einheit/abschnitt) öffnen im Panel die Einheit
+	const id = target.split("--")[0]; // Abschnitts-Links (#einheit--abschnitt) öffnen im Panel die Einheit
 	const u = repo.unit(id);
 	if (!u) return;
 	stack.value.push(id);

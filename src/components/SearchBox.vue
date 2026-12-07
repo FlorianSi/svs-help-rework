@@ -47,7 +47,7 @@ function pick(id: string, section?: string) {
 	query.value = q.value;
 	focused.value = false;
 	emit("pick", id);
-	location.hash = section ? `${id}/${section}` : id;
+	location.hash = section ? `${id}--${section}` : id;
 }
 function onKey(e: KeyboardEvent) {
 	if (!open.value) return;

@@ -42,7 +42,7 @@ const crumbs = computed(() => [
 	{ title: topic.value.title, href: `#thema-${topic.value.id}` },
 	{ title: unit.value.title, disabled: true },
 ]);
-/** Abschnitt anspringen (#einheit/abschnitt), sobald das HTML da ist */
+/** Abschnitt anspringen (#einheit--abschnitt), sobald das HTML da ist */
 const rendered = ref(false);
 function scrollToSection(id?: string) {
 	if (!id) return;
@@ -158,7 +158,7 @@ async function copyLink() {
 					<dd>aktualisiert {{ unit.updated }} · {{ unit.words }} Wörter · {{ unit.headings.length }} Abschnitte</dd>
 					<dt v-if="unit.headings.length">Anker</dt>
 					<dd v-if="unit.headings.length">
-						<code v-for="h in unit.headings" :key="h.id" class="mr-2">#{{ unit.id }}/{{ h.id }}</code>
+						<code v-for="h in unit.headings" :key="h.id" class="mr-2">#{{ unit.id }}--{{ h.id }}</code>
 					</dd>
 				</dl>
 			</details>
@@ -166,7 +166,7 @@ async function copyLink() {
 
 		<aside v-if="unit.headings.length > 1" class="toc d-none d-xl-block" aria-label="Auf dieser Seite">
 			<div class="text-caption font-weight-bold mb-2">Auf dieser Seite</div>
-			<a v-for="h in unit.headings" :key="h.id" :href="`#${unit.id}/${h.id}`" class="toc-item" :class="{ current: h.id === section }" :style="{ paddingLeft: (h.level - 2) * 12 + 'px' }">
+			<a v-for="h in unit.headings" :key="h.id" :href="`#${unit.id}--${h.id}`" class="toc-item" :class="{ current: h.id === section }" :style="{ paddingLeft: (h.level - 2) * 12 + 'px' }">
 				{{ h.text }}
 			</a>
 		</aside>

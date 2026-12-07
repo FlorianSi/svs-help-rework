@@ -314,8 +314,8 @@ for (const u of units) {
 	const src = u.body
 		.replace(/\]\(\.\.\/\.\.\/assets\/img\/([^)\s]+)\)/g, (_, f) => `](help-img/${webpName(decodeURIComponent(f))})`)
 		.replace(/\]\(\.\.\/\.\.\/assets\/docs\/([^)\s]+)\)/g, (_, f) => `](help-docs/${f})`)
-		// Querverweise: unit:id → #id, unit:id#abschnitt → #id/abschnitt (Abschnitt direkt anspringen)
-		.replace(/\]\(unit:([a-z0-9-]+)(?:#([a-z0-9-]+))?\)/g, (_, id, a) => `](#${id}${a ? "/" + a : ""})`);
+		// Querverweise: unit:id → #id, unit:id#abschnitt → #id--abschnitt (Abschnitt direkt anspringen)
+		.replace(/\]\(unit:([a-z0-9-]+)(?:#([a-z0-9-]+))?\)/g, (_, id, a) => `](#${id}${a ? "--" + a : ""})`);
 	const env = {};
 	let html = md.render(src, env);
 	html = html
@@ -351,7 +351,7 @@ for (const u of units) {
 				unit: u.fm.id,
 				title: u.fm.title,
 				section: h?.text ?? null,
-				url: `#${u.fm.id}${h ? "/" + h.id : ""}`,
+				url: `#${u.fm.id}${h ? "--" + h.id : ""}`,
 				topic: u.fm.topic,
 				audience: u.fm.audience,
 				tenants: u.fm.tenants,

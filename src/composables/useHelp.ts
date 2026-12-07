@@ -78,8 +78,8 @@ watch(audience, (v) => store.set("audience", v ?? ""));
 const hash = ref(decodeURIComponent(location.hash.replace(/^#/, "")));
 window.addEventListener("hashchange", () => {
 	hash.value = decodeURIComponent(location.hash.replace(/^#/, ""));
-	// Abschnitts-Links (#einheit/abschnitt) scrollt die Einheitenseite selbst
-	if (!hash.value.includes("/")) window.scrollTo({ top: 0 });
+	// Abschnitts-Links (#einheit--abschnitt) scrollt die Einheitenseite selbst
+	if (!hash.value.includes("--")) window.scrollTo({ top: 0 });
 });
 
 export type View =
@@ -102,8 +102,9 @@ const view = computed<View>(() => {
 	if (h === "kontakt") return { name: "contact" };
 	if (h.startsWith("thema-") && repo.topic(h.slice(6))) return { name: "topic", topic: h.slice(6) };
 	if (h.startsWith("loesen-")) return { name: "guide", id: h.slice(7) };
-	// #einheit/abschnitt → Einheit öffnen und zum Abschnitt springen
-	const [id, section] = h.split("/");
+	// #einheit--abschnitt → Einheit öffnen und zum Abschnitt springen.
+	// „--“ als Trenner, weil IDs keine doppelten Bindestriche enthalten dürfen und Artefakt-Links nur #buchstaben-und-bindestriche weitergeben.
+	const [id, section] = h.split("--");
 	if (repo.unit(id)) return { name: "unit", id, section };
 	return { name: "notfound", hash: h };
 });
@@ -116,7 +117,7 @@ export function go(target: string) {
 }
 
 export const hrefFor = {
-	unit: (id: string, section?: string) => `#${id}${section ? "/" + section : ""}`,
+	unit: (id: string, section?: string) => `#${id}${section ? "--" + section : ""}`,
 	topic: (id: string) => `#thema-${id}`,
 	guide: (id: string) => `#loesen-${id}`,
 };

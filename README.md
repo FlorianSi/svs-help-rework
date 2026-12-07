@@ -38,7 +38,7 @@ npm run build      # Inhalte + Typprüfung + statischer Build nach dist/
 
 ## Navigation (Hash-Adressen)
 
-`#` Start · `#thema-raeume` Thema · `#raum-erstellen` Einheit · `#ich-kann-mich-nicht-anmelden/passwort` Abschnitt einer Einheit · `#loesen-anmeldung` Problemlöser · `#suche` · `#kontakt` · `#demo` In-App-Demo · `#konzept`.
+`#` Start · `#thema-raeume` Thema · `#raum-erstellen` Einheit · `#ich-kann-mich-nicht-anmelden--passwort` Abschnitt einer Einheit · `#loesen-anmeldung` Problemlöser · `#suche` · `#kontakt` · `#demo` In-App-Demo · `#konzept`.
 
 ## Status der Inhalte
 

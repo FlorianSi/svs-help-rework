@@ -1,4 +1,6 @@
-# Hilfebereich – Prototyp
+# Hilfebereich – Prototyp (POC, v0.1)
+
+> **Proof of Concept, Version 0.1.** Kein Produktivstand. Inhalte sind teilweise ungeprüft und als Entwurf gekennzeichnet; offene Fragen stehen in `docs/OPEN_QUESTIONS.md`.
 
 Prototyp eines komplett neuen, kleinteiligen Hilfebereichs für die Schul-Cloud (Brandenburg, Niedersachsen, Thüringen).
 Design und Technik orientieren sich am `nuxt-client` (Vue 3, Vuetify 3, PT Sans, Mandanten-Themes), damit Komponenten und Inhalte später direkt übernommen werden können.

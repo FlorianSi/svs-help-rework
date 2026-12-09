@@ -39,6 +39,5 @@ __snapshots__
 # IntelliJ
 .idea/
 
-# help center: Confluence download cache and import reports
-.confluence-cache/
-content/help/import-report-*.md
+# help center: KI-Export
+dist/help-export/

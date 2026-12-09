@@ -1,70 +1,39 @@
+/* Typen für help-content.mjs (Vite-Plugin und Tests sind TypeScript) */
 export const DEFAULT_CONTENT_DIR: string;
 export const DEFAULT_LOCALE: string;
-export const ARTICLE_ROUTE_PREFIX: string;
-export function slugify(text: string): string;
-export function htmlToText(html: string): string;
-export function loadHelpContent(options?: { contentDir?: string; locale?: string }): {
-	locale: string;
-	localeDir: string;
-	categories: {
-		id: string;
-		title: string;
-		description: string;
-		icon: string;
-		order: number;
-		group: string | null;
-		requires?: string[];
-	}[];
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	articles: any[];
-	/** word -> additional search words, from `_synonyms.yml` */
-	synonyms: Record<string, string[]>;
-	synonymProblems: string[];
-	start: HelpStartDef;
-	guides: HelpGuideDef[];
-	features: HelpFeatureRules;
-};
-export type HelpLandingDef = { title: string; text: string; start?: string; categories: string[] };
-export type HelpStartDef = {
-	groups: { id: string; title: string; description: string; roles: string[] }[];
-	popular: Record<string, { ref: string; label: string }[]>;
-	landing: Record<string, HelpLandingDef>;
-};
-export type HelpFeatureRules = {
-	categories: Record<string, string[]>;
-	articles: Record<string, string[]>;
-	sections: Record<string, string[]>;
-	problems: string[];
-};
-export const FEATURES_FILE: string;
-export const REQUIREMENT_PATTERN: RegExp;
-export function readFeatureRules(contentDir?: string): HelpFeatureRules;
-export function readKnownFeatureNames(repoRoot?: string): { flags: Set<string>; schoolFeatures: Set<string> };
-export function sectionRequirements(
-	sections: { id: string; level: number }[],
-	articleId: string,
-	rules: Record<string, string[]>
-): Map<string, string[]>;
-export type HelpGuideDef = {
-	id: string;
-	title: string;
-	summary: string;
-	icon: string;
-	roles: string[];
-	nodes: Record<string, { question: string; options: { label: string; hint?: string; next?: string; ref?: string }[] }>;
-};
-export const ARTICLE_TYPES: readonly string[];
+export const UNIT_ROUTE_PREFIX: string;
+export const SHORT_TEXT_MAX: number;
+export const UNIT_TYPES: readonly string[];
+export const AUDIENCES: readonly string[];
 export const TENANTS: readonly string[];
-export const CATEGORY_GROUPS: readonly string[];
-export function readStart(localeDir: string): HelpStartDef;
-export function readGuides(localeDir: string): HelpGuideDef[];
-export function readSynonyms(localeDir: string, problems?: string[]): Record<string, string[]>;
-export function validateHelpContent(
-	content: ReturnType<typeof loadHelpContent>,
-	fallback?: ReturnType<typeof loadHelpContent>,
-	known?: { flags: Set<string>; schoolFeatures: Set<string> }
+export function slugify(text: string): string;
+export function toText(markdown: string): string;
+export function splitTenantText(body: string): { text: string; tenantTexts: Record<string, string> };
+export function sourceHash(fm: { title: string; summary: string }, body: string): string;
+export function splitFrontmatter(raw: string): { data: Record<string, unknown>; body: string };
+export function renderUnit(
+	body: string,
+	opts: { locale: string; contentDir: string }
 ): {
-	errors: string[];
-	warnings: string[];
+	html: string;
+	assets: string[];
+	headings: { level: number; text: string; id: string; fixed: boolean }[];
+	shorts: Record<string, string>;
+	shortTexts: Record<string, string>;
+	duplicateAnchors: string[];
 };
-export function findLocales(contentDir?: string): string[];
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Ergebnis des Parsers, intern
+export type HelpContentData = any;
+export function loadHelpContent(opts?: {
+	contentDir?: string;
+	knownFlags?: Set<string>;
+	knownSchoolFeatures?: Set<string>;
+}): HelpContentData & { errors: string[]; warnings: string[]; locales: string[]; contentDir: string };
+export function readKnownFeatureNames(repoRoot?: string): { knownFlags: Set<string>; knownSchoolFeatures: Set<string> };
+export function requirementsOf(content: HelpContentData, unit: HelpContentData): HelpContentData;
+export function buildIndex(content: HelpContentData, locale: string): HelpContentData;
+export function buildSearchTexts(
+	content: HelpContentData,
+	locale: string
+): { texts: Record<string, string>; tenantTexts: Record<string, Record<string, string>> };
+export function unitSource(content: HelpContentData, locale: string, id: string): HelpContentData | undefined;

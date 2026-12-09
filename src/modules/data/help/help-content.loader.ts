@@ -1,14 +1,14 @@
-import type { HelpContentSource } from "./types";
+import type { HelpIndex } from "./types";
 
 /**
- * Loads the help content of one language, generated from content/help/<locale>/** by the Vite plugin.
- * Falls back to the default language when there is no content for `locale`.
+ * Lädt den Index einer Sprache (erzeugt aus content/help/** durch das Vite-Plugin). Gibt es die Sprache nicht,
+ * kommt der deutsche Index; Einheiten ohne Übersetzung sind dort ohnehin deutsch.
  *
- * Every language, its search texts and every article are separate chunks, so the browser only downloads
- * what is shown. To serve the content from a separate content repository later, only this file changes
- * (e.g. fetch("/help-content/<locale>/index.json")).
+ * Jede Sprache, ihre Suchtexte und jede Einheit sind eigene Chunks: Der Browser lädt nur, was gezeigt wird,
+ * und nie eine andere Sprache mit. Sollen die Inhalte später aus einem eigenen Repository kommen, ändert sich
+ * nur diese Datei (z. B. fetch("/help-content/<sprache>/index.json")).
  */
-export const loadHelpContentModule = async (locale: string): Promise<HelpContentSource> => {
+export const loadHelpIndex = async (locale: string): Promise<HelpIndex> => {
 	const { locales, defaultLocale } = await import("virtual:help-content");
 	const load = locales[locale] ?? locales[defaultLocale];
 	return (await load()).default;

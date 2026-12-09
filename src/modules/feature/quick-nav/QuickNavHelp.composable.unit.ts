@@ -1,9 +1,9 @@
 import { HELP_HIT_COUNT, useQuickNavHelp } from "./QuickNavHelp.composable";
 import { QuickNavKind } from "./types";
 import de from "@/locales/de";
-import { helpArticle, helpTestArticles, helpTestTexts, mountComposable } from "@@/tests/test-utils";
+import { helpTestSearch, helpUnitFactory, mountComposable } from "@@/tests/test-utils";
 import { createTestingI18n } from "@@/tests/test-utils/setup";
-import { createHelpSearch, useHelpCenterStore } from "@data-help";
+import { type HelpUnit, useHelpCenterStore } from "@data-help";
 import { createTestingPinia } from "@pinia/testing";
 import { logger } from "@util-logger";
 import { setActivePinia } from "pinia";
@@ -11,13 +11,11 @@ import { nextTick, ref } from "vue";
 
 vi.mock("@util-logger");
 
-const setup = (options: { ready?: boolean; articles?: ReturnType<typeof helpTestArticles> } = {}) => {
+const setup = (options: { ready?: boolean; units?: HelpUnit[] } = {}) => {
 	setActivePinia(createTestingPinia());
 	const store = useHelpCenterStore();
 
-	const articles = options.articles ?? helpTestArticles();
-	const texts = Object.fromEntries(articles.map((a) => [a.id, helpTestTexts()[a.id] ?? { "": a.description }]));
-	const engine = createHelpSearch(articles, texts);
+	const engine = helpTestSearch(options.units);
 
 	// @ts-expect-error getters can be overridden in a testing pinia
 	store.isSearchReady = options.ready ?? true;
@@ -69,34 +67,48 @@ describe("useQuickNavHelp", () => {
 	it("links a hit to the section it was found in", async () => {
 		const { query, help } = setup();
 
-		query.value = "Plus";
+		query.value = "Besitzen";
 		await nextTick();
 
 		const [hit] = help.entries.value;
 		expect(hit).toMatchObject({
 			kind: QuickNavKind.HELP,
-			title: "Einen Raum anlegen",
-			subtitle: "Raum erstellen",
-			to: "/help/articles/raeume/raum-anlegen#raum-erstellen",
+			title: "Raumberechtigungen",
+			subtitle: "Besitzen",
+			to: "/help/articles/raumrollen-und-rechte#besitzen",
+		});
+	});
+
+	it("links a hit without matching section to the unit and shows its summary", async () => {
+		const { query, help } = setup();
+
+		query.value = "Raum erstellen";
+		await nextTick();
+
+		const [hit] = help.entries.value;
+		expect(hit).toMatchObject({
+			title: "Einen Raum erstellen",
+			subtitle: "Kurztext zu raum-erstellen.",
+			to: "/help/articles/raum-erstellen",
 		});
 	});
 
 	it("ends with a line that opens the help center with the same query", async () => {
 		const { query, help } = setup();
 
-		query.value = "Passwort";
+		query.value = "anmelden";
 		await nextTick();
 
 		const last = help.entries.value.at(-1);
-		expect(last).toMatchObject({ id: "help:all", to: "/help?q=Passwort" });
-		expect(last?.title).toContain("Passwort");
+		expect(last).toMatchObject({ id: "help:all", to: "/help/search?q=anmelden" });
+		expect(last?.title).toContain("anmelden");
 	});
 
 	it("shows at most a few hits so the other groups stay visible", async () => {
 		const many = Array.from({ length: HELP_HIT_COUNT + 3 }, (_, index) =>
-			helpArticle({ id: `raeume/raum-${index}`, title: `Raum ${index}` })
+			helpUnitFactory({ id: `raum-${index}`, title: `Raum ${index}` })
 		);
-		const { query, help } = setup({ articles: many });
+		const { query, help } = setup({ units: many });
 
 		query.value = "Raum";
 		await nextTick();

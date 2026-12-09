@@ -1,5 +1,5 @@
-import HelpArticlePage from "./HelpArticle.page.vue";
-import HelpCenterPage from "./HelpCenter.page.vue";
-import HelpGuidePage from "./HelpGuide.page.vue";
-
-export { HelpArticlePage, HelpCenterPage, HelpGuidePage };
+export { default as HelpCenterPage } from "./HelpCenter.page.vue";
+export { default as HelpGuidePage } from "./HelpGuide.page.vue";
+export { default as HelpSearchPage } from "./HelpSearch.page.vue";
+export { default as HelpTopicPage } from "./HelpTopic.page.vue";
+export { default as HelpUnitPage } from "./HelpUnit.page.vue";

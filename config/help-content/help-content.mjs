@@ -1,1154 +1,739 @@
 // @ts-check
 /**
- * Core of the help content pipeline.
+ * Hilfebereich: liest content/help/** (Einheiten, Themen, Startseite, Problemlöser, Kontexte, Übersetzungen),
+ * prüft alles und rendert Markdown zu HTML. Genutzt vom Vite-Plugin (config/vite/help-content-plugin.ts),
+ * von `npm run help:validate` und vom KI-Export.
  *
- * Reads the Markdown files below `content/help/<locale>/` and turns them into
- * structured, search- and AI-friendly data:
- *
- *   article = frontmatter (meta) + rendered HTML + sections (one per heading)
- *
- * The same code is used by
- *   - the Vite plugin (`config/vite/help-content-plugin.ts`) that ships the content to the browser,
- *   - `validate.mjs` (CI check for broken links, duplicate ids, …),
- *   - `export-ai.mjs` (JSONL chunks for search engines / RAG / LLMs).
- *
- * Plain Node ESM on purpose, so it can run without the Vite toolchain.
+ * Format der Inhalte: content/help/README.md. Architektur: docs/help-center.md.
  */
 import { readImageSize } from "./image-size.mjs";
-import { Marked } from "marked";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, posix, relative, resolve, sep } from "node:path";
+import MarkdownIt from "markdown-it";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
+import { z } from "zod";
 
 export const DEFAULT_CONTENT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../../content/help");
 export const DEFAULT_LOCALE = "de";
-export const ARTICLE_ROUTE_PREFIX = "/help/articles/";
+export const UNIT_ROUTE_PREFIX = "/help/articles/";
 
-const SNIPPET_DIR = "_snippets";
-const ASSET_DIR = "assets";
-const CATEGORIES_FILE = "_categories.yml";
-const SYNONYMS_FILE = "_synonyms.yml";
-const START_FILE = "_start.yml";
-const GUIDES_FILE = "_guides.yml";
-/** language-independent: which help needs which feature (in content/help/, next to the language folders) */
-export const FEATURES_FILE = "_features.yml";
+export const UNIT_TYPES = /** @type {const} */ (["einstieg", "erklaerung", "anleitung", "referenz", "problemloesung"]);
+export const AUDIENCES = /** @type {const} */ (["alle", "lehrende", "lernende", "schulleitung", "admins"]);
+/** Instanzen (SC_THEME); `all` = jede Instanz */
+export const TENANTS = /** @type {const} */ (["brb", "n21", "thr"]);
+/** Kurze Texte (Kontexthilfe im kleinen Fenster): höchstens so viele Zeichen, keine Bilder, Listen, Tabellen */
+export const SHORT_TEXT_MAX = 300;
 
-/** kinds of help (frontmatter `type`), as in the prototype: what the reader wants to do with the article */
-export const ARTICLE_TYPES = /** @type {const} */ ([
-	"einstieg",
-	"erklaerung",
-	"anleitung",
-	"referenz",
-	"problemloesung",
-]);
-/** categories whose articles get a type when the frontmatter has none */
-const DEFAULT_TYPE_BY_CATEGORY = /** @type {Record<string, string>} */ ({
-	"erste-schritte": "einstieg",
-	"probleme-beheben": "problemloesung",
-});
-/** instances (SC_THEME) a whole article or a block (`::: nur brb`) can be limited to */
-export const TENANTS = /** @type {const} */ (["brb", "n21", "thr", "default"]);
-/** groups of the start page; a category belongs to one of them (`group` in _categories.yml) */
-export const CATEGORY_GROUPS = /** @type {const} */ (["konto", "unterricht", "verwaltung"]);
-/** images up to this size (px, both sides) are symbols inside the text, shown inline */
-const INLINE_ICON_MAX_SIZE = 96;
+const toPosix = (/** @type {string} */ p) => p.split(sep).join("/");
+const idRe = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const isoDate = z
+	.union([z.date(), z.string()])
+	.transform((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v));
 
-const CALLOUT_TYPES = /** @type {const} */ (["note", "tip", "important", "warning", "caution"]);
+const UnitSchema = z
+	.object({
+		id: z.string().regex(idRe, "nur a-z, 0-9 und Bindestriche"),
+		title: z.string().min(3).max(90),
+		type: z.enum(UNIT_TYPES),
+		topic: z.string(),
+		audience: z.array(z.enum(AUDIENCES)).min(1),
+		tenants: z.array(z.enum(["all", ...TENANTS])).min(1),
+		summary: z.string().min(10).max(180),
+		keywords: z.array(z.string()).default([]),
+		ui_contexts: z.array(z.string()).default([]),
+		related: z.array(z.string()).max(6).default([]),
+		order: z.number().int().default(100),
+		status: z.enum(["entwurf", "geprueft"]),
+		updated: isoDate,
+		steps_time: z.string().optional(),
+		prerequisites: z.array(z.string()).optional(),
+	})
+	.strict();
 
-/** callout headings per content locale (the content itself is localised, so are its labels) */
-const CALLOUT_LABELS = {
-	de: { note: "Hinweis", tip: "Tipp", important: "Wichtig", warning: "Achtung", caution: "Vorsicht" },
-	en: { note: "Note", tip: "Tip", important: "Important", warning: "Warning", caution: "Caution" },
-	es: { note: "Nota", tip: "Consejo", important: "Importante", warning: "Atención", caution: "Precaución" },
-	uk: { note: "Примітка", tip: "Порада", important: "Важливо", warning: "Увага", caution: "Обережно" },
-};
+const UnitTranslationSchema = z
+	.object({
+		id: z.string().regex(idRe),
+		title: z.string().min(3).max(90),
+		summary: z.string().min(10).max(180),
+		keywords: z.array(z.string()).default([]),
+		steps_time: z.string().optional(),
+		prerequisites: z.array(z.string()).optional(),
+		status: z.enum(["entwurf", "geprueft"]),
+		updated: isoDate,
+		source_hash: z.string().length(8),
+	})
+	.strict();
 
-const INCLUDE_PATTERN = /<!--\s*include:\s*([\w\-/]+)\s*-->/g;
-const HEADING_ID_PATTERN = /\s*\{#([\w-]+)\}\s*$/;
+// ---------- Markdown ----------
 
-/** @param {string} p */
-const toPosix = (p) => p.split(sep).join("/");
-
-/**
- * German-friendly slug: "Räume & Boards" -> "raeume-boards"
- * @param {string} text
- */
-export const slugify = (text) =>
-	text
+export const slugify = (/** @type {string} */ s) =>
+	s
 		.toLowerCase()
 		.replace(/ä/g, "ae")
 		.replace(/ö/g, "oe")
 		.replace(/ü/g, "ue")
 		.replace(/ß/g, "ss")
-		.normalize("NFKD")
-		.replace(/[̀-ͯ]/g, "")
-		.replace(/<[^>]*>/g, "")
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-+|-+$/g, "");
-
-/** @param {string} html */
-export const htmlToText = (html) =>
-	html
-		.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, " ")
-		.replace(/<\/(p|li|h[1-6]|tr|div|blockquote|pre)>/gi, "\n")
-		.replace(/<br\s*\/?>/gi, "\n")
-		.replace(/<\/(td|th)>/gi, " ")
 		.replace(/<[^>]+>/g, "")
-		.replace(/&nbsp;/g, " ")
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-|-$/g, "");
+
+const CALLOUT_LABELS = {
+	de: { NOTE: "Hinweis", TIP: "Tipp", IMPORTANT: "Wichtig", WARNING: "Achtung", CAUTION: "Vorsicht" },
+	en: { NOTE: "Note", TIP: "Tip", IMPORTANT: "Important", WARNING: "Warning", CAUTION: "Caution" },
+};
+
+/**
+ * Block `::: <name> <werte>` … `:::` als <div>. Zwei Arten:
+ *   ::: tenant brb thr   Text nur für diese Instanzen (das Frontend entfernt fremde Blöcke)
+ *   ::: kurz was-ist     kurzer, für sich verständlicher Text; per `einheit#was-ist` in der App einblendbar
+ * @param {MarkdownIt} md
+ */
+const blockContainer = (md) => {
+	md.block.ruler.before("fence", "help_block", (state, startLine, endLine, silent) => {
+		const start = state.bMarks[startLine] + state.tShift[startLine];
+		const line = state.src.slice(start, state.eMarks[startLine]);
+		const m = line.match(/^:::\s*(tenant|kurz)\s+([a-z0-9 -]+)$/);
+		if (!m) return false;
+		if (silent) return true;
+		let next = startLine + 1;
+		while (next < endLine) {
+			const s = state.bMarks[next] + state.tShift[next];
+			if (state.src.slice(s, state.eMarks[next]).trim() === ":::") break;
+			next++;
+		}
+		const open = state.push("help_block_open", "div", 1);
+		if (m[1] === "tenant") {
+			open.attrSet("class", "help-tenant");
+			open.attrSet("data-tenants", m[2].trim().replace(/\s+/g, " "));
+		} else {
+			open.attrSet("class", "help-short");
+			open.attrSet("id", m[2].trim());
+			(state.env.shorts ??= []).push({ id: m[2].trim(), startLine: startLine + 1, endLine: next });
+		}
+		open.map = [startLine, next];
+		const oldMax = state.lineMax;
+		state.lineMax = next;
+		state.md.block.tokenize(state, startLine + 1, next);
+		state.lineMax = oldMax;
+		state.push("help_block_close", "div", -1);
+		state.line = next + 1;
+		return true;
+	});
+};
+
+/** Überschriften mit stabilen Ankern: „## Rollen {#rollen}“ (fester Anker) oder aus dem Text */
+const headingIds = (/** @type {MarkdownIt} */ md) => {
+	md.core.ruler.push("help_heading_ids", (state) => {
+		const used = new Set();
+		const toks = state.tokens;
+		for (let i = 0; i < toks.length; i++) {
+			if (toks[i].type !== "heading_open") continue;
+			const inline = toks[i + 1];
+			let fixed = null;
+			const children = inline.children ?? [];
+			const last = children[children.length - 1];
+			const m = last?.type === "text" && last.content.match(/\s*\{#([a-z0-9]+(?:-[a-z0-9]+)*)\}\s*$/);
+			if (m && last) {
+				fixed = m[1];
+				last.content = last.content.slice(0, m.index);
+				inline.content = inline.content.replace(/\s*\{#[^}]+\}\s*$/, "");
+			}
+			const text = children.map((c) => c.content).join("");
+			let id = fixed || slugify(text) || "abschnitt";
+			if (fixed && used.has(id)) (state.env.duplicateAnchors ??= []).push(id);
+			while (used.has(id)) id += "-2";
+			used.add(id);
+			toks[i].attrSet("id", id);
+			(state.env.headings ??= []).push({ level: Number(toks[i].tag.slice(1)), text, id, fixed: !!fixed });
+		}
+	});
+};
+
+/** GitHub-Hinweise: „> [!TIP] …“ */
+const callouts = (/** @type {MarkdownIt} */ md) => {
+	md.core.ruler.after("block", "help_callouts", (state) => {
+		const toks = state.tokens;
+		/** @type {Record<string, string>} */
+		const labels = CALLOUT_LABELS[/** @type {"de"|"en"} */ (state.env.locale)] ?? CALLOUT_LABELS.de;
+		for (let i = 0; i < toks.length; i++) {
+			if (toks[i].type !== "blockquote_open") continue;
+			const inline = toks[i + 2];
+			if (!inline || inline.type !== "inline") continue;
+			const m = inline.content.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/);
+			if (!m) continue;
+			toks[i].tag = "div";
+			toks[i].attrSet("class", `help-callout help-callout--${m[1].toLowerCase()}`);
+			toks[i].attrSet("data-label", labels[m[1]]);
+			for (let j = i + 1; j < toks.length; j++)
+				if (toks[j].type === "blockquote_close" && toks[j].level === toks[i].level) {
+					toks[j].tag = "div";
+					break;
+				}
+			inline.content = inline.content.slice(m[0].length);
+			if (inline.children?.length) {
+				const first = inline.children[0];
+				first.content = first.content.replace(m[0].trim(), "").replace(/^\s+/, "");
+				if (inline.children[1]?.type === "softbreak" && !first.content) inline.children.splice(0, 2);
+			}
+		}
+	});
+};
+
+export const createMarkdown = () => {
+	const md = new MarkdownIt({ html: false, linkify: false, typographer: true });
+	md.use(blockContainer).use(headingIds).use(callouts);
+	return md;
+};
+const md = createMarkdown();
+
+/** Klartext aus Markdown (Suche, KI-Export, Länge kurzer Texte) */
+export const toText = (/** @type {string} */ markdown) =>
+	md
+		.render(
+			markdown
+				.replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+				.replace(/\s*\{#[a-z0-9-]+\}\s*$/gm, "")
+				.replace(/^:::.*$/gm, "")
+		)
+		.replace(/<[^>]+>/g, " ")
 		.replace(/&amp;/g, "&")
-		.replace(/&lt;/g, "<")
-		.replace(/&gt;/g, ">")
-		.replace(/&quot;/g, '"')
-		.replace(/&#39;/g, "'")
-		.replace(/[ \t]+/g, " ")
-		.replace(/ *\n */g, "\n")
-		.replace(/\n{2,}/g, "\n")
+		.replace(/&[a-z]+;/g, " ")
+		.replace(/\s+/g, " ")
 		.trim();
 
-/**
- * @param {string} dir
- * @returns {string[]}
- */
-const walk = (dir) => {
-	if (!existsSync(dir)) return [];
-	return readdirSync(dir).flatMap((name) => {
-		const full = join(dir, name);
-		return statSync(full).isDirectory() ? walk(full) : [full];
-	});
-};
-
-/**
- * Splits "---\nyaml\n---\nbody".
- * @param {string} raw
- * @returns {{ data: Record<string, any>, body: string }}
- */
-export const parseFrontmatter = (raw) => {
-	const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(raw);
-	if (!match) return { data: {}, body: raw };
-	return { data: parseYaml(match[1]) ?? {}, body: match[2] };
-};
-
-/**
- * Normalises the `context` frontmatter field.
- *
- *   context:                       context:
- *     - rooms.overview        or     rooms.overview: ~
- *                                    room.members: mitglieder-verwalten   # -> section anchor
- *
- * @param {unknown} value
- * @returns {Record<string, string | null>}
- */
-const normaliseContext = (value) => {
-	if (!value) return {};
-	if (Array.isArray(value)) return Object.fromEntries(value.map((key) => [String(key), null]));
-	if (typeof value === "object") {
-		return Object.fromEntries(
-			Object.entries(value).map(([key, anchor]) => [key, anchor ? String(anchor).replace(/^#/, "") : null])
-		);
-	}
-	return { [String(value)]: null };
-};
-
-/** @param {unknown} value */
-const toStringList = (value) => (Array.isArray(value) ? value.map(String) : value ? [String(value)] : []);
-
-/**
- * Prepares a themeable SVG for inlining: no XML prolog, accessible name from the alt text.
- * Colours come from CSS classes (help-svg-*) defined in the frontend, not from the file.
- * @param {string} svg
- * @param {string} alt
- */
-const inlineThemedSvg = (svg, alt) =>
-	svg
-		.replace(/<\?xml[^>]*>\s*/, "")
-		.replace(/<!--[\s\S]*?-->/g, "")
-		.replace(/<svg\b/, `<svg class="help-themed-svg" role="img" aria-label="${alt.replace(/"/g, "&quot;")}"`)
-		.trim();
-
-/**
- * True when `file` lies in the help content (the folder above the locale folders), so an article cannot pull
- * other files of the repository or the build machine into the public bundle.
- * @param {string} file
- * @param {string} dir  locale folder or a folder below it
- */
-const insideContent = (file, dir) => {
-	let localeDir = resolve(dir);
-	while (localeDir !== dirname(localeDir) && !existsSync(join(localeDir, CATEGORIES_FILE))) {
-		localeDir = dirname(localeDir);
-	}
-	return resolve(file).startsWith(dirname(localeDir) + sep);
-};
-
-/** @param {string} value */
-const decodeEntities = (value) =>
-	value
-		.replace(/&amp;/g, "&")
-		.replace(/&quot;/g, '"')
-		.replace(/&#39;/g, "'")
-		.replace(/&lt;/g, "<")
-		.replace(/&gt;/g, ">");
-
-/** a paragraph (or the "text" block of a list item) that only holds images and line breaks */
-const isImageParagraph = (/** @type {any} */ token) =>
-	(token.type === "paragraph" || token.type === "text") &&
-	Array.isArray(token.tokens) &&
-	token.tokens.some((/** @type {any} */ t) => t.type === "image") &&
-	token.tokens.every(
-		(/** @type {any} */ t) => t.type === "image" || t.type === "br" || (t.type === "text" && !t.text.trim())
-	);
-
-/**
- * `::: nebeneinander` … `:::` puts text and its screenshot side by side: every run of text is followed by the
- * images that come after it. In lists this happens per step. Narrow screens stack them (CSS container query).
- * @type {import("marked").TokenizerAndRendererExtension}
- */
-const sideBySideExtension = {
-	name: "sideBySide",
-	level: "block",
-	start: (src) => /^::: ?(nebeneinander|side-by-side)\b/m.exec(src)?.index,
-	tokenizer(src) {
-		const match = /^::: ?(?:nebeneinander|side-by-side)[ \t]*\n([\s\S]*?)\n:::[ \t]*(?:\n|$)/.exec(src);
-		if (!match) return undefined;
-		/** @type {any[]} */
-		const tokens = [];
-		this.lexer.blockTokens(match[1], tokens);
-		return { type: "sideBySide", raw: match[0], tokens };
-	},
-	renderer(token) {
-		/** @param {any[]} tokens @param {boolean} [loose] */
-		const rows = (tokens, loose = true) => {
-			/** @type {{ text: any[], media: any[] }[]} */
-			const groups = [];
-			for (const t of tokens) {
-				let group = groups.at(-1);
-				if (isImageParagraph(t)) {
-					if (!group) groups.push((group = { text: [], media: [] }));
-					group.media.push(t);
-				} else if (t.type === "list") {
-					groups.push({ text: [t], media: [] });
-				} else {
-					if (!group || group.media.length || group.text.at(-1)?.type === "list") {
-						groups.push((group = { text: [], media: [] }));
-					}
-					group.text.push(t);
-				}
-			}
-			return groups
-				.map(({ text, media }) => {
-					const textHtml = text.map((t) => (t.type === "list" ? list(t) : this.parser.parse([t], loose))).join("");
-					if (!media.length) return textHtml;
-					return `<div class="help-sbs-row"><div class="help-sbs-text">${textHtml}</div><div class="help-sbs-media">${this.parser.parse(media)}</div></div>\n`;
-				})
-				.join("");
-		};
-		/** @param {any} t */
-		const list = (t) => {
-			const tag = t.ordered ? "ol" : "ul";
-			const start = t.ordered && t.start !== 1 && t.start !== "" ? ` start="${t.start}"` : "";
-			const items = t.items.map((/** @type {any} */ item) => `<li>${rows(item.tokens, item.loose)}</li>\n`).join("");
-			return `<${tag}${start}>\n${items}</${tag}>\n`;
-		};
-		return `<div class="help-sbs">${rows(token.tokens)}</div>\n`;
-	},
-};
-
-/**
- * `::: nur brb thr` … `:::` (or `::: only …`) limits a block to some instances. The frontend removes it for
- * all other instances (see filterTenantBlocks), so an article does not need "in Brandenburg …, in Thüringen …".
- * @param {string[]} unknownTenants collects values that are not in TENANTS
- * @returns {import("marked").TokenizerAndRendererExtension}
- */
-const tenantBlockExtension = (unknownTenants) => ({
-	name: "tenantBlock",
-	level: "block",
-	start: (src) => /^::: ?(nur|only)\b/m.exec(src)?.index,
-	tokenizer(src) {
-		const match = /^::: ?(?:nur|only)[ \t]+([\w ,-]+?)[ \t]*\n([\s\S]*?)\n:::[ \t]*(?:\n|$)/.exec(src);
-		if (!match) return undefined;
-		const tenants = match[1].split(/[\s,]+/).filter(Boolean);
-		tenants.filter((t) => !TENANTS.includes(/** @type {any} */ (t))).forEach((t) => unknownTenants.push(t));
-		/** @type {any[]} */
-		const tokens = [];
-		this.lexer.blockTokens(match[2], tokens);
-		return { type: "tenantBlock", raw: match[0], tenants, tokens };
-	},
-	renderer(token) {
-		return `<div class="help-tenant" data-tenants="${token.tenants.join(" ")}">${this.parser.parse(token.tokens)}</div>\n`;
-	},
-});
-
-/**
- * Creates a Marked instance whose output is tailored to the help center:
- * stable heading anchors, GitHub-style callouts, rewritten links and images.
- *
- * @param {{ articleFile: string, localeDir: string, locale: string, collectAsset: (absPath: string) => string, missing: string[], headings: {id: string, title: string, level: number}[], unknownTenants: string[] }} ctx
- */
-const createMarked = (ctx) => {
-	const marked = new Marked({ gfm: true });
-	const usedIds = new Set();
-
-	/** @param {string} href */
-	const resolveHref = (href) => {
-		if (/^([a-z]+:|\/\/|#|\/)/i.test(href)) return href; // absolute, external, anchors
-		const [path, hash] = href.split("#");
-		const target = resolve(dirname(ctx.articleFile), decodeURI(path));
-		// only files of the help content may end up in the bundle (no "../../.env")
-		if (!insideContent(target, ctx.localeDir)) {
-			ctx.missing.push(`${href} (außerhalb von content/help)`);
-			return href;
-		}
-		if (target.endsWith(".md")) {
-			const id = toPosix(relative(ctx.localeDir, target)).replace(/\.md$/, "");
-			return `${ARTICLE_ROUTE_PREFIX}${id}${hash ? `#${hash}` : ""}`;
-		}
-		if (existsSync(target)) return ctx.collectAsset(target);
-		ctx.missing.push(href);
-		return href;
-	};
-
-	/** @param {string} href @param {string | null | undefined} title @param {string} text */
-	const renderImage = (href, title, text) => {
-		// "*.theme.svg" is inlined, so it picks up the theme colours of the page (see README)
-		if (href.endsWith(".theme.svg") && !/^([a-z]+:|\/)/i.test(href)) {
-			const file = resolve(dirname(ctx.articleFile), decodeURI(href));
-			if (insideContent(file, ctx.localeDir) && existsSync(file)) {
-				return inlineThemedSvg(readFileSync(file, "utf8"), text);
-			}
-			ctx.missing.push(href);
-		}
-		const url = resolveHref(href);
-		const local = url.startsWith("@help-asset:") ? resolve(dirname(ctx.articleFile), decodeURI(href)) : undefined;
-		const size = local ? readImageSize(local) : undefined;
-		const dimensions = size ? ` width="${size.width}" height="${size.height}"` : "";
-		// small pictures (symbols like "⋮" inside a sentence) stay in the line of text
-		const inline = size && Math.max(size.width, size.height) <= INLINE_ICON_MAX_SIZE ? ' class="help-inline-icon"' : "";
-		return `<img src="${url}" alt="${text}"${title ? ` title="${title}"` : ""}${dimensions}${inline} loading="lazy" decoding="async">`;
-	};
-
-	marked.use({ extensions: [sideBySideExtension, tenantBlockExtension(ctx.unknownTenants)] });
-	marked.use({
-		renderer: {
-			heading({ tokens, depth, text }) {
-				let title = this.parser.parseInline(tokens);
-				let id;
-				const explicit = HEADING_ID_PATTERN.exec(text);
-				if (explicit) {
-					id = explicit[1];
-					title = title.replace(HEADING_ID_PATTERN, "");
-				} else {
-					id = slugify(text) || `abschnitt-${usedIds.size + 1}`;
-				}
-				let unique = id;
-				for (let i = 2; usedIds.has(unique); i++) unique = `${id}-${i}`;
-				usedIds.add(unique);
-				ctx.headings.push({ id: unique, title: htmlToText(title), level: depth });
-				return `<h${depth} id="${unique}">${title}</h${depth}>\n`;
-			},
-			blockquote({ tokens }) {
-				const first = tokens[0];
-				const marker = first?.type === "paragraph" ? /^\[!(\w+)\]\s*/.exec(first.raw) : null;
-				const type = marker?.[1].toLowerCase();
-				if (!marker || !CALLOUT_TYPES.includes(/** @type {any} */ (type))) {
-					return `<blockquote>${this.parser.parse(tokens)}</blockquote>\n`;
-				}
-				const stripped = first.raw.slice(marker[0].length);
-				const rest = tokens.slice(1);
-				const head = stripped.trim() ? marked.parse(stripped, { async: false }) : "";
-				const labels = CALLOUT_LABELS[/** @type {keyof typeof CALLOUT_LABELS} */ (ctx.locale)] ?? CALLOUT_LABELS.de;
-				const label = labels[/** @type {keyof typeof labels} */ (type)];
-				return `<div class="help-callout help-callout--${type}" data-callout="${type}"><p class="help-callout__title">${label}</p>${head}${this.parser.parse(rest)}</div>\n`;
-			},
-			link({ href, title, tokens }) {
-				const url = resolveHref(href);
-				const external = /^https?:\/\//.test(url);
-				const attrs = [
-					`href="${url}"`,
-					title ? `title="${title}"` : "",
-					external ? 'target="_blank" rel="noopener"' : "",
-				].filter(Boolean);
-				return `<a ${attrs.join(" ")}>${this.parser.parseInline(tokens)}</a>`;
-			},
-			image({ href, title, text }) {
-				return renderImage(href, title, text);
-			},
-			html({ text }) {
-				// raw HTML from the import (complex tables): treat its images and links like Markdown ones
-				const attr = (/** @type {string} */ tag, /** @type {string} */ name) =>
-					new RegExp(`\\s${name}="([^"]*)"`, "i").exec(tag)?.[1] ?? "";
-				const out = text
-					.replace(/<img\b[^>]*>/gi, (tag) =>
-						renderImage(decodeEntities(attr(tag, "src")), decodeEntities(attr(tag, "title")) || null, attr(tag, "alt"))
-					)
-					.replace(
-						/(<a\b[^>]*\shref=")([^"]*)(")/gi,
-						(_, before, href, after) => `${before}${resolveHref(decodeEntities(href))}${after}`
-					);
-				const labels = CALLOUT_LABELS[/** @type {keyof typeof CALLOUT_LABELS} */ (ctx.locale)] ?? CALLOUT_LABELS.de;
-				const withCallouts = out.replace(
-					/<blockquote>\s*<p>\[!(\w+)\]\s*<\/p>([\s\S]*?)<\/blockquote>/gi,
-					(match, marker, inner) => {
-						const type = marker.toLowerCase();
-						if (!CALLOUT_TYPES.includes(/** @type {any} */ (type))) return match;
-						const label = labels[/** @type {keyof typeof labels} */ (type)];
-						return `<div class="help-callout help-callout--${type}" data-callout="${type}"><p class="help-callout__title">${label}</p>${inner}</div>`;
-					}
-				);
-				return /^\s*<table\b/i.test(withCallouts) ? `<div class="help-table">${withCallouts}</div>\n` : withCallouts;
-			},
-			table(token) {
-				// wrap tables so they can scroll horizontally on small screens
-				const header = token.header.map((cell) => `<th>${this.parser.parseInline(cell.tokens)}</th>`).join("");
-				const rows = token.rows
-					.map((row) => `<tr>${row.map((cell) => `<td>${this.parser.parseInline(cell.tokens)}</td>`).join("")}</tr>`)
-					.join("");
-				return `<div class="help-table"><table><thead><tr>${header}</tr></thead><tbody>${rows}</tbody></table></div>\n`;
-			},
-		},
-	});
-
-	return marked;
-};
-
-/**
- * Replaces `<!-- include: name -->` with `content/help/<locale>/_snippets/name.md` (recursively).
- * @param {string} body
- * @param {string} localeDir
- * @param {string[]} warnings
- * @param {string[]} [stack]
- */
-const resolveIncludes = (body, localeDir, warnings, stack = []) =>
-	body.replace(INCLUDE_PATTERN, (_, name) => {
-		const file = join(localeDir, SNIPPET_DIR, `${name}.md`);
-		if (stack.includes(name)) {
-			warnings.push(`Zirkuläres Include: ${[...stack, name].join(" -> ")}`);
-			return "";
-		}
-		if (!existsSync(file)) {
-			warnings.push(`Baustein nicht gefunden: ${SNIPPET_DIR}/${name}.md`);
-			return "";
-		}
-		const { body: snippet } = parseFrontmatter(readFileSync(file, "utf8"));
-		return resolveIncludes(snippet.trim(), localeDir, warnings, [...stack, name]);
-	});
-
-/**
- * Splits rendered article HTML into one section per h2/h3 heading.
- * The part before the first heading becomes the "intro" section (id "").
- *
- * @param {string} html
- * @param {{id: string, title: string, level: number}[]} headings
- */
-/**
- * Splits HTML into the part for every instance and the parts inside `::: nur …` blocks, so the search of an
- * instance only finds its own text. Depth-aware: the blocks contain other divs (callouts, side by side).
- * @param {string} html
- * @returns {{ common: string, byTenant: Record<string, string> }}
- */
-export const splitTenantHtml = (html) => {
+/** Text für alle Instanzen und der Text der `::: tenant`-Blöcke je Instanz (für eine Suche je Instanz) */
+export const splitTenantText = (/** @type {string} */ body) => {
 	/** @type {Record<string, string>} */
-	const byTenant = {};
-	let common = "";
-	let rest = html;
-	const open = /<div class="help-tenant" data-tenants="([^"]+)">/;
-	for (let match = open.exec(rest); match; match = open.exec(rest)) {
-		common += rest.slice(0, match.index);
-		let depth = 1;
-		let i = match.index + match[0].length;
-		const tag = /<(\/?)div\b[^>]*>/g;
-		tag.lastIndex = i;
-		let end = rest.length;
-		for (let t = tag.exec(rest); t; t = tag.exec(rest)) {
-			depth += t[1] ? -1 : 1;
-			if (depth === 0) {
-				end = t.index;
-				i = t.index + t[0].length;
-				break;
-			}
-		}
-		const inner = rest.slice(match.index + match[0].length, end);
-		for (const tenant of match[1].split(" ")) byTenant[tenant] = `${byTenant[tenant] ?? ""} ${inner}`;
-		rest = rest.slice(depth === 0 ? i : rest.length);
-	}
-	return { common: common + rest, byTenant };
-};
-
-/**
- * Plain text of a section: `text` for every instance, `tenantTexts` only for the instances of `::: nur …` blocks.
- * @param {string} html
- */
-const sectionTexts = (html) => {
-	const { common, byTenant } = splitTenantHtml(html);
-	const tenantTexts = Object.fromEntries(Object.entries(byTenant).map(([t, h]) => [t, htmlToText(h)]));
-	return { text: htmlToText(common), ...(Object.keys(tenantTexts).length ? { tenantTexts } : {}) };
-};
-
-const splitSections = (html, headings) => {
-	const parts = html.split(/(?=<h[23] id=")/);
-	return parts
-		.map((part) => {
-			const match = /^<h([23]) id="([^"]+)">/.exec(part);
-			const heading = match ? headings.find((h) => h.id === match[2]) : undefined;
-			const contentHtml = match ? part.replace(/^<h[23][^>]*>[\s\S]*?<\/h[23]>\n?/, "") : part;
-			return {
-				id: heading?.id ?? "",
-				title: heading?.title ?? "",
-				level: heading?.level ?? 1,
-				html: contentHtml.trim(),
-				...sectionTexts(contentHtml),
-			};
-		})
-		.filter((section) => section.id || section.text);
-};
-
-/**
- * Languages = folders below the content dir that have a _categories.yml (e.g. "de", "en").
- * @param {string} [contentDir]
- * @returns {string[]}
- */
-export const findLocales = (contentDir = DEFAULT_CONTENT_DIR) =>
-	existsSync(contentDir)
-		? readdirSync(contentDir, { withFileTypes: true })
-				.filter((d) => d.isDirectory() && existsSync(join(contentDir, d.name, "_categories.yml")))
-				.map((d) => d.name)
-				.sort()
-		: [];
-
-/**
- * @typedef {object} ParsedArticle
- * @property {string} id                 path below the locale dir without extension, e.g. "raeume/raum-anlegen"
- * @property {string} file               absolute file path
- * @property {string} title
- * @property {string} description
- * @property {string} category
- * @property {string[]} roles            RoleName values, empty = everybody
- * @property {string|null} type          one of ARTICLE_TYPES (or derived from the category), null = not set
- * @property {string|null} time          rough time needed, e.g. "2 Min."
- * @property {string[]} prerequisites    what the reader needs before starting
- * @property {string[]} related          ids of articles to read next (shown before the tag-based ones)
- * @property {string[]} tenants          instances the article is for, empty = all
- * @property {string[]} tenantBlocks     instances used in `::: nur …` blocks
- * @property {string[]} tags
- * @property {Record<string, string|null>} context   context key -> section anchor (null = whole article)
- * @property {number} order
- * @property {string|null} updated
- * @property {string|null} status       e.g. "entwurf", "importiert", "beispiel"
- * @property {string|null} translation  "machine" (automatically translated, shown with a hint) or "human"
- * @property {Record<string, any>|null} source   origin (Confluence page id, …)
- * @property {string} html
- * @property {string} text
- * @property {{id: string, title: string, level: number, html: string, text: string, tenantTexts?: Record<string, string>}[]} sections
- * @property {string[]} assets           absolute paths of referenced images/files
- * @property {string[]} links            internal article links (ids incl. #anchor)
- * @property {string[]} missing          referenced local files that do not exist
- * @property {string[]} warnings
- */
-
-/**
- * @param {string} file
- * @param {string} localeDir
- * @returns {ParsedArticle}
- */
-export const parseArticle = (file, localeDir) => {
-	const raw = readFileSync(file, "utf8");
-	const { data, body } = parseFrontmatter(raw);
-	const id = toPosix(relative(localeDir, file)).replace(/\.md$/, "");
-	/** @type {string[]} */
-	const warnings = [];
-	/** @type {string[]} */
-	const assets = [];
-	/** @type {{id: string, title: string, level: number}[]} */
-	const headings = [];
-
-	const collectAsset = (/** @type {string} */ absPath) => {
-		if (!assets.includes(absPath)) assets.push(absPath);
-		// placeholder that is replaced with the bundled asset URL by the Vite plugin
-		return `@help-asset:${toPosix(relative(localeDir, absPath))}`;
-	};
-
-	const locale = posix.basename(toPosix(localeDir));
-	/** @type {string[]} */
-	const missing = [];
-	/** @type {string[]} */
-	const unknownTenants = [];
-	const marked = createMarked({
-		articleFile: file,
-		localeDir,
-		locale,
-		collectAsset,
-		missing,
-		headings,
-		unknownTenants,
-	});
-	let markdown = resolveIncludes(body, localeDir, warnings);
-	// "](<path with spaces.png)" without the closing ">" is not a link for marked and shows up as text
-	for (const [, href] of markdown.matchAll(/\]\(<([^>)\n]*)\)/g)) {
-		missing.push(`<${href} (schließende spitze Klammer fehlt)`);
-	}
-
-	// a leading "# Title" duplicates the frontmatter title -> use it as fallback and drop it
-	let title = data.title ? String(data.title) : "";
-	markdown = markdown.replace(/^\s*#\s+(.+)\n/, (_, h1) => {
-		title ||= h1.trim();
+	const tenantTexts = {};
+	const shared = body.replace(/^:::\s*tenant\s+([a-z0-9 ]+)\n([\s\S]*?)\n:::\s*$/gm, (_, list, inner) => {
+		const text = toText(inner);
+		for (const t of list.trim().split(/\s+/)) tenantTexts[t] = `${tenantTexts[t] ?? ""} ${text}`.trim();
 		return "";
 	});
-	if (!title) warnings.push("Kein Titel (frontmatter `title` oder `# Überschrift`)");
+	return { text: toText(shared), tenantTexts };
+};
 
-	const html = /** @type {string} */ (marked.parse(markdown, { async: false }));
-	const links = [...html.matchAll(new RegExp(`href="${ARTICLE_ROUTE_PREFIX}([^"]+)"`, "g"))].map((m) => m[1]);
-	const category = data.category ? String(data.category) : id.split("/")[0];
-	const type = data.type ? String(data.type) : (DEFAULT_TYPE_BY_CATEGORY[category] ?? null);
-	if (type && !ARTICLE_TYPES.includes(/** @type {any} */ (type))) {
-		warnings.push(`unbekannter Typ "${type}" (erlaubt: ${ARTICLE_TYPES.join(", ")})`);
+/** Fingerabdruck des deutschen Originals; Übersetzungen merken ihn sich (`source_hash`) */
+export const sourceHash = (/** @type {{title: string, summary: string}} */ fm, /** @type {string} */ body) =>
+	createHash("sha1")
+		.update(JSON.stringify([fm.title, fm.summary, body]))
+		.digest("hex")
+		.slice(0, 8);
+
+/** Frontmatter und Text einer Markdown-Datei */
+export const splitFrontmatter = (/** @type {string} */ raw) => {
+	const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+	if (!m) return { data: {}, body: raw.trim() };
+	return { data: parseYaml(m[1], { schema: "yaml-1.1" }) ?? {}, body: m[2].trim() };
+};
+
+const ASSET_LINK = /\]\((?:\.\.\/)+assets\/(img|docs)\/([^)\s]+)\)/g;
+const UNIT_LINK = /\]\(unit:([a-z0-9-]+)(?:#([a-z0-9-]+))?\)/g;
+
+/**
+ * Markdown einer Einheit → HTML. Bilder und Dokumente werden zu Platzhaltern `@help-asset:img/x.webp`,
+ * die das Vite-Plugin durch gebündelte URLs ersetzt; `unit:`-Links werden zu Routen.
+ * @param {string} body
+ * @param {{ locale: string, contentDir: string }} opts
+ */
+export const renderUnit = (body, { locale, contentDir }) => {
+	/** @type {string[]} */
+	const assets = [];
+	const src = body
+		.replace(ASSET_LINK, (_, kind, name) => {
+			const rel = `${kind}/${decodeURIComponent(name)}`;
+			if (!assets.includes(rel)) assets.push(rel);
+			return `](@help-asset:${rel})`;
+		})
+		.replace(UNIT_LINK, (_, id, anchor) => `](${UNIT_ROUTE_PREFIX}${id}${anchor ? `#${anchor}` : ""})`);
+	/** @type {{ locale: string, headings?: {level: number, text: string, id: string, fixed: boolean}[], shorts?: {id: string, startLine: number, endLine: number}[], duplicateAnchors?: string[] }} */
+	const env = { locale };
+	const html = md
+		.render(src, env)
+		.replace(/<img src="@help-asset:([^"]+)" alt="([^"]*)">/g, (_, rel, alt) => {
+			const size = readImageSize(join(contentDir, "assets", rel));
+			const dims = size ? ` width="${size.width}" height="${size.height}"` : "";
+			return `<img src="@help-asset:${rel}" alt="${alt}"${dims} loading="lazy" decoding="async" data-zoomable>`;
+		})
+		.replace(/<a href="(https?:[^"]+)"/g, '<a href="$1" target="_blank" rel="noopener"');
+
+	// Kurztexte (`::: kurz name`): als eigenes, kleines HTML für die Kontexthilfe
+	const lines = src.split("\n");
+	/** @type {Record<string, string>} */
+	const shorts = {};
+	/** @type {Record<string, string>} */
+	const shortTexts = {};
+	for (const s of env.shorts ?? []) {
+		const inner = lines.slice(s.startLine, s.endLine).join("\n");
+		shorts[s.id] = md.render(inner, { locale }).trim();
+		shortTexts[s.id] = toText(inner);
 	}
-	const tenants = toStringList(data.tenants).filter((t) => t !== "all");
-	[...tenants, ...unknownTenants]
-		.filter((t, i, all) => !TENANTS.includes(/** @type {any} */ (t)) && all.indexOf(t) === i)
-		.forEach((t) => warnings.push(`unbekannte Instanz "${t}" (erlaubt: ${TENANTS.join(", ")})`));
-	const tenantBlocks = [...new Set([...html.matchAll(/data-tenants="([^"]+)"/g)].flatMap((m) => m[1].split(" ")))];
+	return {
+		html,
+		assets,
+		headings: (env.headings ?? []).map(({ level, text, id, fixed }) => ({ level, text, id, fixed })),
+		shorts,
+		shortTexts,
+		duplicateAnchors: env.duplicateAnchors ?? [],
+	};
+};
+
+// ---------- Einlesen ----------
+
+/** @param {string} dir @returns {string[]} */
+const listMarkdown = (dir) =>
+	existsSync(dir)
+		? readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+				e.isDirectory() ? listMarkdown(join(dir, e.name)) : e.name.endsWith(".md") ? [join(dir, e.name)] : []
+			)
+		: [];
+/** @param {string} file */
+const readYaml = (file) => (existsSync(file) ? parseYaml(readFileSync(file, "utf8")) : null);
+
+const FORBIDDEN = /** @type {[RegExp, string][]} */ ([
+	[/docs\.dbildungscloud\.de|confluence/i, "Verweis auf Confluence/docs.dbildungscloud.de"],
+	[
+		/Schüler:innen|Schüler\*innen|SchülerInnen|Nutzer:innen|Lehrer:innen/,
+		"gegenderte Form – neutralen Begriff verwenden (Lernende, Nutzende, Lehrende)",
+	],
+	[/\bSuS\b/, "Abkürzung SuS – „Lernende“ verwenden"],
+	[/!\[(Bild|image|)\]\(/i, "Bild ohne aussagekräftigen Alt-Text"],
+	[/In diesem (Artikel|Abschnitt) (erfahren|zeigen)/i, "Einleitungsfloskel"],
+]);
+
+/**
+ * Liest und prüft alle Inhalte.
+ * @param {{ contentDir?: string, knownFlags?: Set<string>, knownSchoolFeatures?: Set<string> }} [opts]
+ */
+export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, knownFlags, knownSchoolFeatures } = {}) => {
+	/** @type {string[]} */
+	const errors = [];
+	/** @type {string[]} */
+	const warnings = [];
+	const err = (/** @type {string} */ where, /** @type {string} */ msg) => errors.push(`${where}: ${msg}`);
+	const warn = (/** @type {string} */ where, /** @type {string} */ msg) => warnings.push(`${where}: ${msg}`);
+	const rel = (/** @type {string} */ file) => toPosix(relative(contentDir, file));
+
+	/** @type {{id: string, title: string, description: string, teaser?: string, icon: string}[]} */
+	const topics = readYaml(join(contentDir, "topics.yml")) ?? [];
+	const topicIds = topics.map((t) => t.id);
+	/** @type {Record<string, {label: string, pseudo?: boolean}>} */
+	const uiContexts = readYaml(join(contentDir, "ui-contexts.yml")) ?? {};
+
+	// --- deutsche Einheiten
+	const units = [];
+	const byId = new Map();
+	const usedAssets = new Set();
+	for (const file of listMarkdown(join(contentDir, "units"))) {
+		const where = rel(file);
+		let parsed;
+		try {
+			parsed = splitFrontmatter(readFileSync(file, "utf8"));
+		} catch (e) {
+			err(where, `Frontmatter nicht lesbar: ${/** @type {Error} */ (e).message}`);
+			continue;
+		}
+		const res = UnitSchema.safeParse(parsed.data);
+		if (!res.success) {
+			for (const issue of res.error.issues) err(where, `Frontmatter ${issue.path.join(".")}: ${issue.message}`);
+			continue;
+		}
+		const fm = res.data;
+		const body = parsed.body;
+		if (!topicIds.includes(fm.topic)) err(where, `unbekanntes Thema ${fm.topic} (siehe topics.yml)`);
+		if (basename(file, ".md") !== fm.id) err(where, `Dateiname muss ${fm.id}.md sein`);
+		if (basename(dirname(file)) !== fm.topic) err(where, `liegt nicht im Ordner des Themas ${fm.topic}`);
+		if (byId.has(fm.id)) err(where, `doppelte id ${fm.id} (auch in ${byId.get(fm.id).where})`);
+		for (const c of fm.ui_contexts)
+			if (!uiContexts[c]) err(where, `unbekannter ui_context „${c}“ (siehe ui-contexts.yml)`);
+		if (/^#\s/m.test(body)) warn(where, "enthält #-Überschrift (der Titel kommt aus dem Frontmatter)");
+		const prose = body.replace(/\*\*[^*]+\*\*/g, "");
+		for (const [re, msg] of FORBIDDEN) if (re.test(re.source.startsWith("!") ? body : prose)) warn(where, msg);
+		const words = body
+			.replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+			.split(/\s+/)
+			.filter(Boolean).length;
+		if (words > 400) warn(where, `${words} Wörter – bitte aufteilen (Ziel 60–250)`);
+		if (fm.type === "anleitung" && !/^\s*1\.\s/m.test(body)) warn(where, "Anleitung ohne nummerierte Schritte");
+		if (
+			fm.audience.length === 1 &&
+			fm.audience[0] === "lernende" &&
+			/\b(Sie|Ihr|Ihre|Ihren|Ihnen)\b/.test(body.replace(/^\s*>.*$/gm, ""))
+		)
+			warn(where, "Lernenden-Einheit siezt (bitte duzen)");
+
+		const rendered = renderUnit(body, { locale: DEFAULT_LOCALE, contentDir });
+		for (const a of rendered.duplicateAnchors) err(where, `fester Anker {#${a}} doppelt vergeben`);
+		for (const a of rendered.assets) {
+			if (!existsSync(join(contentDir, "assets", a))) err(where, `fehlende Datei assets/${a}`);
+			usedAssets.add(a);
+		}
+		for (const [id, html] of Object.entries(rendered.shorts)) {
+			if (rendered.headings.some((h) => h.id === id)) err(where, `::: kurz ${id}: Name ist schon ein Abschnittsanker`);
+			if (/<(img|ol|ul|table)\b/.test(html) || rendered.shortTexts[id].length > SHORT_TEXT_MAX)
+				warn(
+					where,
+					`::: kurz ${id}: kein kurzer Text (höchstens ${SHORT_TEXT_MAX} Zeichen, ohne Bild, Liste, Tabelle)`
+				);
+		}
+		const unit = {
+			fm,
+			body,
+			where,
+			words,
+			hash: sourceHash(fm, body),
+			...rendered,
+			...splitTenantText(body),
+			prerequisitesHtml: fm.prerequisites?.map((x) => md.renderInline(x)),
+			links: [...body.matchAll(UNIT_LINK)].map((m) => ({ id: m[1], anchor: m[2] })),
+		};
+		units.push(unit);
+		byId.set(fm.id, unit);
+	}
+	const anchorsOf = (/** @type {any} */ u) => [
+		...u.headings.map((/** @type {any} */ h) => h.id),
+		...Object.keys(u.shorts),
+	];
+
+	for (const u of units) {
+		for (const { id, anchor } of u.links) {
+			const target = byId.get(id);
+			if (!target) err(u.where, `Link auf unbekannte Einheit unit:${id}`);
+			else if (anchor && !anchorsOf(target).includes(anchor))
+				err(
+					u.where,
+					`Link unit:${id}#${anchor}: Abschnitt gibt es nicht (vorhanden: ${anchorsOf(target).join(", ") || "keine"})`
+				);
+		}
+		for (const r of u.fm.related) if (!byId.has(r)) warn(u.where, `related: unbekannte Einheit ${r}`);
+	}
+
+	// --- Problemlöser und Startseite
+	const guides = [];
+	const guideDir = join(contentDir, "guides");
+	if (existsSync(guideDir))
+		for (const f of readdirSync(guideDir)
+			.filter((f) => f.endsWith(".yml"))
+			.sort()) {
+			const g = readYaml(join(guideDir, f));
+			for (const [nid, n] of Object.entries(g.nodes ?? {}))
+				for (const o of /** @type {any} */ (n).options ?? []) {
+					if (o.next && !g.nodes[o.next]) err(`guides/${f}`, `Knoten ${nid}: unbekanntes Ziel ${o.next}`);
+					for (const uid of o.units ?? [])
+						if (!byId.has(uid)) err(`guides/${f}`, `Knoten ${nid}: unbekannte Einheit ${uid}`);
+				}
+			guides.push(g);
+		}
+	const home = readYaml(join(contentDir, "home.yml")) ?? { top_tasks: {}, top_problems: [], topic_groups: [] };
+	for (const [aud, list] of Object.entries(home.top_tasks ?? {}))
+		for (const uid of /** @type {string[]} */ (list))
+			if (!byId.has(uid)) err("home.yml", `top_tasks.${aud}: unbekannte Einheit ${uid}`);
+	for (const uid of home.top_problems ?? [])
+		if (!byId.has(uid)) err("home.yml", `top_problems: unbekannte Einheit ${uid}`);
+	for (const g of home.topic_groups ?? [])
+		for (const t of g.topics) if (!topicIds.includes(t)) err("home.yml", `topic_groups: unbekanntes Thema ${t}`);
+
+	// --- Funktionsabhängige Hilfe (features.yml)
+	const features = readYaml(join(contentDir, "features.yml")) ?? {};
+	const rules = { topics: features.topics ?? {}, units: features.units ?? {}, sections: features.sections ?? {} };
+	for (const [kind, map] of Object.entries(rules))
+		for (const [key, list] of Object.entries(/** @type {Record<string, string[]>} */ (map))) {
+			const [uid, anchor] = key.split("#");
+			if (kind === "topics" && !topicIds.includes(key)) err("features.yml", `unbekanntes Thema ${key}`);
+			if (kind !== "topics" && !byId.has(uid)) err("features.yml", `unbekannte Einheit ${uid}`);
+			if (
+				kind === "sections" &&
+				byId.has(uid) &&
+				!byId.get(uid).headings.some((/** @type {any} */ h) => h.id === anchor)
+			)
+				err("features.yml", `${key}: Abschnitt gibt es nicht`);
+			for (const r of list) {
+				if (!/^(!?FEATURE_[A-Z0-9_]+|school:[A-Za-z]+)$/.test(r))
+					err("features.yml", `${key}: ungültige Bedingung ${r}`);
+				const flag = r.replace(/^!/, "");
+				if (knownFlags && flag.startsWith("FEATURE_") && !knownFlags.has(flag))
+					err("features.yml", `${key}: unbekanntes Flag ${flag}`);
+				if (knownSchoolFeatures && r.startsWith("school:") && !knownSchoolFeatures.has(r.slice(7)))
+					err("features.yml", `${key}: unbekannte Schul-Funktion ${r.slice(7)}`);
+			}
+		}
+
+	// --- Kontexthilfe (kontexte.yml): Schlüssel aus dem Code → Ziel in der Hilfe
+	/** @type {Record<string, {ref: string, form?: string}>} */
+	const contexts = {};
+	for (const [key, value] of Object.entries(readYaml(join(contentDir, "kontexte.yml")) ?? {})) {
+		const entry = typeof value === "string" ? { ref: value } : /** @type {{ref: string, form?: string}} */ (value);
+		if (!/^[a-z0-9-]+(\.[a-z0-9-]+)*$/.test(key)) err("kontexte.yml", `${key}: Schlüssel nur aus a-z, 0-9, - und .`);
+		const [uid, anchor] = String(entry?.ref ?? "").split("#");
+		const target = byId.get(uid);
+		if (!target) err("kontexte.yml", `${key}: unbekannte Einheit ${uid}`);
+		else if (anchor && anchor !== "kurz" && !anchorsOf(target).includes(anchor))
+			err("kontexte.yml", `${key}: ${uid}#${anchor} gibt es nicht (vorhanden: kurz, ${anchorsOf(target).join(", ")})`);
+		if (entry?.form && !["fenster", "seitenleiste"].includes(entry.form))
+			err("kontexte.yml", `${key}: form ist fenster oder seitenleiste`);
+		contexts[key] = { ref: entry.ref, ...(entry.form ? { form: entry.form } : {}) };
+	}
+
+	// --- Übersetzungen
+	/** @type {Record<string, any>} */
+	const translations = {};
+	const i18nDir = join(contentDir, "i18n");
+	const locales = existsSync(i18nDir)
+		? readdirSync(i18nDir, { withFileTypes: true })
+				.filter((e) => e.isDirectory())
+				.map((e) => e.name)
+		: [];
+	for (const loc of locales) {
+		const dir = join(i18nDir, loc);
+		const T = (translations[loc] = { units: new Map(), topics: {}, ui_contexts: {}, topic_groups: {}, guides: {} });
+		for (const file of listMarkdown(join(dir, "units"))) {
+			const where = rel(file);
+			let parsed;
+			try {
+				parsed = splitFrontmatter(readFileSync(file, "utf8"));
+			} catch (e) {
+				err(where, `Frontmatter nicht lesbar: ${/** @type {Error} */ (e).message}`);
+				continue;
+			}
+			const res = UnitTranslationSchema.safeParse(parsed.data);
+			if (!res.success) {
+				for (const issue of res.error.issues) err(where, `Frontmatter ${issue.path.join(".")}: ${issue.message}`);
+				continue;
+			}
+			const fm = res.data;
+			const orig = byId.get(fm.id);
+			if (!orig) {
+				err(where, `zu ${fm.id} gibt es keine deutsche Einheit`);
+				continue;
+			}
+			if (basename(file, ".md") !== fm.id) err(where, `Dateiname muss ${fm.id}.md sein`);
+			const body = parsed.body;
+			const r = renderUnit(body, { locale: loc, contentDir });
+			const want = orig.headings.map((/** @type {any} */ h) => `${h.level}:${h.id}`).join("|");
+			if (r.headings.map((h) => `${h.level}:${h.id}`).join("|") !== want)
+				err(where, "Abschnitte/Anker weichen vom Original ab");
+			if (Object.keys(r.shorts).join("|") !== Object.keys(orig.shorts).join("|"))
+				err(where, "::: kurz-Blöcke weichen vom Original ab");
+			const tenantLines = (/** @type {string} */ b) =>
+				(b.match(/^:::\s*tenant\s+.*$/gm) ?? []).map((l) => l.replace(/\s+/g, " ").trim()).join("|");
+			if (tenantLines(body) !== tenantLines(orig.body)) err(where, "::: tenant-Blöcke weichen vom Original ab");
+			for (const a of r.assets) {
+				if (!existsSync(join(contentDir, "assets", a))) err(where, `fehlende Datei assets/${a}`);
+				usedAssets.add(a);
+			}
+			for (const m of body.matchAll(UNIT_LINK)) {
+				const target = byId.get(m[1]);
+				if (!target) err(where, `Link auf unbekannte Einheit unit:${m[1]}`);
+				else if (m[2] && !anchorsOf(target).includes(m[2]))
+					err(where, `Link unit:${m[1]}#${m[2]}: Abschnitt gibt es nicht`);
+			}
+			const stale = fm.source_hash !== orig.hash;
+			if (stale) warn(where, `Quelle hat sich geändert – Übersetzung prüfen, dann source_hash: ${orig.hash} setzen`);
+			T.units.set(fm.id, {
+				fm,
+				body,
+				where,
+				stale,
+				words: body
+					.replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+					.split(/\s+/)
+					.filter(Boolean).length,
+				...r,
+				...splitTenantText(body),
+				prerequisitesHtml: fm.prerequisites?.map((x) => md.renderInline(x)),
+			});
+		}
+		T.topics = readYaml(join(dir, "topics.yml")) ?? {};
+		for (const id of Object.keys(T.topics))
+			if (!topicIds.includes(id)) err(`i18n/${loc}/topics.yml`, `unbekanntes Thema ${id}`);
+		T.ui_contexts = readYaml(join(dir, "ui-contexts.yml")) ?? {};
+		T.topic_groups = (readYaml(join(dir, "home.yml")) ?? {}).topic_groups ?? {};
+		const gdir = join(dir, "guides");
+		if (existsSync(gdir))
+			for (const f of readdirSync(gdir).filter((f) => f.endsWith(".yml"))) {
+				const g = readYaml(join(gdir, f));
+				const orig = guides.find((x) => x.id === g.id);
+				if (!orig) err(`i18n/${loc}/guides/${f}`, `zu ${g.id} gibt es keinen deutschen Problemlöser`);
+				else T.guides[g.id] = g;
+			}
+	}
+
+	// --- ungenutzte Dateien blähen Repository und Build auf
+	for (const kind of ["img", "docs"]) {
+		const dir = join(contentDir, "assets", kind);
+		if (existsSync(dir))
+			for (const f of readdirSync(dir))
+				if (!usedAssets.has(`${kind}/${f}`)) warn(`assets/${kind}/${f}`, "wird von keiner Einheit verwendet – löschen");
+	}
 
 	return {
-		id,
-		file,
-		title,
-		description: data.description ? String(data.description) : "",
-		category,
-		roles: toStringList(data.roles),
-		type,
-		time: data.time ? String(data.time) : null,
-		prerequisites: toStringList(data.prerequisites),
-		related: toStringList(data.related),
-		tenants,
-		tenantBlocks,
-		tags: toStringList(data.tags),
-		context: normaliseContext(data.context),
-		order: Number(data.order ?? 100),
-		updated: data.updated
-			? String(data.updated instanceof Date ? data.updated.toISOString().slice(0, 10) : data.updated)
-			: null,
-		status: data.status ? String(data.status) : null,
-		translation: data.translation ? String(data.translation) : null,
-		source: data.source ?? null,
-		image: cardImage(data.image, file, missing),
-		html,
-		text: htmlToText(html),
-		sections: splitSections(html, headings),
-		assets,
-		links,
-		missing,
+		contentDir,
+		topics,
+		uiContexts,
+		units,
+		byId,
+		guides,
+		home,
+		rules,
+		contexts,
+		translations,
+		locales: [DEFAULT_LOCALE, ...locales],
+		errors,
 		warnings,
 	};
 };
 
-/**
- * @typedef {object} HelpCategoryDef
- * @property {string} id
- * @property {string} title
- * @property {string} description
- * @property {string} icon     key of an icon known to the frontend
- * @property {number} order
- * @property {string|null} group  one of CATEGORY_GROUPS, null = shown after the groups
- */
-
-/**
- * @param {string} localeDir
- * @returns {HelpCategoryDef[]}
- */
-export const readCategories = (localeDir) => {
-	const file = join(localeDir, CATEGORIES_FILE);
-	if (!existsSync(file)) return [];
-	const data = parseYaml(readFileSync(file, "utf8")) ?? {};
-	return Object.entries(data).map(([id, value], index) => ({
-		id,
-		title: String(value?.title ?? id),
-		description: String(value?.description ?? ""),
-		icon: String(value?.icon ?? "help"),
-		order: Number(value?.order ?? index),
-		group: value?.group ? String(value.group) : null,
-	}));
-};
-
-/**
- * Search synonyms of a locale (`_synonyms.yml`): a word somebody types -> words that are searched as well,
- * e.g. `bbb: [BigBlueButton, Videokonferenz]`. Invalid entries are reported via `problems`.
- * @param {string} localeDir
- * @param {string[]} [problems]
- * @returns {Record<string, string[]>}
- */
-export const readSynonyms = (localeDir, problems = []) => {
-	const file = join(localeDir, SYNONYMS_FILE);
-	if (!existsSync(file)) return {};
-	const data = parseYaml(readFileSync(file, "utf8")) ?? {};
-	/** @type {Record<string, string[]>} */
-	const synonyms = {};
-	for (const [word, value] of Object.entries(data)) {
-		const list = Array.isArray(value) ? value : [value];
-		if (!list.length || list.some((v) => typeof v !== "string" || !v.trim())) {
-			problems.push(`${SYNONYMS_FILE}: "${word}" braucht eine Liste von Wörtern`);
-			continue;
-		}
-		synonyms[word] = list.map((v) => v.trim());
-	}
-	return synonyms;
-};
-
-/**
- * @typedef {object} HelpLinkDef  a shortcut on the start page
- * @property {string} ref     article id with optional #anchor
- * @property {string} label
- */
-
-/**
- * @typedef {object} HelpLandingDef  start page for one role
- * @property {string} title
- * @property {string} text
- * @property {string} [start]       article id: where people with this role begin ("Erste Schritte")
- * @property {string[]} categories  the role's topics, in this order; the other topics follow below
- */
-
-/**
- * Start page (`_start.yml`): titles of the category groups and the shortcuts ("Häufig gesucht") per role.
- *
- *   groups:
- *     konto: { title: Konto & Hilfe, description: …, roles: [] }   # roles: for whom (empty = everybody)
- *   popular:
- *     all: [{ ref: registrierung/login-anmeldung, label: Anmelden }]
- *     teacher: […]
- *
- * @param {string} localeDir
- * The `landing` part is the start page for one role (shown when the user is signed in with that role or picks it):
- *
- *   landing:
- *     teacher: { title: Hilfe für Lehrkräfte, text: …, start: erste-schritte/liebe-lehrkraft, categories: [raeume, …] }
- *
- * @returns {{ groups: { id: string, title: string, description: string, roles: string[] }[], popular: Record<string, HelpLinkDef[]>, landing: Record<string, HelpLandingDef> }}
- */
-export const readStart = (localeDir) => {
-	const file = join(localeDir, START_FILE);
-	if (!existsSync(file)) return { groups: [], popular: {}, landing: {} };
-	const data = parseYaml(readFileSync(file, "utf8")) ?? {};
-	const groups = Object.entries(data.groups ?? {}).map(([id, value]) => ({
-		id,
-		title: String(/** @type {any} */ (value)?.title ?? id),
-		description: String(/** @type {any} */ (value)?.description ?? ""),
-		roles: toStringList(/** @type {any} */ (value)?.roles),
-	}));
-	/** @type {Record<string, HelpLinkDef[]>} */
-	const popular = {};
-	for (const [role, list] of Object.entries(data.popular ?? {})) {
-		popular[role] = (Array.isArray(list) ? list : []).map((entry) => ({
-			ref: String(entry?.ref ?? entry),
-			label: String(entry?.label ?? ""),
-		}));
-	}
-	/** @type {Record<string, HelpLandingDef>} */
-	const landing = {};
-	for (const [role, value] of Object.entries(data.landing ?? {})) {
-		const v = /** @type {any} */ (value) ?? {};
-		landing[role] = {
-			title: String(v.title ?? ""),
-			text: String(v.text ?? ""),
-			...(v.start ? { start: String(v.start) } : {}),
-			categories: toStringList(v.categories),
-		};
-	}
-	return { groups, popular, landing };
-};
-
-/**
- * @typedef {object} HelpGuideOption
- * @property {string} label
- * @property {string} [hint]   shown when the option is chosen, e.g. who can help faster
- * @property {string} [next]   id of the next question
- * @property {string} [ref]    article id with optional #anchor: the solution
- */
-
-/**
- * @typedef {object} HelpGuide  guided troubleshooting ("Problemlöser"): from the symptom to a section
- * @property {string} id
- * @property {string} title
- * @property {string} summary
- * @property {string} icon
- * @property {string[]} roles
- * @property {Record<string, { question: string, options: HelpGuideOption[] }>} nodes  starts with "start"
- */
-
-/**
- * Problem solvers (`_guides.yml`), shown on the start page and under /help/guides/<id>.
- * @param {string} localeDir
- * @returns {HelpGuide[]}
- */
-export const readGuides = (localeDir) => {
-	const file = join(localeDir, GUIDES_FILE);
-	if (!existsSync(file)) return [];
-	const data = parseYaml(readFileSync(file, "utf8")) ?? {};
-	return Object.entries(data).map(([id, value]) => ({
-		id,
-		title: String(value?.title ?? id),
-		summary: String(value?.summary ?? ""),
-		icon: String(value?.icon ?? "problem"),
-		roles: toStringList(value?.roles),
-		nodes: Object.fromEntries(
-			Object.entries(value?.nodes ?? {}).map(([nodeId, node]) => [
-				nodeId,
-				{
-					question: String(/** @type {any} */ (node)?.question ?? ""),
-					options: /** @type {any} */ (node?.options ?? []).map((/** @type {any} */ o) => ({
-						label: String(o?.label ?? ""),
-						...(o?.hint ? { hint: String(o.hint) } : {}),
-						...(o?.next ? { next: String(o.next) } : {}),
-						...(o?.ref ? { ref: String(o.ref).replace(/^\//, "") } : {}),
-					})),
-				},
-			])
-		),
-	}));
-};
-
-/**
- * @typedef {object} HelpFeatureRules
- * @property {Record<string, string[]>} categories  category id -> requirements
- * @property {Record<string, string[]>} articles    article id -> requirements
- * @property {Record<string, string[]>} sections    "article id#anchor" -> requirements
- * @property {string[]} problems
- */
-
-/** `FEATURE_X` (server config flag is true), `!FEATURE_X` (flag is false), `school:videoconference` (school feature) */
-export const REQUIREMENT_PATTERN = /^(!?FEATURE_[A-Z0-9_]+|school:[A-Za-z]+)$/;
-
-/**
- * Feature rules (`content/help/_features.yml`): help about a function that can be switched off is only shown
- * where it is switched on. Language-independent, so translations need nothing extra.
- *
- *   categories:
- *     videokonferenzen: [FEATURE_VIDEOCONFERENCE_ENABLED, school:videoconference]
- *   articles:
- *     themen-inhalte/interaktives-whiteboard-nutzen: [FEATURE_TLDRAW_ENABLED]
- *   sections:
- *     raeume/raeume-und-ihre-funktionen#wie-kopiere-ich-einen-raum: [FEATURE_ROOM_COPY_ENABLED]
- *
- * @param {string} [contentDir]
- * @returns {HelpFeatureRules}
- */
-export const readFeatureRules = (contentDir = DEFAULT_CONTENT_DIR) => {
-	const file = join(contentDir, FEATURES_FILE);
-	/** @type {HelpFeatureRules} */
-	const rules = { categories: {}, articles: {}, sections: {}, problems: [] };
-	if (!existsSync(file)) return rules;
-	const data = parseYaml(readFileSync(file, "utf8")) ?? {};
-	for (const kind of /** @type {const} */ (["categories", "articles", "sections"])) {
-		for (const [key, value] of Object.entries(data[kind] ?? {})) {
-			const list = toStringList(value);
-			const invalid = list.filter((r) => !REQUIREMENT_PATTERN.test(r));
-			invalid.forEach((r) => rules.problems.push(`${FEATURES_FILE}: ${kind}.${key}: ungültige Bedingung "${r}"`));
-			if (!list.length) rules.problems.push(`${FEATURES_FILE}: ${kind}.${key}: keine Bedingung`);
-			rules[kind][key] = list.filter((r) => REQUIREMENT_PATTERN.test(r));
-		}
-	}
-	const unknown = Object.keys(data).filter((k) => !["categories", "articles", "sections"].includes(k));
-	unknown.forEach((k) => rules.problems.push(`${FEATURES_FILE}: unbekannter Abschnitt "${k}"`));
-	return rules;
-};
-
-/**
- * Names the client knows: the server config flags (defaults in the env store) and the school features (generated
- * API). Used to catch typos in `_features.yml`; empty sets when the sources are not there (e.g. in tests).
- * @param {string} [repoRoot]
- */
+/** Flags (env-config.store.ts) und Schul-Funktionen (generierte API), um features.yml zu prüfen */
 export const readKnownFeatureNames = (repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..")) => {
-	const read = (/** @type {string} */ rel) => {
-		const file = join(repoRoot, rel);
-		return existsSync(file) ? readFileSync(file, "utf8") : "";
-	};
-	const env = read("src/modules/data/env/env-config.store.ts");
+	const read = (/** @type {string} */ p) =>
+		existsSync(join(repoRoot, p)) ? readFileSync(join(repoRoot, p), "utf8") : "";
+	const env =
+		read("src/modules/data/env/env-config.store.ts") + read("src/generated/serverApi/v3/models/config-response.ts");
 	const school = read("src/generated/serverApi/v3/models/school-feature.ts");
 	return {
-		flags: new Set([...env.matchAll(/^\s*(FEATURE_[A-Z0-9_]+):/gm)].map((m) => m[1])),
-		schoolFeatures: new Set([...school.matchAll(/^\s*[A-Z_]+ = '([A-Za-z]+)'/gm)].map((m) => m[1])),
+		knownFlags: new Set([...env.matchAll(/^\s*'?(FEATURE_[A-Z0-9_]+)'?\??:/gm)].map((m) => m[1])),
+		knownSchoolFeatures: new Set([...school.matchAll(/^\s*[A-Z_]+ = '([A-Za-z]+)'/gm)].map((m) => m[1])),
 	};
 };
 
 /**
- * Requirements per section: a section inherits the ones of the h2 it belongs to, so hiding "## Raum kopieren"
- * also hides its "### …" parts (same split as on the page).
- * @param {{id: string, level: number}[]} sections
- * @param {string} articleId
- * @param {Record<string, string[]>} rules
- * @returns {Map<string, string[]>}
+ * Bedingungen je Einheit und Abschnitt aus features.yml: Thema + Einheit gelten für die Einheit,
+ * Abschnittsregeln für den Abschnitt und seine Unterabschnitte.
+ * @param {any} content Ergebnis von loadHelpContent
+ * @param {any} unit
  */
-export const sectionRequirements = (sections, articleId, rules) => {
-	/** @type {Map<string, string[]>} */
-	const result = new Map();
-	/** @type {{ level: number, requires: string[] }[]} */
-	const stack = [];
-	for (const section of sections) {
-		if (!section.id) continue;
-		while (stack.length && stack[stack.length - 1].level >= section.level) stack.pop();
-		const own = rules[`${articleId}#${section.id}`] ?? [];
-		const inherited = stack.flatMap((s) => s.requires);
-		const requires = [...new Set([...inherited, ...own])];
-		if (requires.length) result.set(section.id, requires);
-		stack.push({ level: section.level, requires });
+export const requirementsOf = (content, unit) => {
+	const own = [...(content.rules.topics[unit.fm.topic] ?? []), ...(content.rules.units[unit.fm.id] ?? [])];
+	/** @type {Record<string, string[]>} */
+	const sections = {};
+	let current = /** @type {string[]|undefined} */ (undefined);
+	let currentLevel = 0;
+	for (const h of unit.headings) {
+		const rule = content.rules.sections[`${unit.fm.id}#${h.id}`];
+		if (rule) [current, currentLevel] = [rule, h.level];
+		else if (current && h.level <= currentLevel) current = undefined;
+		if (current) sections[h.id] = current;
 	}
-	return result;
+	return {
+		requires: own.length ? own : undefined,
+		sectionRequires: Object.keys(sections).length ? sections : undefined,
+	};
 };
 
 /**
- * `image:` in the frontmatter: a picture for the article's tile on the start page (e.g. the role avatars of
- * "Erste Schritte"). Returns the absolute file, or null.
- * @param {unknown} value
- * @param {string} articleFile
- * @param {string[]} missing
+ * Index einer Sprache: alles, was Listen, Startseite und Kontexthilfe brauchen – ohne Volltext und HTML.
+ * Fehlt eine Übersetzung, steht die deutsche Fassung drin (`lang: "de"`).
+ * @param {any} content Ergebnis von loadHelpContent
+ * @param {string} locale
  */
-const cardImage = (value, articleFile, missing) => {
-	if (!value) return null;
-	const file = resolve(dirname(articleFile), String(value));
-	if (insideContent(file, dirname(articleFile)) && existsSync(file)) return file;
-	missing.push(String(value));
-	return null;
-};
-
-/**
- * Loads everything for one locale.
- * @param {{ contentDir?: string, locale?: string }} [options]
- */
-export const loadHelpContent = ({ contentDir = DEFAULT_CONTENT_DIR, locale = DEFAULT_LOCALE } = {}) => {
-	const localeDir = join(contentDir, locale);
-	const files = walk(localeDir).filter((file) => {
-		const rel = toPosix(relative(localeDir, file));
-		return (
-			rel.endsWith(".md") &&
-			!rel.startsWith(`${SNIPPET_DIR}/`) &&
-			!rel.startsWith(`${ASSET_DIR}/`) &&
-			!posix.basename(rel).startsWith("_")
-		);
+export const buildIndex = (content, locale) => {
+	const T = locale === DEFAULT_LOCALE ? null : content.translations[locale];
+	const units = content.units.map((/** @type {any} */ u) => {
+		const t = T?.units.get(u.fm.id);
+		const src = t ?? u;
+		const { requires, sectionRequires } = requirementsOf(content, u);
+		return {
+			id: u.fm.id,
+			title: src.fm.title,
+			summary: src.fm.summary,
+			keywords: src.fm.keywords,
+			type: u.fm.type,
+			topic: u.fm.topic,
+			audience: u.fm.audience,
+			tenants: u.fm.tenants,
+			ui_contexts: u.fm.ui_contexts,
+			related: u.fm.related.filter((/** @type {string} */ r) => content.byId.has(r)),
+			order: u.fm.order,
+			status: src.fm.status,
+			updated: src.fm.updated,
+			...(src.fm.steps_time ? { steps_time: src.fm.steps_time } : {}),
+			...(src.prerequisitesHtml ? { prerequisites: src.prerequisitesHtml } : {}),
+			headings: src.headings
+				.filter((/** @type {any} */ h) => h.level <= 3)
+				.map(({ level, text, id }) => ({ level, text, id })),
+			shorts: src.shorts,
+			has_tenant_blocks: /class="help-tenant"/.test(src.html),
+			words: src.words,
+			lang: t ? locale : DEFAULT_LOCALE,
+			...(t?.stale ? { stale: true } : {}),
+			...(requires ? { requires } : {}),
+			...(sectionRequires ? { section_requires: sectionRequires } : {}),
+		};
 	});
-	const articles = files
-		.map((file) => parseArticle(file, localeDir))
-		.sort((a, b) => a.order - b.order || a.title.localeCompare(b.title, locale));
-	const categories = readCategories(localeDir);
-
-	// categories that only exist implicitly (e.g. after a Confluence import)
-	for (const article of articles) {
-		if (!categories.some((c) => c.id === article.category)) {
-			categories.push({ id: article.category, title: article.category, description: "", icon: "help", order: 999 });
-		}
-	}
-	categories.sort((a, b) => a.order - b.order);
-
-	// which help needs which feature: the rules are the same for every language
-	const features = readFeatureRules(contentDir);
-	for (const category of categories) {
-		const requires = features.categories[category.id];
-		if (requires?.length) /** @type {any} */ (category).requires = requires;
-	}
-	for (const article of articles) {
-		const requires = features.articles[article.id];
-		if (requires?.length) /** @type {any} */ (article).requires = requires;
-		const bySection = sectionRequirements(article.sections, article.id, features.sections);
-		for (const section of article.sections) {
-			const sectionRequires = bySection.get(section.id);
-			if (sectionRequires) /** @type {any} */ (section).requires = sectionRequires;
-		}
-	}
-
-	/** @type {string[]} */
-	const synonymProblems = [];
-	const synonyms = readSynonyms(localeDir, synonymProblems);
-
+	const topics = content.topics
+		.map((/** @type {any} */ tp) => (T?.topics[tp.id] ? { ...tp, teaser: undefined, ...T.topics[tp.id] } : tp))
+		.map((/** @type {any} */ tp) => ({
+			...tp,
+			...(content.rules.topics[tp.id] ? { requires: content.rules.topics[tp.id] } : {}),
+		}));
+	const guides = content.guides.map((/** @type {any} */ g) => {
+		const t = T?.guides[g.id];
+		if (!t) return g;
+		return {
+			...g,
+			title: t.title ?? g.title,
+			summary: t.summary ?? g.summary,
+			nodes: Object.fromEntries(
+				Object.entries(g.nodes).map(([nid, n]) => {
+					const tn = t.nodes?.[nid];
+					if (!tn) return [nid, n];
+					const node = /** @type {any} */ (n);
+					return [
+						nid,
+						{
+							...node,
+							question: tn.question ?? node.question,
+							text: tn.text ?? node.text,
+							options: node.options?.map((/** @type {any} */ o, /** @type {number} */ i) => ({
+								...o,
+								label: tn.options?.[i]?.label ?? o.label,
+								hint: tn.options?.[i]?.hint ?? o.hint,
+							})),
+						},
+					];
+				})
+			),
+		};
+	});
 	return {
 		locale,
-		localeDir,
-		categories,
-		articles,
-		synonyms,
-		synonymProblems,
-		start: readStart(localeDir),
-		guides: readGuides(localeDir),
-		features,
+		topics,
+		units,
+		guides,
+		home: {
+			...content.home,
+			topic_groups: (content.home.topic_groups ?? []).map((/** @type {any} */ g) => ({
+				...g,
+				...(T?.topic_groups[g.id] ?? {}),
+			})),
+		},
+		ui_contexts: Object.fromEntries(
+			Object.entries(content.uiContexts).map(([k, v]) => [k, T?.ui_contexts[k] ? { ...v, label: T.ui_contexts[k] } : v])
+		),
+		contexts: content.contexts,
 	};
 };
 
 /**
- * Consistency checks; used by `npm run help:validate` and as dev-server warnings.
- * @param {ReturnType<typeof loadHelpContent>} content
- * @param {ReturnType<typeof loadHelpContent>} [fallback] content of the default language: articles missing in
- *        `content` are shown from there, so links to them are valid
- * @param {{ flags: Set<string>, schoolFeatures: Set<string> }} [known] names allowed in `_features.yml`
- * @returns {{ errors: string[], warnings: string[] }}
+ * Suchtexte einer Sprache: Klartext je Einheit für alle Instanzen plus der Text der `::: tenant`-Blöcke je Instanz.
+ * @param {any} content @param {string} locale
  */
-export const validateHelpContent = (
-	{ articles, categories, synonymProblems = [], start, guides, features },
-	fallback,
-	known = readKnownFeatureNames()
-) => {
-	/** @type {string[]} */
-	const errors = [...synonymProblems];
-	/** @type {string[]} */
-	const warnings = [];
-	const byId = new Map(articles.map((a) => [a.id, a]));
-	const fallbackById = new Map((fallback?.articles ?? []).map((a) => [a.id, a]));
-	const allCategories = [...categories, ...(fallback?.categories ?? [])];
-	const contextOwners = new Map();
-
-	for (const article of articles) {
-		const where = `${article.id}.md`;
-		article.warnings.forEach((w) => warnings.push(`${where}: ${w}`));
-
-		if (!allCategories.some((c) => c.id === article.category)) {
-			errors.push(`${where}: unbekannte Kategorie "${article.category}"`);
-		}
-
-		for (const link of article.links) {
-			const [targetId, anchor] = link.split("#");
-			const target = byId.get(targetId) ?? fallbackById.get(targetId);
-			if (!target) errors.push(`${where}: Link auf nicht vorhandenen Artikel "${targetId}"`);
-			else if (anchor && !target.sections.some((s) => s.id === anchor)) {
-				errors.push(`${where}: Link auf nicht vorhandenen Abschnitt "${targetId}#${anchor}"`);
-			}
-		}
-
-		for (const file of article.missing) errors.push(`${where}: Datei nicht gefunden: ${file}`);
-		// screen readers navigate by heading level: h1 (title) -> h2 -> h3, no gaps
-		let previousLevel = 1;
-		for (const section of article.sections) {
-			if (!section.id) continue;
-			if (section.level > previousLevel + 1) {
-				warnings.push(
-					`${where}: Überschrift „${section.title}“ springt von Ebene ${previousLevel} auf ${section.level}`
-				);
-				break;
-			}
-			previousLevel = section.level;
-		}
-		// e.g. an escaped "\\[!NOTE\\]" from an import shows up as text instead of a callout
-		const marker = /\[!(note|tip|important|warning|caution)\]/i.exec(article.html);
-		if (marker) errors.push(`${where}: Hinweis-Markierung ${marker[0]} wird als Text angezeigt (kein Hinweiskasten)`);
-
-		for (const [key, anchor] of Object.entries(article.context)) {
-			if (contextOwners.has(key)) {
-				errors.push(`${where}: Kontext-Schlüssel "${key}" ist bereits in ${contextOwners.get(key)}.md vergeben`);
-			}
-			contextOwners.set(key, article.id);
-			if (anchor && !article.sections.some((s) => s.id === anchor)) {
-				errors.push(`${where}: Kontext-Schlüssel "${key}" zeigt auf fehlenden Abschnitt "#${anchor}"`);
-			}
-		}
-
-		if (article.translation && !["machine", "human"].includes(article.translation)) {
-			warnings.push(`${where}: unbekannter Wert für translation "${article.translation}" (machine oder human)`);
-		}
-		const original = fallbackById.get(article.id);
-		if (original?.updated && article.updated && original.updated > article.updated) {
-			warnings.push(
-				`${where}: Übersetzung (Stand ${article.updated}) ist älter als die deutsche Fassung (${original.updated})`
-			);
-		}
-
-		if (!article.description) warnings.push(`${where}: keine Kurzbeschreibung (frontmatter \`description\`)`);
-
-		for (const relatedId of article.related ?? []) {
-			if (!byId.has(relatedId) && !fallbackById.has(relatedId)) {
-				errors.push(`${where}: related verweist auf nicht vorhandenen Artikel "${relatedId}"`);
-			}
-		}
+export const buildSearchTexts = (content, locale) => {
+	const T = locale === DEFAULT_LOCALE ? null : content.translations[locale];
+	/** @type {Record<string, string>} */
+	const texts = {};
+	/** @type {Record<string, Record<string, string>>} */
+	const tenantTexts = {};
+	for (const u of content.units) {
+		const src = T?.units.get(u.fm.id) ?? u;
+		texts[u.fm.id] = src.text;
+		if (Object.keys(src.tenantTexts).length) tenantTexts[u.fm.id] = src.tenantTexts;
 	}
-
-	/** checks "id#anchor" against the articles; returns a message or undefined */
-	const checkRef = (/** @type {string} */ ref) => {
-		const [targetId, anchor] = ref.split("#");
-		const target = byId.get(targetId) ?? fallbackById.get(targetId);
-		if (!target) return `nicht vorhandener Artikel "${targetId}"`;
-		if (anchor && !target.sections.some((/** @type {any} */ s) => s.id === anchor)) {
-			return `nicht vorhandener Abschnitt "${targetId}#${anchor}"`;
-		}
-		return undefined;
-	};
-
-	for (const c of categories) {
-		if (c.group && !CATEGORY_GROUPS.includes(/** @type {any} */ (c.group))) {
-			errors.push(`${CATEGORIES_FILE}: Kategorie "${c.id}" hat unbekannte Gruppe "${c.group}"`);
-		}
-	}
-	for (const [role, links] of Object.entries(start?.popular ?? {})) {
-		for (const link of links) {
-			const problem = checkRef(link.ref);
-			if (problem) errors.push(`${START_FILE}: popular.${role} verweist auf ${problem}`);
-			if (!link.label) warnings.push(`${START_FILE}: popular.${role} "${link.ref}" hat kein label`);
-		}
-	}
-	for (const [role, landing] of Object.entries(start?.landing ?? {})) {
-		const where = `${START_FILE}: landing.${role}`;
-		if (!["all", "teacher", "student", "administrator"].includes(role)) errors.push(`${where}: unbekannte Rolle`);
-		if (!landing.title) warnings.push(`${where}: kein title`);
-		const problem = landing.start ? checkRef(landing.start) : undefined;
-		if (problem) errors.push(`${where}: start verweist auf ${problem}`);
-		for (const id of landing.categories) {
-			if (!allCategories.some((c) => c.id === id)) errors.push(`${where}: unbekannte Kategorie "${id}"`);
-		}
-	}
-	// the feature rules are shared by all languages: check them once, with the default language
-	if (features && !fallback) {
-		errors.push(...features.problems);
-		const checkName = (/** @type {string} */ where, /** @type {string} */ requirement) => {
-			const name = requirement.replace(/^!/, "");
-			if (name.startsWith("school:")) {
-				if (known.schoolFeatures.size && !known.schoolFeatures.has(name.slice(7)))
-					errors.push(`${where}: unbekannte Schul-Funktion "${name.slice(7)}"`);
-			} else if (known.flags.size && !known.flags.has(name)) {
-				errors.push(`${where}: unbekanntes Feature-Flag "${name}"`);
-			}
-		};
-		for (const [id, list] of Object.entries(features.categories)) {
-			const where = `${FEATURES_FILE}: categories.${id}`;
-			if (!categories.some((c) => c.id === id)) errors.push(`${where}: unbekannte Kategorie`);
-			list.forEach((r) => checkName(where, r));
-		}
-		for (const [id, list] of Object.entries(features.articles)) {
-			const where = `${FEATURES_FILE}: articles.${id}`;
-			if (!byId.has(id)) errors.push(`${where}: unbekannter Artikel`);
-			list.forEach((r) => checkName(where, r));
-		}
-		for (const [ref, list] of Object.entries(features.sections)) {
-			const where = `${FEATURES_FILE}: sections.${ref}`;
-			if (!ref.includes("#")) errors.push(`${where}: Abschnitt fehlt (artikel-id#anker)`);
-			else {
-				const problem = checkRef(ref);
-				if (problem) errors.push(`${where}: ${problem}`);
-			}
-			list.forEach((r) => checkName(where, r));
-		}
-	}
-	for (const guide of guides ?? []) {
-		const where = `${GUIDES_FILE}: ${guide.id}`;
-		if (!guide.nodes.start) errors.push(`${where}: Frage "start" fehlt`);
-		for (const [nodeId, node] of Object.entries(guide.nodes)) {
-			if (!node.options.length) errors.push(`${where}.${nodeId}: keine Antworten`);
-			for (const option of node.options) {
-				if (!option.next && !option.ref) errors.push(`${where}.${nodeId}: „${option.label}“ braucht next oder ref`);
-				if (option.next && !guide.nodes[option.next]) {
-					errors.push(`${where}.${nodeId}: „${option.label}“ verweist auf fehlende Frage "${option.next}"`);
-				}
-				const problem = option.ref ? checkRef(option.ref) : undefined;
-				if (problem) errors.push(`${where}.${nodeId}: „${option.label}“ verweist auf ${problem}`);
-			}
-		}
-	}
-
-	// untranslated articles are shown from the fallback language; their links into translated articles
-	// need the same anchors there (give headings explicit ids: "## Heading {#id}")
-	for (const article of fallback?.articles ?? []) {
-		if (byId.has(article.id)) continue;
-		for (const link of article.links) {
-			const [targetId, anchor] = link.split("#");
-			const target = byId.get(targetId);
-			if (target && anchor && !target.sections.some((s) => s.id === anchor)) {
-				warnings.push(
-					`${targetId}.md: Abschnitt "#${anchor}" fehlt in der Übersetzung, verlinkt aus ${article.id}.md (nicht übersetzt) – gleichen Anker per {#${anchor}} vergeben`
-				);
-			}
-		}
-	}
-
-	return { errors, warnings };
+	return { texts, tenantTexts };
 };
+
+/** HTML und Bilder einer Einheit in einer Sprache (oder undefined, wenn es sie dort nicht gibt) */
+export const unitSource = (/** @type {any} */ content, /** @type {string} */ locale, /** @type {string} */ id) =>
+	locale === DEFAULT_LOCALE ? content.byId.get(id) : content.translations[locale]?.units.get(id);

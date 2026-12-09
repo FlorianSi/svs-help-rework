@@ -1,6 +1,6 @@
 declare module "virtual:help-content" {
-	import type { HelpContentSource } from "@data-help";
-	/** one lazy chunk per language */
-	export const locales: Record<string, () => Promise<{ default: HelpContentSource }>>;
+	import type { HelpIndex } from "@data-help";
+	/** je Sprache ein eigener Chunk */
+	export const locales: Record<string, () => Promise<{ default: HelpIndex }>>;
 	export const defaultLocale: string;
 }

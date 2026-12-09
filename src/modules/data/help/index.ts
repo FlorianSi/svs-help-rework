@@ -1,26 +1,31 @@
-export { useHelpCenterStore } from "./help-center.store";
+export { audienceForRoles, useHelpCenterStore } from "./help-center.store";
 export type { HelpFeatureState } from "./help-features";
-export { isHelpAvailable, removeSections } from "./help-features";
-export { createExcerpt, createHelpSearch, normalizeTerm } from "./help-search";
-export { extractSectionHtml } from "./help-section";
-export type { HelpTelemetryEvent, HelpTelemetryRecord } from "./help-telemetry";
+export { isHelpAvailable } from "./help-features";
+export type { HelpFlag } from "./help-flags";
+export { HELP_FLAGS, isHelpFlagOn, LOCAL_FLAGS_KEY, useHelpFlags } from "./help-flags";
+export { extractPart, filterTenantBlocks, isShortText, removeSections, SHORT_TEXT_MAX } from "./help-html";
+export { fitsAudience, HelpRepository, isForTenant, TYPE_ORDER } from "./help-repository";
+export type { HelpSearch } from "./help-search";
+export { createHelpSearch, normalizeTerm } from "./help-search";
+export type { HelpSurface, HelpTelemetryEvent, HelpTelemetryRecord } from "./help-telemetry";
 export { resetHelpTelemetry, setHelpTelemetrySink, useHelpTelemetry } from "./help-telemetry";
-export { filterTenantBlocks, isForTenant } from "./help-tenant";
 export type {
-	HelpArticle,
-	HelpArticleType,
 	HelpAudience,
-	HelpCategory,
-	HelpContentSource,
 	HelpContextEntry,
+	HelpContextForm,
+	HelpContextTarget,
 	HelpGuide,
+	HelpGuideNode,
 	HelpGuideOption,
-	HelpLanding,
-	HelpLandingDef,
-	HelpLink,
+	HelpHeading,
+	HelpHome,
+	HelpIndex,
 	HelpSearchHit,
 	HelpSearchTexts,
-	HelpSection,
-	HelpStart,
+	HelpTenant,
+	HelpTopic,
+	HelpTopicGroup,
+	HelpUnit,
+	HelpUnitType,
 } from "./types";
-export { HELP_ARTICLE_TYPES, HELP_AUDIENCES } from "./types";
+export { HELP_AUDIENCES, HELP_TENANTS, HELP_UNIT_TYPES } from "./types";

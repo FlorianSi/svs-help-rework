@@ -1,7 +1,10 @@
-export { useHelpContext } from "./help-context.composable";
-export { scrollToHelpSection } from "./help-scroll";
-export { default as HelpArticleContent } from "./HelpArticleContent.vue";
-export { default as HelpContextButton } from "./HelpContextButton.vue";
-export { default as HelpHint } from "./HelpHint.vue";
+export { helpIcon, TYPE_ICONS } from "./help-icons";
+export { CONTACT_PATH, guidePath, HELP_ROUTE, searchPath, topicPath, UNIT_ROUTE_PREFIX, unitPath } from "./help-links";
+export type { HelpTour } from "./help-tour";
+export { useHelpTour } from "./help-tour";
+export { default as HelpContext } from "./HelpContext.vue";
+export { default as HelpImageLightbox } from "./HelpImageLightbox.vue";
+export { default as HelpPageButton } from "./HelpPageButton.vue";
 export { default as HelpPanel } from "./HelpPanel.vue";
-export { default as HelpSnippet } from "./HelpSnippet.vue";
+export { default as HelpTourEntry } from "./HelpTourEntry.vue";
+export { default as HelpUnitContent } from "./HelpUnitContent.vue";

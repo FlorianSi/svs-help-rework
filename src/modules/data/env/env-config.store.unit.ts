@@ -50,6 +50,17 @@ describe("useEnvStore", () => {
 		setActivePinia(createTestingPinia({ stubActions: false }));
 	});
 
+	describe("flags the generated API does not know yet", () => {
+		it("should keep the help flags and drop unknown keys", async () => {
+			await setup(true, {
+				...({ FEATURE_HELP_CONTEXT_ENABLED: true, FEATURE_UNKNOWN_FLAG: true } as Partial<ConfigResponse>),
+			});
+			const env = useEnvStore().env as unknown as Record<string, unknown>;
+			expect(env.FEATURE_HELP_CONTEXT_ENABLED).toBe(true);
+			expect(env.FEATURE_UNKNOWN_FLAG).toBeUndefined();
+		});
+	});
+
 	describe("initialization", () => {
 		it("should load configuration and update status accordingly", async () => {
 			await setup(false);

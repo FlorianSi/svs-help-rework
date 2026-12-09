@@ -87,8 +87,14 @@ export const defaultConfigEnvs: ConfigResponse = {
 	MIGRATION_WIZARD_DOCUMENTATION_LINK: undefined,
 };
 
+/**
+ * Flags the client already evaluates but the generated ConfigResponse does not know yet (the server adds them
+ * later). Read via `useEnvStore().env` as untyped values, see src/modules/data/help/help-flags.ts.
+ */
+export const UPCOMING_CONFIG_KEYS = ["FEATURE_HELP_CONTEXT_ENABLED", "FEATURE_HELP_TOUR_ENABLED"] as const;
+
 // Keys not listed in the defaults (e.g. removed flags sent by older servers) are not stored.
-const supportedConfigKeys = new Set<string>(Object.keys(defaultConfigEnvs));
+const supportedConfigKeys = new Set<string>([...Object.keys(defaultConfigEnvs), ...UPCOMING_CONFIG_KEYS]);
 
 export const useEnvStore = defineStore("envConfigStore", () => {
 	const serverApi = ServerConfigApiFactory(undefined, "/v3", $axios);

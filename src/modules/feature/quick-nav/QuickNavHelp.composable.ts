@@ -14,19 +14,15 @@ const SUBTITLE_LENGTH = 90;
 const shorten = (text: string): string =>
 	text.length > SUBTITLE_LENGTH ? `${text.slice(0, SUBTITLE_LENGTH).trimEnd()} …` : text;
 
-const toEntry = (hit: HelpSearchHit): QuickNavEntry => {
-	const isFirstSection = hit.article.sections[0]?.id === hit.section.id;
-
-	return {
-		id: `help:${hit.article.id}#${hit.section.id}`,
-		kind: QuickNavKind.HELP,
-		title: hit.article.title,
-		// the section is what the link jumps to, so name it unless it is the start of the article
-		subtitle: isFirstSection ? shorten(hit.article.description || hit.excerpt) || undefined : hit.section.title,
-		icon: mdiHelpCircleOutline,
-		to: `/help/articles/${hit.article.id}#${hit.section.id}`,
-	};
-};
+const toEntry = (hit: HelpSearchHit): QuickNavEntry => ({
+	id: `help:${hit.unit.id}${hit.section ? `#${hit.section.id}` : ""}`,
+	kind: QuickNavKind.HELP,
+	title: hit.unit.title,
+	// the section is what the link jumps to, so name it; otherwise the unit's one-sentence summary
+	subtitle: hit.section ? hit.section.text : shorten(hit.unit.summary) || undefined,
+	icon: mdiHelpCircleOutline,
+	to: `/help/articles/${hit.unit.id}${hit.section ? `#${hit.section.id}` : ""}`,
+});
 
 /**
  * Help articles as a source for the palette. Searches the client-side help index, so it works without
@@ -55,7 +51,7 @@ export const useQuickNavHelp = (query: Ref<string>) => {
 		const q = query.value;
 		if (q.length < MIN_QUERY_LENGTH || !store.isSearchReady) return [];
 
-		const hits = store.search(q, { onlyRelevant: true });
+		const hits = store.search(q, { limit: 20 });
 		if (hits.length === 0) return [];
 
 		const showAll: QuickNavEntry = {
@@ -64,7 +60,7 @@ export const useQuickNavHelp = (query: Ref<string>) => {
 			title: t("feature.quickNav.help.showAll", { query: q }),
 			subtitle: t("feature.quickNav.help.count", { count: hits.length }, hits.length),
 			icon: mdiMagnify,
-			to: `/help?q=${encodeURIComponent(q)}`,
+			to: `/help/search?q=${encodeURIComponent(q)}`,
 		};
 
 		return [...hits.slice(0, HELP_HIT_COUNT).map(toEntry), showAll];

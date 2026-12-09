@@ -11,7 +11,7 @@
 					<h1 data-testid="room-title">
 						{{ membersInfoText }}
 					</h1>
-					<HelpContextButton help-ref="room.members.roles" :page-label="membersInfoText" class="ml-1" />
+					<HelpContext id="room.members.rollen" :label="membersInfoText" class="ml-1" />
 					<KebabMenu
 						class="mx-2"
 						data-testid="room-member-menu"
@@ -79,7 +79,7 @@ import {
 	useRoomInvitationLinkStore,
 	useRoomMembersStore,
 } from "@data-room";
-import { HelpContextButton } from "@feature-help";
+import { HelpContext } from "@feature-help";
 import {
 	AddExternalPersonDialog,
 	AddMembersDialog,

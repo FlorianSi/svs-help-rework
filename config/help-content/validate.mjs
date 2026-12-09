@@ -1,28 +1,25 @@
 #!/usr/bin/env node
 /* eslint-disable no-console -- CLI script */
-// Checks the help content for broken links, missing sections, duplicate context keys, …
-// Usage: npm run help:validate [-- --strict]   (--strict: warnings fail too)
-import { DEFAULT_LOCALE, findLocales, loadHelpContent, validateHelpContent } from "./help-content.mjs";
+// Prüft die Hilfeinhalte: Frontmatter, Links bis auf den Abschnitt, Bilder, Übersetzungen, Problemlöser,
+// Startseite, features.yml und kontexte.yml.
+// Aufruf: npm run help:validate [-- --strict] [-- --topic raeume]   (--strict: auch Warnungen brechen ab)
+import { loadHelpContent, readKnownFeatureNames } from "./help-content.mjs";
 
 const strict = process.argv.includes("--strict");
-let failed = false;
-const fallback = loadHelpContent({ locale: DEFAULT_LOCALE });
-for (const locale of findLocales()) {
-	const content = loadHelpContent({ locale });
-	const isDefault = locale === DEFAULT_LOCALE;
-	const { errors, warnings } = validateHelpContent(content, isDefault ? undefined : fallback);
-	if (!isDefault) {
-		const translated = new Set(content.articles.map((a) => a.id));
-		const missing = fallback.articles.filter((a) => !translated.has(a.id)).length;
-		if (missing)
-			console.log(`ℹ  ${locale}: ${missing} Artikel noch nicht übersetzt, werden auf ${DEFAULT_LOCALE} angezeigt`);
-	}
+const topicArg = process.argv.indexOf("--topic");
+const topic = topicArg > -1 ? process.argv[topicArg + 1] : null;
+const content = loadHelpContent(readKnownFeatureNames());
+const scoped = (/** @type {string[]} */ list) => (topic ? list.filter((l) => l.includes(`/${topic}/`)) : list);
+const errors = scoped(content.errors);
+const warnings = scoped(content.warnings);
 
-	warnings.forEach((w) => console.warn(`⚠  ${locale}: ${w}`));
-	errors.forEach((e) => console.error(`✖  ${locale}: ${e}`));
-	console.log(
-		`${locale}: ${content.articles.length} Artikel in ${content.categories.length} Kategorien geprüft: ${errors.length} Fehler, ${warnings.length} Warnungen`
-	);
-	failed ||= errors.length > 0 || (strict && warnings.length > 0);
+warnings.forEach((w) => console.warn(`⚠  ${w}`));
+errors.forEach((e) => console.error(`✖  ${e}`));
+for (const [locale, t] of Object.entries(content.translations)) {
+	const n = t.units.size;
+	console.log(`ℹ  ${locale}: ${n}/${content.units.length} Einheiten übersetzt, der Rest wird auf Deutsch angezeigt`);
 }
-process.exit(failed ? 1 : 0);
+console.log(
+	`${content.units.length} Einheiten in ${content.topics.length} Themen, ${Object.keys(content.contexts).length} Kontextpunkte geprüft: ${errors.length} Fehler, ${warnings.length} Warnungen`
+);
+process.exit(errors.length > 0 || (strict && warnings.length > 0) ? 1 : 0);

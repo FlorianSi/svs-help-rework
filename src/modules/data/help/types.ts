@@ -1,162 +1,124 @@
-export const HELP_ARTICLE_TYPES = ["einstieg", "erklaerung", "anleitung", "referenz", "problemloesung"] as const;
-export type HelpArticleType = (typeof HELP_ARTICLE_TYPES)[number];
+/**
+ * Vertrag zwischen Inhaltspaket (config/help-content, Vite-Plugin) und Oberfläche.
+ *
+ * Gestuft: Der Index einer Sprache (HelpIndex) enthält alles für Listen, Startseite und Kontexthilfe, aber keinen
+ * Volltext und kein HTML. Suchtexte kommen mit der ersten Suche, das HTML einer Einheit erst beim Öffnen.
+ */
+export const HELP_UNIT_TYPES = ["einstieg", "erklaerung", "anleitung", "referenz", "problemloesung"] as const;
+export type HelpUnitType = (typeof HELP_UNIT_TYPES)[number];
 
-/** audience chosen on the start page; "all" shows everything */
-export const HELP_AUDIENCES = ["all", "teacher", "student", "administrator"] as const;
+export const HELP_AUDIENCES = ["alle", "lehrende", "lernende", "schulleitung", "admins"] as const;
 export type HelpAudience = (typeof HELP_AUDIENCES)[number];
 
-/** Heading of an article; the content is cut out of the article HTML on demand (see extractSectionHtml). */
-export type HelpSection = {
-	/** anchor within the article, "" for the intro before the first heading */
-	id: string;
-	title: string;
-	level: number;
-	/** functions that must be on for this section (inherited from the h2 it belongs to) */
-	requires?: string[];
-};
+export const HELP_TENANTS = ["brb", "n21", "thr"] as const;
+export type HelpTenant = (typeof HELP_TENANTS)[number];
 
-/** Article metadata, part of the (small) per-language index. The text is loaded separately. */
-export type HelpArticle = {
-	/** path below content/help/<locale>/ without ".md", e.g. "raeume/raum-anlegen" */
+export type HelpHeading = { level: number; text: string; id: string };
+
+export type HelpUnit = {
 	id: string;
 	title: string;
-	description: string;
-	category: string;
-	/** RoleName values; empty = relevant for everybody */
-	roles: string[];
-	/** kind of help: einstieg, erklaerung, anleitung, referenz, problemloesung */
-	type?: HelpArticleType;
-	/** rough time needed, e.g. "2 Min." */
-	time?: string;
-	/** what the reader needs before starting */
+	/** ein Satz: steht in Treffern, Listen und als „Was ist das?“ in der Kontexthilfe (`einheit#kurz`) */
+	summary: string;
+	keywords: string[];
+	type: HelpUnitType;
+	topic: string;
+	audience: HelpAudience[];
+	/** `all` oder Instanzen */
+	tenants: string[];
+	/** Routennamen des Clients, auf deren Seiten die Einheit „passend zu dieser Seite“ ist */
+	ui_contexts: string[];
+	related: string[];
+	order: number;
+	status: "entwurf" | "geprueft";
+	updated: string;
+	steps_time?: string;
+	/** Voraussetzungen als Inline-HTML */
 	prerequisites?: string[];
-	/** ids of articles to read next, shown before the tag-based suggestions */
-	related?: string[];
-	/** instances (SC_THEME) the article is for; missing = all */
-	tenants?: string[];
-	/** functions that must be on (content/help/_features.yml), e.g. "FEATURE_TLDRAW_ENABLED", "school:videoconference" */
+	/** Abschnitte (## / ###) mit stabilen Ankern */
+	headings: HelpHeading[];
+	/** markierte Kurztexte (`::: kurz name`) als HTML – für das kleine Fenster der Kontexthilfe */
+	shorts: Record<string, string>;
+	has_tenant_blocks: boolean;
+	words: number;
+	/** Sprache des Textes; weicht sie von der Oberflächensprache ab, ist es die deutsche Fassung */
+	lang: string;
+	/** Übersetzung ist älter als das deutsche Original */
+	stale?: boolean;
+	/** Bedingungen aus features.yml (Thema + Einheit) */
 	requires?: string[];
-	tags: string[];
-	/** context key -> section anchor (null = whole article) */
-	context: Record<string, string | null>;
-	order: number;
-	updated: string | null;
-	status: string | null;
-	source: Record<string, unknown> | null;
-	sections: HelpSection[];
-	/** set when the article is not translated and shown in this language instead (e.g. "de") */
-	fallbackLocale?: string;
-	/** translated automatically (frontmatter `translation: machine`), shown with a hint */
-	machineTranslated?: boolean;
-	/** URL of the tile picture on the start page (frontmatter `image`), e.g. a role avatar */
-	image?: string;
+	/** Bedingungen je Abschnitt */
+	section_requires?: Record<string, string[]>;
 };
 
-export type HelpCategory = {
+export type HelpTopic = {
 	id: string;
 	title: string;
 	description: string;
+	teaser?: string;
+	/** Name eines Icons aus @mdi/js */
 	icon: string;
-	order: number;
-	/** group on the start page (konto, unterricht, verwaltung) */
-	group?: string | null;
-	/** set when the category only exists in this language (e.g. "de") */
-	fallbackLocale?: string;
-	/** functions that must be on for the whole category (content/help/_features.yml) */
 	requires?: string[];
 };
 
-/** Plain text per article and section, only loaded when somebody searches: articleId -> sectionId -> text */
-export type HelpSearchTexts = Record<string, Record<string, string>>;
-
-/**
- * Help content of one language. Loaded in three steps, each only when needed:
- *   1. this index (categories, titles, sections, context keys) – help center or context help opened
- *   2. the search texts – first search
- *   3. the HTML of one article (with its images) – article or context help shown
- */
-export type HelpContentSource = {
-	locale: string;
-	categories: HelpCategory[];
-	articles: HelpArticle[];
-	/** word somebody types -> words searched as well (`_synonyms.yml`), e.g. "bbb" -> ["BigBlueButton"] */
-	synonyms?: Record<string, string[]>;
-	/** start page: category groups and shortcuts per role (`_start.yml`) */
-	start?: HelpStart;
-	/** problem solvers (`_guides.yml`) */
-	guides?: HelpGuide[];
-	/** search texts of one instance (SC_THEME): blocks for other instances are left out */
-	loadSearchTexts: (tenant?: string) => Promise<HelpSearchTexts>;
-	/** sanitized on render via v-dompurify-html; undefined for unknown ids */
-	loadArticleHtml: (id: string) => Promise<string | undefined>;
-};
-
-export type HelpSearchHit = {
-	article: HelpArticle;
-	/** best matching section */
-	section: HelpSection;
-	score: number;
-	/** short plain-text excerpt around the first match */
-	excerpt: string;
-	terms: string[];
-};
-
-export type HelpContextEntry = {
-	key: string;
-	article: HelpArticle;
-	/** undefined when the context key points to the whole article */
-	section?: HelpSection;
-};
-
-export type HelpLink = {
-	/** article id with optional #anchor */
-	ref: string;
-	label: string;
-};
-
-export type HelpStart = {
-	groups: { id: string; title: string; description: string; roles: string[] }[];
-	/** audience ("all", "teacher", …) -> shortcuts */
-	popular: Record<string, HelpLink[]>;
-	/** audience -> start page of that role */
-	landing?: Record<string, HelpLandingDef>;
-};
-
-/** start page of a role as written in `_start.yml` */
-export type HelpLandingDef = {
-	title: string;
-	text: string;
-	/** article id: where people with this role begin */
-	start?: string;
-	/** category ids: the role's topics, in this order */
-	categories: string[];
-};
-
-/** start page of a role as shown: hidden articles and categories are left out */
-export type HelpLanding = {
-	title: string;
-	text: string;
-	start?: HelpArticle;
-	categories: HelpCategory[];
-};
-
-export type HelpGuideOption = {
-	label: string;
-	/** shown once the option is chosen */
-	hint?: string;
-	/** id of the next question */
-	next?: string;
-	/** solution: article id with optional #anchor */
-	ref?: string;
-};
-
-/** guided troubleshooting: a few questions from the symptom to the matching section */
+export type HelpGuideOption = { label: string; next?: string; units?: string[]; hint?: string };
+export type HelpGuideNode = { question?: string; text?: string; options?: HelpGuideOption[] };
+/** Geführter Problemlöser: Entscheidungsbaum, dessen Blätter auf Einheiten zeigen */
 export type HelpGuide = {
 	id: string;
 	title: string;
 	summary: string;
-	icon: string;
-	roles: string[];
-	/** questions; the first one is "start" */
-	nodes: Record<string, { question: string; options: HelpGuideOption[] }>;
+	icon?: string;
+	audience?: HelpAudience[];
+	start: string;
+	nodes: Record<string, HelpGuideNode>;
+};
+
+export type HelpTopicGroup = { id: string; title: string; description: string; topics: string[] };
+
+export type HelpHome = {
+	top_tasks: Partial<Record<HelpAudience, string[]>>;
+	top_problems: string[];
+	topic_groups: HelpTopicGroup[];
+};
+
+/** Kontextpunkt aus kontexte.yml: Ziel `einheit`, `einheit#anker` oder `einheit#kurz` */
+export type HelpContextEntry = { ref: string; form?: "fenster" | "seitenleiste" };
+
+export type HelpSearchTexts = { texts: Record<string, string>; tenantTexts: Record<string, Record<string, string>> };
+
+/** Index einer Sprache (virtual:help-content/<sprache>) */
+export type HelpIndex = {
+	locale: string;
+	topics: HelpTopic[];
+	units: HelpUnit[];
+	guides: HelpGuide[];
+	home: HelpHome;
+	ui_contexts: Record<string, { label: string; pseudo?: boolean }>;
+	contexts: Record<string, HelpContextEntry>;
+	loadSearchTexts: () => Promise<HelpSearchTexts>;
+	loadUnitHtml: (id: string) => Promise<string | undefined>;
+};
+
+export type HelpSearchHit = {
+	unit: HelpUnit;
+	score: number;
+	terms: string[];
+	/** Abschnitt, dessen Überschrift einen Suchbegriff enthält → Treffer springt direkt dorthin */
+	section?: HelpHeading;
+};
+
+/** Wie die Kontexthilfe einen Inhalt zeigt */
+export type HelpContextForm = "fenster" | "seitenleiste";
+
+/** Aufgelöster Kontextpunkt */
+export type HelpContextTarget = {
+	key: string;
+	unit: HelpUnit;
+	/** Abschnitt oder Kurztext; undefined = ganze Einheit */
+	anchor?: string;
+	/** "summary" = Kurztext aus dem Frontmatter, "short" = ::: kurz-Block, "section" = Abschnitt, "unit" = ganze Einheit */
+	kind: "summary" | "short" | "section" | "unit";
+	/** festgelegte Darstellung aus kontexte.yml */
+	form?: HelpContextForm;
 };

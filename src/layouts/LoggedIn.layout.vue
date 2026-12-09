@@ -5,9 +5,11 @@
 		<Topbar :sidebar-expanded="sidebarExpanded" @sidebar-toggled="onToggleSidebar">
 			<template #search>
 				<QuickNavTrigger class="mr-2" />
+				<HelpPageButton class="mr-2" />
 			</template>
 		</Topbar>
 		<QuickNavDialog />
+		<HelpPanel />
 		<VMain id="main-content" :class="{ 'position-fixed w-100': !isDesktop && sidebarExpanded }">
 			<ApplicationError>
 				<AlertContainer />
@@ -24,6 +26,7 @@
 import { notifyFromQueryParams } from "@/utils/toast-query.utils";
 import { useNotificationListenerStore } from "@data-notification";
 import { AutoLogoutWarning } from "@feature-auto-logout";
+import { HelpPageButton, HelpPanel } from "@feature-help";
 import { QuickNavDialog, QuickNavTrigger } from "@feature-quick-nav";
 import { AlertContainer, ApplicationError, Sidebar, Topbar } from "@ui-layout";
 import { SkipLink } from "@ui-skip-link";

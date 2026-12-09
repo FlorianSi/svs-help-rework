@@ -7,7 +7,7 @@
 			<li>
 				<i18n-t keypath="pages.rooms.infoAlert.welcome.furtherInformation" scope="global">
 					<template #helpLink>
-						<RouterLink to="/help/articles/raeume/raeume-und-ihre-funktionen" data-testid="rooms-help-link">
+						<RouterLink to="/help/articles/was-ist-ein-raum" data-testid="rooms-help-link">
 							{{ t("pages.rooms.infoAlert.welcome.furtherInformation.help") }}
 						</RouterLink>
 					</template>

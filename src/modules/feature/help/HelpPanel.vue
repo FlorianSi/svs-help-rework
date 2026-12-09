@@ -1,7 +1,7 @@
 <template>
 	<!--
-		Side panel next to the page (prototype "In-App-Hilfe"): no scrim and no focus trap, so the page stays usable
-		while the help is open. Esc and the close button close it.
+		Seitenleiste neben der Seite: ohne Abdunklung und ohne Fokusfalle, damit die Seite bedienbar bleibt,
+		während die Hilfe offen ist. Esc und „Schließen“ schließen sie. Eine für die ganze App (store.panel).
 	-->
 	<VDialog
 		v-model="isOpen"
@@ -13,226 +13,197 @@
 		scroll-strategy="none"
 		transition="slide-x-reverse-transition"
 		:content-props="{ 'aria-label': t('feature.help.panel.title') }"
-		data-testid="help-context-dialog"
+		data-testid="help-panel"
 	>
 		<VCard class="help-panel" @keydown.esc.stop="isOpen = false">
-			<div class="help-panel__header">
+			<header class="help-panel__head">
 				<VBtn
-					v-if="history.length"
+					v-if="stack.length > (store.panel.unitId ? 1 : 0)"
 					:icon="mdiArrowLeft"
 					variant="text"
 					size="small"
 					:aria-label="t('feature.help.panel.back')"
 					data-testid="help-panel-back"
-					@click="goBack"
+					@click="stack.pop()"
 				/>
-				<VIcon v-else :icon="mdiHelpCircleOutline" color="primary" class="mx-2" />
+				<VIcon v-else :icon="mdiLifebuoy" color="primary" class="mx-2" />
 				<div class="flex-1-1 min-w-0">
-					<div class="font-weight-bold">{{ t("feature.help.panel.title") }}</div>
-					<div v-if="pageLabel" class="text-caption text-medium-emphasis text-truncate">
+					<div class="font-weight-bold text-truncate" :lang="current?.lang">
+						{{ current ? current.title : t("feature.help.panel.title") }}
+					</div>
+					<div v-if="!current && pageLabel" class="text-caption text-medium-emphasis text-truncate">
 						{{ t("feature.help.panel.context", { label: pageLabel }) }}
 					</div>
 				</div>
 				<VBtn
+					v-if="current"
+					:icon="mdiOpenInNew"
+					variant="text"
+					size="small"
+					:to="unitPath(current.id, currentAnchor)"
+					:title="t('feature.help.panel.open')"
+					:aria-label="t('feature.help.panel.open')"
+					data-testid="help-panel-open-page"
+				/>
+				<VBtn
 					:icon="mdiClose"
 					variant="text"
 					size="small"
-					:aria-label="t('common.labels.close')"
-					data-testid="help-context-close"
+					:aria-label="t('feature.help.panel.close')"
+					data-testid="help-panel-close"
 					@click="isOpen = false"
 				/>
-			</div>
-
-			<div class="px-4 pb-2">
-				<VTextField
-					v-model="query"
-					:aria-label="t('feature.help.panel.search')"
-					:placeholder="t('feature.help.panel.search')"
-					:prepend-inner-icon="mdiMagnify"
-					type="search"
-					density="compact"
-					variant="outlined"
-					hide-details
-					clearable
-					data-testid="help-panel-search"
-					@focus="store.ensureSearch()"
-					@click:clear="query = ''"
-				/>
-			</div>
+			</header>
 
 			<div ref="body" class="help-panel__body">
-				<!-- search inside the panel: the reader stays on the page -->
-				<section v-if="trimmedQuery" data-testid="help-panel-results">
-					<div class="help-panel__label" role="status">
-						{{ t("feature.help.panel.results", { query: trimmedQuery }) }}
+				<template v-if="current">
+					<p class="text-body-2 text-medium-emphasis mb-3" :lang="current.lang">{{ current.summary }}</p>
+					<p v-if="current.lang !== store.locale" class="text-caption mb-3 help-panel__fallback">
+						{{ t("pages.help.unit.fallback") }}
+					</p>
+					<HelpUnitContent
+						:unit-id="current.id"
+						:lang="current.lang"
+						compact
+						embedded
+						@navigate="openUnit"
+						@rendered="scrollToAnchor"
+					/>
+					<div v-if="related.length" class="mt-4">
+						<div class="text-caption font-weight-bold mb-1">{{ t("feature.help.panel.more") }}</div>
+						<button v-for="r in related" :key="r.id" type="button" class="help-panel__item" @click="openUnit(r.id)">
+							<VIcon :icon="TYPE_ICONS[r.type]" size="16" color="primary" class="mt-1" />
+							<span>{{ r.title }}</span>
+						</button>
 					</div>
-					<VProgressLinear v-if="!store.isSearchReady" indeterminate color="primary" />
-					<VList v-else-if="hits.length" density="compact" class="pa-0">
-						<VListItem
-							v-for="(hit, rank) in hits"
-							:key="hit.article.id"
-							:title="hit.section.title || hit.article.title"
-							:subtitle="hit.section.title ? hit.article.title : undefined"
-							:lang="hit.article.fallbackLocale"
-							class="px-0"
-							data-testid="help-panel-hit"
-							@click="showHit(hit.article.id, hit.section.id, rank)"
-						/>
-					</VList>
-					<p v-else class="text-body-2">{{ t("feature.help.panel.none") }}</p>
-				</section>
-
-				<template v-else-if="current">
-					<h2 class="help-panel__title" :lang="current.article.fallbackLocale">{{ entryTitle(current) }}</h2>
-					<p
-						v-if="current.section"
-						class="text-body-2 text-medium-emphasis mb-3"
-						:lang="current.article.fallbackLocale"
-					>
-						{{ current.article.title }}
-					</p>
-					<p v-if="current.article.fallbackLocale" class="text-caption text-medium-emphasis mb-2">
-						{{ t("pages.help.article.fallback") }}
-					</p>
-					<p
-						v-else-if="current.article.machineTranslated"
-						class="text-caption text-medium-emphasis mb-2"
-						data-testid="help-context-machine-translated"
-					>
-						{{ t("pages.help.article.machineTranslated") }}
-					</p>
-					<div :lang="current.article.fallbackLocale">
-						<HelpArticleContent v-if="html !== undefined" :html="html" @navigate="isOpen = false" />
-						<VProgressLinear v-else indeterminate color="primary" data-testid="help-context-loading" />
+				</template>
+				<template v-else>
+					<VTextField
+						v-model="query"
+						:prepend-inner-icon="mdiMagnify"
+						:placeholder="t('feature.help.panel.search')"
+						:aria-label="t('feature.help.panel.search')"
+						density="compact"
+						hide-details
+						clearable
+						class="mb-3"
+						data-testid="help-panel-search"
+						@focus="store.ensureSearch()"
+					/>
+					<div class="text-caption font-weight-bold mb-1">
+						{{ isSearching ? t("feature.help.panel.results", { q: query }) : t("feature.help.panel.forPage") }}
 					</div>
+					<p v-if="!list.length" class="text-body-2 text-medium-emphasis">{{ t("feature.help.panel.none") }}</p>
+					<button
+						v-for="u in list"
+						:key="u.id"
+						type="button"
+						class="help-panel__item"
+						data-testid="help-panel-item"
+						@click="openUnit(u.id)"
+					>
+						<VIcon :icon="TYPE_ICONS[u.type]" size="18" color="primary" class="mt-1" />
+						<span>
+							<span class="d-block font-weight-bold" :lang="u.lang">{{ u.title }}</span>
+							<span class="d-block text-caption text-medium-emphasis" :lang="u.lang">{{ u.summary }}</span>
+						</span>
+					</button>
 					<VBtn
-						:to="linkOf(current)"
-						:append-icon="mdiArrowRight"
-						variant="tonal"
+						v-if="!isSearching && !showAll && pageUnits.length > 7"
+						variant="text"
+						size="small"
 						color="primary"
-						class="mt-4"
-						data-testid="help-context-open-article"
-						@click="isOpen = false"
+						class="mt-1"
+						@click="showAll = true"
 					>
-						{{ t("feature.help.contextButton.openArticle") }}
+						{{ t("feature.help.panel.all", { n: pageUnits.length }) }}
 					</VBtn>
-
-					<section v-if="forPage.length" class="mt-6" data-testid="help-panel-for-page">
-						<div class="help-panel__label">{{ t("feature.help.panel.forPage") }}</div>
-						<VList density="compact" class="pa-0">
-							<VListItem
-								v-for="entry in forPage"
-								:key="entry.key"
-								:title="entryTitle(entry)"
-								:lang="entry.article.fallbackLocale"
-								:append-icon="mdiChevronRight"
-								class="px-0"
-								data-testid="help-panel-for-page-item"
-								@click="show(entry)"
-							/>
-						</VList>
-					</section>
 				</template>
 			</div>
 
-			<div class="help-panel__footer">
-				<VBtn to="/help" variant="text" size="small" data-testid="help-panel-home" @click="isOpen = false">
-					{{ t("feature.help.panel.home") }}
-				</VBtn>
-				<VSpacer />
-				<VBtn href="/help/contact" variant="text" size="small" @click="onContact">
-					{{ t("pages.help.contact.link") }}
-				</VBtn>
-			</div>
+			<footer class="help-panel__foot text-caption">
+				<RouterLink :to="HELP_ROUTE" class="mr-4">{{ t("feature.help.panel.home") }}</RouterLink>
+				<a :href="CONTACT_PATH" @click="store.track({ name: 'help_contact_open', from_unit: current?.id ?? null })">
+					{{ t("feature.help.panel.contact") }}
+				</a>
+			</footer>
 		</VCard>
 	</VDialog>
 </template>
 
 <script setup lang="ts">
-import HelpArticleContent from "./HelpArticleContent.vue";
-import { type HelpContextEntry, useHelpCenterStore } from "@data-help";
-import {
-	mdiArrowLeft,
-	mdiArrowRight,
-	mdiChevronRight,
-	mdiClose,
-	mdiHelpCircleOutline,
-	mdiMagnify,
-} from "@icons/material";
-import { refDebounced } from "@vueuse/core";
-import { computed, ref, useTemplateRef, watch } from "vue";
+import { TYPE_ICONS } from "./help-icons";
+import { CONTACT_PATH, HELP_ROUTE, unitPath } from "./help-links";
+import HelpUnitContent from "./HelpUnitContent.vue";
+import { type HelpUnit, useHelpCenterStore } from "@data-help";
+import { mdiArrowLeft, mdiClose, mdiLifebuoy, mdiMagnify, mdiOpenInNew } from "@icons/material";
+import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRoute } from "vue-router";
 
-const props = defineProps<{
-	/** context key (e.g. "room.members") or article id with optional #anchor */
-	helpRef: string;
-	/** name of the page, shown as "zu: …" */
-	pageLabel?: string;
-}>();
-const isOpen = defineModel<boolean>({ default: false });
-
+/**
+ * Seitenleiste der Kontexthilfe. Zeigt eine Einheit (vom Hilfepunkt) oder – ohne Einheit – die Hilfen
+ * „passend zu dieser Seite“ (ui_contexts = Routenname) mit Suche. Links in der Einheit öffnen hier weiter.
+ */
 const { t } = useI18n();
 const store = useHelpCenterStore();
+const route = useRoute();
 
-/** entry shown; starts with the one of helpRef, the reader can move to related entries and back */
-const current = ref<HelpContextEntry>();
-const history = ref<HelpContextEntry[]>([]);
+const isOpen = computed({
+	get: () => store.panel.open,
+	set: (v) => (v ? undefined : store.closePanel()),
+});
+
+type Entry = { id: string; anchor?: string };
+const stack = ref<Entry[]>([]);
 const query = ref("");
-const debounced = refDebounced(query, 150);
-const trimmedQuery = computed(() => (debounced.value ?? "").trim());
-const hits = computed(() => (trimmedQuery.value ? store.search(trimmedQuery.value).slice(0, 8) : []));
+const showAll = ref(false);
+const body = ref<HTMLElement>();
 
-const forPage = computed(() => store.entriesForPage(props.helpRef).filter((e) => e.key !== current.value?.key));
-const html = computed(() => (current.value ? store.getEntryHtml(current.value) : undefined));
-const body = useTemplateRef<HTMLElement>("body");
-
-const entryTitle = (entry: HelpContextEntry) => entry.section?.title || entry.article.title;
-const linkOf = (entry: HelpContextEntry) =>
-	store.linkTo(`${entry.article.id}${entry.section ? `#${entry.section.id}` : ""}`);
-
-const show = (entry: HelpContextEntry, remember = true) => {
-	if (remember && current.value) history.value.push(current.value);
-	current.value = entry;
-	query.value = "";
-	store.loadArticle(entry.article.id);
-	body.value?.scrollTo?.({ top: 0 });
-};
-const goBack = () => {
-	const previous = history.value.pop();
-	if (previous) show(previous, false);
-};
-const showHit = (articleId: string, sectionId: string, rank: number) => {
-	store.track({ name: "help_search_result_click", article: articleId, rank, place: "panel" });
-	const entry = store.resolve(sectionId ? `${articleId}#${sectionId}` : articleId);
-	if (entry) show(entry);
-};
-const onContact = () => store.track({ name: "help_contact_open", from: `panel:${props.helpRef}` });
-
-watch(trimmedQuery, (q) => {
-	if (q) store.ensureSearch();
-});
-
-let lastTracked = "";
-watch([trimmedQuery, () => store.isSearchReady], ([value, ready]) => {
-	if (!value || !ready || value === lastTracked) return;
-	lastTracked = value;
-	store.track({ name: "help_search", query_length: value.length, hits: hits.value.length, place: "panel" });
-	if (!hits.value.length) store.track({ name: "help_search_no_result", query: value, place: "panel" });
-});
-
-// every opening starts with the help for this place
 watch(
-	isOpen,
-	async (open) => {
+	() => [store.panel.open, store.panel.unitId, store.panel.anchor] as const,
+	([open, unitId, anchor]) => {
 		if (!open) return;
-		await store.ensureLoaded();
-		history.value = [];
+		stack.value = unitId ? [{ id: unitId, anchor }] : [];
 		query.value = "";
-		const entry = store.resolve(props.helpRef);
-		if (entry) show(entry, false);
+		showAll.value = false;
+		void store.ensureLoaded();
 	},
 	{ immediate: true }
 );
+
+const top = computed(() => stack.value[stack.value.length - 1]);
+const current = computed<HelpUnit | undefined>(() => (top.value ? store.repo?.unit(top.value.id) : undefined));
+const currentAnchor = computed(() => top.value?.anchor);
+const related = computed(() => (current.value && store.repo ? store.repo.related(current.value) : []));
+
+const routeName = computed(() => store.panel.routeName ?? String(route.name ?? ""));
+const pageLabel = computed(() => store.panel.pageLabel ?? store.index?.ui_contexts[routeName.value]?.label);
+const pageUnits = computed(() => store.repo?.forPage(routeName.value, store.audience) ?? []);
+const isSearching = computed(() => (query.value ?? "").trim().length >= 2);
+const list = computed(() => {
+	if (isSearching.value) return store.search(query.value, { limit: 8 }).map((h) => h.unit);
+	return showAll.value ? pageUnits.value : pageUnits.value.slice(0, 7);
+});
+
+const openUnit = (id: string, anchor?: string) => {
+	const unit = store.repo?.unit(id);
+	if (!unit) return;
+	stack.value.push({ id, anchor });
+	store.track({ name: "help_unit_view", unit: id, topic: unit.topic, surface: "panel", lang: unit.lang });
+	body.value?.scrollTo({ top: 0 });
+};
+
+const scrollToAnchor = async () => {
+	const anchor = currentAnchor.value;
+	if (!anchor) return;
+	await nextTick();
+	const el = body.value?.querySelector<HTMLElement>(`[id="${CSS.escape(anchor)}"]`);
+	if (!el) return;
+	el.scrollIntoView({ block: "start" });
+	el.setAttribute("tabindex", "-1");
+	el.focus({ preventScroll: true });
+};
 </script>
 
 <style lang="scss" scoped>
@@ -244,46 +215,54 @@ watch(
 	border-left: 1px solid rgba(var(--v-theme-on-surface), 0.12);
 }
 
-.help-panel__header {
+.help-panel__head {
 	display: flex;
 	align-items: center;
-	gap: 4px;
-	padding: 8px 8px 8px 8px;
+	gap: 6px;
+	padding: 8px 6px 8px 8px;
+	border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.1);
 }
 
 .help-panel__body {
 	flex: 1 1 auto;
 	overflow-y: auto;
-	padding: 8px 16px 16px;
+	padding: 14px 16px;
 	overscroll-behavior: contain;
 }
 
-.help-panel__title {
-	font-size: 1.2rem;
-	font-weight: 700;
-	line-height: 1.3;
-	margin-bottom: 4px;
+.help-panel__foot {
+	padding: 10px 16px;
+	border-top: 1px solid rgba(var(--v-theme-on-surface), 0.1);
 }
 
-.help-panel__label {
-	font-size: 0.8rem;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
-	color: rgba(var(--v-theme-on-surface), 0.6);
-	margin-bottom: 4px;
-}
-
-.help-panel__footer {
+.help-panel__item {
 	display: flex;
-	align-items: center;
-	padding: 4px 8px;
-	border-top: 1px solid rgba(var(--v-theme-on-surface), 0.12);
+	gap: 10px;
+	width: 100%;
+	text-align: left;
+	padding: 8px;
+	border-radius: 8px;
+	background: none;
+	border: 0;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+
+	&:hover,
+	&:focus-visible {
+		background: rgb(var(--v-theme-primary-lighten));
+	}
+}
+
+.help-panel__fallback {
+	padding: 6px 10px;
+	border-radius: 6px;
+	background: rgb(var(--v-theme-primary-lighten));
 }
 </style>
 
 <style lang="scss">
-// the dialog content is teleported, so this cannot be scoped
+// der Dialoginhalt wird teleportiert, daher nicht scoped
 .help-panel-overlay > .v-overlay__content {
 	position: fixed;
 	top: var(--topbar-height, 64px);

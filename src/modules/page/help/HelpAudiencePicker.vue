@@ -1,66 +1,62 @@
 <template>
-	<div class="audience-picker" role="radiogroup" :aria-label="t('pages.help.audience.label')">
-		<span class="audience-picker__label" aria-hidden="true">{{ t("pages.help.audience.label") }}:</span>
+	<div
+		class="help-audience"
+		:class="{ 'help-audience--center': center }"
+		role="radiogroup"
+		:aria-label="label ?? t('pages.help.audience.label')"
+		data-testid="help-audience-picker"
+	>
+		<span class="help-audience__label">{{ label ?? t("pages.help.audience.label") }}:</span>
 		<button
-			v-for="(option, index) in HELP_AUDIENCES"
-			:key="option"
-			ref="buttons"
+			v-for="a in OPTIONS"
+			:key="a"
 			type="button"
 			role="radio"
-			class="audience-picker__option"
-			:class="{ selected: option === modelValue }"
-			:aria-checked="option === modelValue"
-			:tabindex="option === modelValue ? 0 : -1"
-			:data-testid="`help-audience-${option}`"
-			@click="select(option)"
-			@keydown="onKeydown($event, index)"
+			class="help-audience__option"
+			:class="{ 'help-audience__option--selected': store.audience === a }"
+			:aria-checked="store.audience === a"
+			:data-testid="`help-audience-${a}`"
+			@click="store.setAudience(a)"
 		>
-			{{ t(`pages.help.audience.${option}`) }}
+			{{ t(`pages.help.audience.${a}`) }}
 		</button>
 	</div>
 </template>
 
 <script setup lang="ts">
-import { HELP_AUDIENCES, type HelpAudience } from "@data-help";
-import { useTemplateRef } from "vue";
+import { type HelpAudience, useHelpCenterStore } from "@data-help";
 import { useI18n } from "vue-i18n";
 
-const modelValue = defineModel<HelpAudience>({ required: true });
+/**
+ * Rollenwahl – überall dasselbe Bedienelement mit sichtbarem Zustand. Wirkung: Suchreihenfolge, „Häufig gesucht“
+ * und Themenlisten passen sich an. Vorbelegt mit der eigenen Rolle, ohne Anmeldung „Alle“.
+ */
+defineProps<{ label?: string; center?: boolean }>();
 const { t } = useI18n();
-const buttons = useTemplateRef<HTMLButtonElement[]>("buttons");
-
-const select = (option: HelpAudience) => {
-	modelValue.value = option;
-};
-
-// radio group: arrow keys move the selection (WAI-ARIA radio group pattern)
-const onKeydown = (event: KeyboardEvent, index: number) => {
-	const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-	if (!step) return;
-	event.preventDefault();
-	const next = (index + step + HELP_AUDIENCES.length) % HELP_AUDIENCES.length;
-	select(HELP_AUDIENCES[next]);
-	buttons.value?.[next]?.focus();
-};
+const store = useHelpCenterStore();
+const OPTIONS: HelpAudience[] = ["alle", "lernende", "lehrende", "schulleitung", "admins"];
 </script>
 
 <style lang="scss" scoped>
-.audience-picker {
+.help-audience {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	justify-content: center;
 	gap: 6px;
 }
 
-.audience-picker__label {
+.help-audience--center {
+	justify-content: center;
+}
+
+.help-audience__label {
 	white-space: nowrap;
 	font-size: 0.92rem;
 	color: rgba(var(--v-theme-on-surface), 0.75);
 	margin-right: 2px;
 }
 
-.audience-picker__option {
+.help-audience__option {
 	flex: none;
 	font: inherit;
 	font-size: 0.95rem;
@@ -78,31 +74,26 @@ const onKeydown = (event: KeyboardEvent, index: number) => {
 	&:hover {
 		border-color: rgb(var(--v-theme-primary));
 	}
+}
 
-	&:focus-visible {
-		outline: 2px solid rgb(var(--v-theme-primary));
-		outline-offset: 2px;
-	}
-
-	&.selected {
-		background: rgb(var(--v-theme-primary));
-		border-color: rgb(var(--v-theme-primary));
-		color: rgb(var(--v-theme-on-primary));
-		font-weight: 700;
-	}
+.help-audience__option--selected {
+	background: rgb(var(--v-theme-primary));
+	border-color: rgb(var(--v-theme-primary));
+	color: rgb(var(--v-theme-on-primary));
+	font-weight: 700;
 }
 
 @media (max-width: 600px) {
-	.audience-picker {
+	.help-audience {
 		flex-wrap: nowrap;
 		overflow-x: auto;
-		justify-content: flex-start;
+		justify-content: flex-start !important;
 		margin-inline: -16px;
 		padding: 2px 16px;
 		scrollbar-width: none;
 	}
 
-	.audience-picker__option {
+	.help-audience__option {
 		min-height: 40px;
 	}
 }

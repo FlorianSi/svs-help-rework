@@ -1,0 +1,177 @@
+<template>
+	<DefaultWireframe
+		:headline="t('pages.tool.title')"
+		:breadcrumbs="breadcrumbs"
+		max-width="short"
+		data-testid="school-external-tool-configurator-title"
+	>
+		<div data-testId="tool-configuration-infotext">
+			<p>
+				{{ t("components.administration.externalToolsSection.description.firstParagraph") }}
+			</p>
+			<p>
+				<i18n-t keypath="components.administration.externalToolsSection.description.secondParagraph" scope="global">
+					<a href="https://docs.dbildungscloud.de/x/uoKqDg" target="_blank" rel="noopener"
+						>{{ t("components.administration.externalToolsSection.description.secondParagraph.link") }}
+					</a>
+				</i18n-t>
+			</p>
+		</div>
+		<VSpacer class="mt-10" />
+		<ExternalToolConfigurator
+			:templates="schoolExternalToolConfigurationTemplates"
+			:configuration="configuration"
+			:error="apiError"
+			:loading="loading"
+			@cancel="onCancel"
+			@save="onSave"
+		>
+			<template #aboveSettings="{ selectedTemplate }">
+				<ExternalToolMediumDetails
+					v-if="selectedTemplate && selectedTemplate.medium"
+					:selected-template-medium="selectedTemplate.medium"
+				/>
+			</template>
+			<template #aboveParameters="{ selectedTemplate }">
+				<VCheckbox
+					v-if="selectedTemplate"
+					v-model="isDeactivated"
+					:label="$t('pages.tool.deactivate.label')"
+					data-testId="configuration-deactivate-checkbox"
+				/>
+			</template>
+		</ExternalToolConfigurator>
+	</DefaultWireframe>
+</template>
+
+<script setup lang="ts">
+import ExternalToolConfigurator from "@/components/administration/external-tools-configuration/ExternalToolConfigurator.vue";
+import ExternalToolMediumDetails from "@/components/administration/external-tools-configuration/ExternalToolMediumDetails.vue";
+import { BusinessError } from "@/types/common/commons";
+import { mapAxiosErrorToResponseError } from "@/utils/api";
+import { buildPageTitle } from "@/utils/pageTitle";
+import { notifySuccess, useAppStoreRefs } from "@data-app";
+import {
+	SchoolExternalTool,
+	SchoolExternalToolConfigurationTemplate,
+	SchoolExternalToolMapper,
+	SchoolExternalToolSave,
+	ToolParameterEntry,
+	useSchoolExternalToolConfigurator,
+} from "@data-external-tool";
+import { Breadcrumb, DefaultWireframe } from "@ui-layout";
+import { useTitle } from "@vueuse/core";
+import { computed, ComputedRef, onMounted, Ref, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
+
+const props = defineProps<{
+	configId?: string;
+}>();
+
+const { school } = useAppStoreRefs();
+const {
+	loadConfigurationTemplateForSchoolExternalTool,
+	loadSchoolExternalTool,
+	loadAvailableToolsForSchool,
+	updateSchoolExternalTool,
+	createSchoolExternalTool,
+	schoolExternalToolConfigurationTemplates,
+	createOrUpdateToolError,
+	isLoadingAvailableTools,
+	isLoadingConfigurationTemplate,
+} = useSchoolExternalToolConfigurator();
+
+const { t } = useI18n();
+
+const pageTitle = buildPageTitle(t("pages.tool.title"), t("pages.administration.school.index.title"));
+useTitle(pageTitle);
+
+const schoolSettingPath = "/administration/school-settings";
+
+const breadcrumbs: ComputedRef<Breadcrumb[]> = computed(() => [
+	{
+		title: t("pages.administration.school.index.title"),
+		to: schoolSettingPath,
+	},
+	{
+		title: t("pages.tool.title"),
+		disabled: true,
+	},
+]);
+
+const hasData = ref(false);
+const loading = computed(() => !hasData.value || isLoadingAvailableTools.value || isLoadingConfigurationTemplate.value);
+
+const configuration: Ref<SchoolExternalTool | undefined> = ref();
+
+const apiError = computed<BusinessError | undefined>(() => {
+	if (!createOrUpdateToolError.value) return undefined;
+
+	const apiError = mapAxiosErrorToResponseError(createOrUpdateToolError.value);
+
+	return {
+		error: apiError,
+		statusCode: apiError.code,
+		message: apiError.message,
+	};
+});
+
+const router = useRouter();
+const onCancel = () => {
+	router.push({ path: schoolSettingPath });
+};
+
+const isDeactivated: Ref<boolean> = ref(false);
+
+const onSave = async (
+	template: SchoolExternalToolConfigurationTemplate,
+	configuredParameterValues: ToolParameterEntry[]
+) => {
+	if (school.value) {
+		const schoolExternalTool: SchoolExternalToolSave = SchoolExternalToolMapper.mapTemplateToSchoolExternalToolSave(
+			template.externalToolId,
+			configuredParameterValues,
+			school.value.id,
+			isDeactivated.value
+		);
+
+		if (props.configId) {
+			await updateSchoolExternalTool({
+				schoolExternalToolId: props.configId,
+				schoolExternalTool,
+			});
+		} else {
+			await createSchoolExternalTool(schoolExternalTool);
+		}
+	}
+
+	if (!createOrUpdateToolError.value) {
+		const message = props.configId
+			? t("components.administration.externalToolsSection.notification.updated")
+			: t("components.administration.externalToolsSection.notification.created");
+
+		notifySuccess(message);
+
+		await router.push({
+			path: schoolSettingPath,
+			query: { openPanels: "tools" },
+		});
+	}
+};
+
+onMounted(async () => {
+	if (props.configId) {
+		// Loading order is important
+		await loadConfigurationTemplateForSchoolExternalTool(props.configId);
+
+		configuration.value = await loadSchoolExternalTool(props.configId);
+
+		isDeactivated.value = configuration.value?.isDeactivated ?? false;
+	} else if (school.value) {
+		await loadAvailableToolsForSchool(school.value.id);
+	}
+
+	hasData.value = true;
+});
+</script>

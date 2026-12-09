@@ -1,0 +1,61 @@
+# Порядок, назви та значки категорій (машинний переклад de/_categories.yml).
+erste-schritte:
+  title: Перші кроки
+  description: Початок роботи для учнів, вчителів, адміністраторів і керівництва школи
+  icon: start
+  group: konto
+raeume:
+  title: Кімнати
+  description: Створення кімнат, запрошення учасників, використання дошок
+  icon: room
+  group: unterricht
+themen-inhalte:
+  title: Теми та вміст
+  description: Створення, поширення й копіювання тем, інтерактивна дошка
+  icon: topic
+  group: unterricht
+aufgaben:
+  title: Завдання
+  description: Видача, здача та оцінювання завдань
+  icon: task
+  group: unterricht
+klassenverwaltung:
+  title: Керування класами
+  description: Створення й редагування класів та перехід у новий навчальний рік
+  icon: class
+  group: verwaltung
+probleme-beheben:
+  title: Розв’язання проблем
+  description: Відомі помилки та звернення до підтримки
+  icon: problem
+  group: konto
+kurse:
+  title: Курси
+  description: Створення, редагування, копіювання та архівування курсів
+  icon: course
+  group: unterricht
+hinweise-fuer-admins:
+  title: Поради для адміністраторів
+  description: Налаштування для всієї школи, LDAP, міграція та зовнішні інструменти
+  icon: admin-hints
+  group: verwaltung
+registrierung:
+  title: Реєстрація
+  description: Додавання користувачів, згоди, пароль і вхід
+  icon: registration
+  group: verwaltung
+hilfreiche-funktionen:
+  title: Корисні функції
+  description: Текстовий редактор, фільтри, QR-коди, мова та надійні паролі
+  icon: tips
+  group: konto
+videokonferenzen:
+  title: Відеоконференції
+  description: Налаштування, проведення та модерування відеоконференцій
+  icon: video
+  group: unterricht
+teams:
+  title: Команди
+  description: Ролі в команді, права доступу та керування командами
+  icon: team
+  group: unterricht

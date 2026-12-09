@@ -1,0 +1,11 @@
+# Search synonyms for en.
+bbb: [BigBlueButton, video conference]
+video call: [video conference]
+sign in: [log in, login]
+login: [log in]
+pw: [password]
+pupil: [student]
+teacher: [teachers]
+admin: [administrator, administration]
+upload: [files]
+board: [whiteboard]

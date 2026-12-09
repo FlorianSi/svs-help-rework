@@ -1,0 +1,63 @@
+# Reihenfolge, Titel und Icons der Kategorien auf der Hilfe-Startseite.
+# Der Schlüssel entspricht dem Ordnernamen unter content/help/de/.
+# group: Gruppe auf der Startseite (konto, unterricht, verwaltung; Titel in _start.yml).
+erste-schritte:
+  title: Erste Schritte
+  description: Der Einstieg für Lernende, Lehrkräfte, Admins und Schulleitungen
+  icon: start
+  group: konto
+raeume:
+  title: Räume
+  description: Räume anlegen, Mitglieder einladen, Bereiche nutzen
+  icon: room
+  group: unterricht
+themen-inhalte:
+  title: Themen & Inhalte
+  description: Themen erstellen, teilen und kopieren, Whiteboard nutzen
+  icon: topic
+  group: unterricht
+aufgaben:
+  title: Aufgaben
+  description: Aufgaben stellen, abgeben und bewerten
+  icon: task
+  group: unterricht
+klassenverwaltung:
+  title: Klassenverwaltung
+  description: Klassen anlegen, bearbeiten und ins neue Schuljahr versetzen
+  icon: class
+  group: verwaltung
+probleme-beheben:
+  title: Probleme beheben
+  description: Bekannte Fehler und Kontakt zum Support
+  icon: problem
+  group: konto
+kurse:
+  title: Kurse
+  description: Kurse anlegen, bearbeiten, kopieren und archivieren
+  icon: course
+  group: unterricht
+hinweise-fuer-admins:
+  title: Hinweise für Admins
+  description: Schulweite Einstellungen, LDAP, Migration und externe Tools
+  icon: admin-hints
+  group: verwaltung
+registrierung:
+  title: Registrierung
+  description: Nutzer:innen hinzufügen, Einwilligungen, Passwort und Login
+  icon: registration
+  group: verwaltung
+hilfreiche-funktionen:
+  title: Hilfreiche Funktionen
+  description: Texteditor, Filter, QR-Codes, Sprache und sichere Passwörter
+  icon: tips
+  group: konto
+videokonferenzen:
+  title: Videokonferenzen
+  description: Videokonferenzen einrichten, durchführen und moderieren
+  icon: video
+  group: unterricht
+teams:
+  title: Teams
+  description: Teamrollen, Berechtigungen und Teams verwalten
+  icon: team
+  group: unterricht

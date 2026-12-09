@@ -1,0 +1,260 @@
+import { SidebarGroupItem, SidebarItems, SidebarSingleItem } from "../types";
+import { Permission, SchulcloudTheme } from "@api-server";
+import { useEnvConfig } from "@data-env";
+import { useFilePaths } from "@data-file";
+import {
+	mdiAccountSupervisorCircleOutline,
+	mdiApplicationBracketsOutline,
+	mdiBookshelf,
+	mdiCalendarOutline,
+	mdiCogOutline,
+	mdiFolderOpenOutline,
+	mdiFormatListChecks,
+	mdiHelpCircleOutline,
+	mdiNewspaperVariantOutline,
+	mdiSchoolOutline,
+	mdiViewGridOutline,
+} from "@icons/material";
+import { computed, ComputedRef } from "vue";
+import { useI18n } from "vue-i18n";
+
+export const useSidebarItems = () => {
+	const { specificFiles } = useFilePaths();
+	const { t } = useI18n();
+
+	const pageLinks: ComputedRef<SidebarItems> = computed(() => [
+		{
+			title: "global.sidebar.item.overview",
+			to: "/dashboard",
+			icon: mdiViewGridOutline,
+			testId: "sidebar-dashboard",
+		},
+		{
+			title: "global.sidebar.item.rooms",
+			to: "/rooms",
+			icon: mdiAccountSupervisorCircleOutline,
+			testId: "sidebar-rooms",
+		},
+		{
+			title: "global.sidebar.item.courses",
+			to: "/rooms/courses-overview",
+			icon: mdiSchoolOutline,
+			testId: "sidebar-courses",
+		},
+		{
+			title: "global.sidebar.item.tasks",
+			to: "/tasks",
+			icon: mdiFormatListChecks,
+			permissions: [Permission.TASK_DASHBOARD_VIEW_V3, Permission.TASK_DASHBOARD_TEACHER_VIEW_V3],
+			testId: "sidebar-tasks",
+		},
+		{
+			title: "global.sidebar.item.files-old",
+			icon: mdiFolderOpenOutline,
+			testId: "sidebar-files",
+			children: [
+				{
+					title: "global.sidebar.item.filesPersonal",
+					href: "/files/my/",
+					testId: "sidebar-files-personalfiles",
+				},
+				{
+					title: "global.sidebar.item.courses",
+					href: "/files/courses/",
+					testId: "sidebar-files-coursefiles",
+				},
+				{
+					title: "global.sidebar.item.filesShared",
+					href: "/files/shared/",
+					testId: "sidebar-files-sharedfiles",
+				},
+			],
+		},
+		{
+			title: "pages.news.title",
+			to: "/news",
+			icon: mdiNewspaperVariantOutline,
+			testId: "sidebar-news",
+		},
+		{
+			title: "global.sidebar.item.calendar",
+			href: "/calendar",
+			icon: mdiCalendarOutline,
+			testId: "sidebar-calendar",
+		},
+		{
+			title: "feature.media-shelf.title",
+			to: "/media-shelf",
+			icon: mdiBookshelf,
+			feature: "FEATURE_MEDIA_SHELF_ENABLED",
+			testId: "sidebar-mediashelf",
+		},
+	]);
+
+	// TODO - adjust language keys, when old footer is removed
+	const legalLinks: ComputedRef<SidebarSingleItem[]> = computed(() => [
+		{
+			href:
+				"mailto:" +
+				useEnvConfig().value.ACCESSIBILITY_REPORT_EMAIL +
+				"?subject=" +
+				t("components.legacy.footer.accessibility.report"),
+			title: "components.legacy.footer.accessibility.report",
+			testId: "sidebar-accessibilityfeedback",
+			target: "_blank",
+			rel: "noopener",
+			feature: "ACCESSIBILITY_REPORT_EMAIL",
+			featureValue: `${useEnvConfig().value.ACCESSIBILITY_REPORT_EMAIL}`,
+			theme: [SchulcloudTheme.BRB, SchulcloudTheme.N21, SchulcloudTheme.THR],
+		},
+		{
+			href: specificFiles.value.accessibilityStatement,
+			title: "components.legacy.footer.accessibility.statement",
+			testId: "sidebar-system-accessibilitystatement",
+			target: "_blank",
+			rel: "noopener",
+			theme: [SchulcloudTheme.BRB, SchulcloudTheme.N21, SchulcloudTheme.THR],
+		},
+		{
+			to: "/imprint",
+			title: "components.legacy.footer.imprint",
+			testId: "sidebar-imprint",
+		},
+		{
+			href: "/termsofuse",
+			title: "components.legacy.footer.terms",
+			target: "_blank",
+			rel: "noopener",
+			testId: "sidebar-termsofuse",
+		},
+		{
+			href: "/privacypolicy",
+			title: "components.legacy.footer.privacy_policy_thr",
+			target: "_blank",
+			rel: "noopener",
+			testId: "sidebar-privacypolicy",
+		},
+		{
+			to: "/licenses",
+			title: "global.sidebar.item.licenses",
+			feature: "LICENSE_SUMMARY_URL",
+			featureValue: `${useEnvConfig().value.LICENSE_SUMMARY_URL}`,
+			testId: "sidebar-licenses",
+		},
+	]);
+
+	const systemLinks: SidebarSingleItem[] = [
+		{
+			href: `${useEnvConfig().value.ALERT_STATUS_URL}`,
+			title: "components.legacy.footer.status",
+			testId: "sidebar-system-status",
+			target: "_blank",
+			rel: "noopener",
+			feature: "ALERT_STATUS_URL",
+			featureValue: `${useEnvConfig().value.ALERT_STATUS_URL}`,
+		},
+		{
+			title: "global.sidebar.item.releaseNotes",
+			href: "/system/releases",
+			target: "_self",
+			testId: "sidebar-system-releases",
+		},
+		{
+			title: "components.legacy.footer.github",
+			href: "https://github.com/hpi-schul-cloud",
+			testId: "sidebar-system-github",
+			target: "_blank",
+			theme: [SchulcloudTheme.BRB, SchulcloudTheme.DEFAULT, SchulcloudTheme.THR],
+		},
+		{
+			to: "/system/security",
+			title: "components.legacy.footer.security",
+			testId: "sidebar-system-security",
+			theme: [SchulcloudTheme.DEFAULT],
+		},
+	];
+
+	const metaLinks: ComputedRef<SidebarGroupItem[]> = computed(() => [
+		{
+			title: "global.sidebar.item.management",
+			icon: mdiCogOutline,
+			permissions: [Permission.TEACHER_LIST, Permission.ADMIN_VIEW],
+			testId: "sidebar-management",
+			children: [
+				{
+					title: "global.sidebar.item.student",
+					to: "/administration/students",
+					permissions: [Permission.STUDENT_LIST],
+					testId: "sidebar-management-students",
+				},
+				{
+					title: "global.sidebar.item.teacher",
+					to: "/administration/teachers",
+					testId: "sidebar-management-teachers",
+				},
+				{
+					title: "pages.rooms.title",
+					to: "/administration/rooms/manage",
+					feature: "FEATURE_ADMINISTRATE_ROOMS_ENABLED",
+					permissions: useEnvConfig().value.FEATURE_ADMINISTRATE_ROOMS_ENABLED
+						? [Permission.SCHOOL_ADMINISTRATE_ROOMS]
+						: undefined,
+					testId: "sidebar-room-management",
+				},
+				{
+					title: "global.sidebar.item.courses",
+					to: "/administration/rooms/new",
+					testId: "sidebar-management-courses",
+					permissions: [Permission.ADMIN_VIEW],
+				},
+				{
+					title: "global.sidebar.item.classes",
+					to: "/administration/groups/classes",
+					testId: "sidebar-management-classes",
+					permissions: [Permission.ADMIN_VIEW, Permission.TEACHER_LIST],
+				},
+				{
+					title: "global.sidebar.item.school",
+					to: "/administration/school-settings",
+					testId: "sidebar-management-school",
+					permissions: [Permission.ADMIN_VIEW],
+				},
+			],
+		},
+		{
+			title: "global.sidebar.item.helpArea",
+			icon: mdiHelpCircleOutline,
+			testId: "sidebar-helpsection",
+			children: [
+				{
+					title: "global.sidebar.item.helpSection",
+					to: "/help",
+					testId: "sidebar-helpsection-helparticles",
+				},
+				{
+					title: "global.sidebar.item.contactSupport",
+					href: "/help/contact",
+					target: "_self",
+					testId: "sidebar-helpsection-contact",
+				},
+				{
+					title: "global.sidebar.item.training",
+					href: `${useEnvConfig().value.TRAINING_URL}`,
+					target: "_blank",
+					rel: "noopener",
+					testId: "sidebar-helpsection-trainings",
+					feature: "TRAINING_URL",
+					featureValue: `${useEnvConfig().value.TRAINING_URL}`,
+				},
+			],
+		},
+		{
+			title: "global.sidebar.item.system",
+			icon: mdiApplicationBracketsOutline,
+			testId: "sidebar-system",
+			children: systemLinks,
+		},
+	]);
+
+	return { pageLinks, legalLinks, metaLinks };
+};

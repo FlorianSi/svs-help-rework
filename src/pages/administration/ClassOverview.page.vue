@@ -1,0 +1,396 @@
+<template>
+	<DefaultWireframe
+		:headline="t('pages.administration.classes.index.title')"
+		max-width="full"
+		:fab-items="fab"
+		data-testid="admin-class-title"
+	>
+		<ThrInfoBanner />
+		<VTabs v-model="activeTab" class="mt-8 mb-4 d-flex" grow>
+			<VTab value="next" data-testid="admin-class-next-year-tab" :text="nextYear" />
+			<VTab value="current" data-testid="admin-class-current-year-tab" :text="currentYear" />
+			<VTab
+				value="archive"
+				data-testid="admin-class-previous-years-tab"
+				:text="t('pages.administration.common.label.archive')"
+			/>
+		</VTabs>
+		<VDataTableServer
+			v-model:items-per-page="pagination.limit"
+			:headers="headers"
+			:items="classes"
+			:items-length="pagination.total"
+			:page="page"
+			:items-per-page-options="[5, 10, 25, 50, 100]"
+			:loading="isFetching"
+			data-testid="admin-class-table"
+			mobile-breakpoint="sm"
+			@update:sort-by="onUpdateSortBy"
+			@update:items-per-page="onUpdateItemsPerPage"
+			@update:page="onUpdateCurrentPage"
+		>
+			<template #[`item.name`]="{ item }">
+				<span data-testid="class-table-name">
+					{{ item.name }}
+				</span>
+			</template>
+			<template #[`item.synchronizedCourses`]="{ item }">
+				<span data-testid="class-table-synced-courses">
+					{{ (item.synchronizedCourses || []).map((course: CourseInfo) => course.name).join(", ") || "" }}
+				</span>
+			</template>
+			<template #[`item.externalSourceName`]="{ item }">
+				<span data-testid="class-table-source">
+					{{ item.externalSourceName }}
+				</span>
+			</template>
+			<template #[`item.teacherNames`]="{ item }">
+				<span data-testid="class-table-teachers">
+					{{ item.teacherNames?.join(", ") || "" }}
+				</span>
+			</template>
+			<template #[`item.studentCount`]="{ item }">
+				<span data-testid="class-table-student-count">
+					{{ item.studentCount }}
+				</span>
+			</template>
+			<template #[`item.actions`]="{ item }">
+				<template v-if="showClassAction(item)">
+					<VBtn
+						:title="t('pages.administration.classes.manage')"
+						:aria-label="t('pages.administration.classes.manage')"
+						data-testid="legacy-class-table-manage-btn"
+						variant="outlined"
+						size="small"
+						:to="{
+							name: 'administration-classes-manage',
+							params: { classId: item.id },
+						}"
+						class="mx-1 px-1"
+						min-width="0"
+					>
+						<VIcon :icon="mdiAccountGroupOutline" />
+					</VBtn>
+					<VBtn
+						:title="t('pages.administration.classes.edit')"
+						:aria-label="t('pages.administration.classes.edit')"
+						data-testid="class-table-edit-btn"
+						variant="outlined"
+						size="small"
+						:to="{
+							name: 'administration-classes-edit',
+							params: { classId: item.id },
+						}"
+						class="mx-1 px-1"
+						min-width="0"
+					>
+						<VIcon :icon="mdiPencilOutline" />
+					</VBtn>
+					<VBtn
+						:title="t('pages.administration.classes.delete')"
+						:aria-label="t('pages.administration.classes.delete')"
+						data-testid="class-table-delete-btn"
+						variant="outlined"
+						size="small"
+						class="mx-1 px-1"
+						min-width="0"
+						@click="onDelete(item)"
+					>
+						<VIcon :icon="mdiTrashCanOutline" />
+					</VBtn>
+					<VBtn
+						:disabled="!item.isUpgradable"
+						:aria-label="t('pages.administration.classes.createSuccessor')"
+						:title="t('pages.administration.classes.createSuccessor')"
+						data-testid="class-table-successor-btn"
+						variant="outlined"
+						size="small"
+						:href="`/administration/classes/${item.id}/createSuccessor`"
+						class="mx-1 px-1"
+						min-width="0"
+					>
+						<VIcon :icon="mdiArrowUp" />
+					</VBtn>
+				</template>
+				<template v-else-if="showGroupAction(item)">
+					<VBtn
+						:title="t('pages.administration.classes.manage')"
+						:aria-label="t('pages.administration.classes.manage')"
+						data-testid="class-table-members-manage-btn"
+						variant="outlined"
+						size="small"
+						:to="{
+							name: 'administration-groups-classes-members',
+							params: { groupId: item.id },
+						}"
+						class="mx-1 px-1"
+						min-width="0"
+					>
+						<VIcon :icon="mdiAccountGroupOutline" />
+					</VBtn>
+					<VBtn
+						v-if="item.synchronizedCourses && item.synchronizedCourses.length"
+						:title="t('feature-course-sync.EndCourseSyncDialog.title')"
+						:aria-label="t('feature-course-sync.EndCourseSyncDialog.title')"
+						data-testid="class-table-end-course-sync-btn"
+						variant="outlined"
+						size="small"
+						class="mx-1 px-1"
+						min-width="0"
+						@click="onClickEndSyncIcon(item)"
+					>
+						<VIcon :icon="mdiSyncOff" />
+					</VBtn>
+				</template>
+			</template>
+		</VDataTableServer>
+		<EndCourseSyncDialog
+			v-model:is-open="isEndSyncDialogOpen"
+			data-testid="end-course-sync-dialog"
+			:course-name="selectedItemForSync.courseName"
+			:group-name="selectedItemForSync.groupName"
+			:course-id="selectedItemForSync.courseId"
+			@success="loadClassList"
+		/>
+
+		<p class="mt-4" data-testid="admin-class-hint">
+			{{
+				t("pages.administration.common.hint", {
+					institute_title: instituteTitle,
+				})
+			}}
+		</p>
+	</DefaultWireframe>
+</template>
+
+<script setup lang="ts">
+import ThrInfoBanner from "@/pages/administration/ThrInfoBanner.vue";
+import { SortOrder } from "@/types/enum/sort-order.enum";
+import { askDeletion } from "@/utils/confirmation-dialog.utils";
+import { buildPageTitle } from "@/utils/pageTitle";
+import { ClassSortQueryType, Permission, SchoolYearQueryType, SchulcloudTheme } from "@api-server";
+import { useAppStore, useSchoolStoreRefs } from "@data-app";
+import { useEnvConfig, useEnvStore } from "@data-env";
+import { ClassInfo, ClassRootType, CourseInfo, useGroupClasses } from "@data-group";
+import { EndCourseSyncDialog } from "@feature-course-sync";
+import {
+	mdiAccountGroupOutline,
+	mdiArrowUp,
+	mdiPencilOutline,
+	mdiPlus,
+	mdiSyncOff,
+	mdiTrashCanOutline,
+} from "@icons/material";
+import { DefaultWireframe } from "@ui-layout";
+import { FabAction } from "@ui-speed-dial-menu";
+import { useTitle } from "@vueuse/core";
+import { storeToRefs } from "pinia";
+import { computed, ComputedRef, onMounted, PropType, Ref, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRoute, useRouter } from "vue-router";
+import { DataTableHeader } from "vuetify";
+
+type Tab = "current" | "next" | "archive";
+// vuetify typing: https://github.com/vuetifyjs/vuetify/blob/master/packages/vuetify/src/components/VDataTable/composables/sort.ts#L29-L29
+type ClassSortItem = {
+	key: ClassSortQueryType;
+	order?: boolean | "asc" | "desc";
+};
+
+const props = defineProps({
+	tab: {
+		type: String as PropType<Tab>,
+		default: "current",
+	},
+});
+
+const { hasPermission } = useAppStore();
+const { deleteClass, fetchClassesForSchool, classes, isFetching, pagination, page, sortBy, sortOrder } =
+	useGroupClasses();
+
+const route = useRoute();
+const router = useRouter();
+
+const { t } = useI18n();
+const { schoolDetails } = useSchoolStoreRefs();
+const { instituteTitle } = storeToRefs(useEnvStore());
+
+const activeTab = computed({
+	get() {
+		return props.tab;
+	},
+	set(newTab: string) {
+		onTabsChange(newTab);
+	},
+});
+
+useTitle(buildPageTitle(t("pages.administration.classes.index.title")));
+
+const schoolYearQueryType = computed(() => {
+	switch (props.tab) {
+		case "next":
+			return SchoolYearQueryType.NEXT_YEAR;
+		case "current":
+			return SchoolYearQueryType.CURRENT_YEAR;
+		case "archive":
+			return SchoolYearQueryType.PREVIOUS_YEARS;
+		default:
+			return SchoolYearQueryType.CURRENT_YEAR;
+	}
+});
+
+const nextYear = computed(() => schoolDetails.value.years.nextYear.name);
+const currentYear = computed(() => schoolDetails.value.years.activeYear.name);
+
+const showSourceHeader = computed(() => classes.value.some((classItem) => classItem.externalSourceName !== undefined));
+
+const hasEditPermission = hasPermission(Permission.CLASS_EDIT);
+const hasCreatePermission = hasPermission(Permission.CLASS_CREATE);
+
+const fab: ComputedRef<FabAction[] | undefined> = computed(() =>
+	!(useEnvConfig().value.SC_THEME === SchulcloudTheme.THR) && hasCreatePermission.value
+		? [
+				{
+					icon: mdiPlus,
+					label: t("pages.administration.classes.index.add"),
+					to: "/administration/classes/create",
+					dataTestId: "fab_button_add_class",
+				},
+			]
+		: undefined
+);
+
+const showClassAction = (item: ClassInfo) => hasEditPermission.value && item.type === ClassRootType.CLASS;
+
+const showGroupAction = (item: ClassInfo) => hasEditPermission.value && item.type === ClassRootType.GROUP;
+
+const isEndSyncDialogOpen = ref(false);
+
+const selectedItem: Ref<ClassInfo | undefined> = ref();
+
+const selectedItemForSync: ComputedRef<{
+	courseName: string;
+	groupName: string;
+	courseId?: string;
+}> = computed(() => {
+	const synchronizedCourse: CourseInfo | undefined = selectedItem.value?.synchronizedCourse;
+
+	return {
+		courseId: synchronizedCourse?.id,
+		courseName: synchronizedCourse?.name ?? "",
+		groupName: selectedItem.value?.name ?? "",
+	};
+});
+
+const onClickEndSyncIcon = (selectedClass: ClassInfo) => {
+	selectedItem.value = selectedClass;
+	isEndSyncDialogOpen.value = true;
+};
+
+const onDelete = async (selectedClass: ClassInfo) => {
+	const shouldDelete = await askDeletion(
+		"pages.administration.classes.deleteDialog.title",
+		t("pages.administration.classes.deleteDialog.content", { itemName: selectedClass.name })
+	);
+	if (!shouldDelete) return;
+
+	await deleteClass({
+		classId: selectedClass.id,
+		query: schoolYearQueryType.value,
+	});
+};
+
+const courseSyncEnabled = computed(() => useEnvConfig().value.FEATURE_SCHULCONNEX_COURSE_SYNC_ENABLED);
+
+const headers = computed(() => {
+	const headerList: DataTableHeader<ClassInfo>[] = [
+		{
+			value: "name",
+			title: t("common.labels.classes"),
+			sortable: true,
+		},
+	];
+	if (courseSyncEnabled.value) {
+		headerList.push({
+			key: "synchronizedCourses",
+			value: (item: ClassInfo) => item.synchronizedCourses?.map((course: CourseInfo): string => course.name).join(", "),
+			title: t("pages.administration.classes.header.sync"),
+			sortable: true,
+		});
+	}
+	if (showSourceHeader.value) {
+		headerList.push({
+			value: "externalSourceName",
+			title: t("common.labels.externalsource"),
+			sortable: true,
+		});
+	}
+	headerList.push(
+		{
+			key: "teacherNames",
+			value: (item: ClassInfo) => item.teacherNames.join(", "),
+			title: t("common.labels.teacher.neutral"),
+			sortable: true,
+		},
+		{
+			value: "studentCount",
+			title: t("common.labels.students"),
+			sortable: true,
+		},
+		{
+			value: "actions",
+			title: t("pages.administration.actions"),
+			sortable: false,
+		}
+	);
+
+	return headerList;
+});
+
+const loadClassList = async () => {
+	await fetchClassesForSchool({
+		schoolYearQuery: schoolYearQueryType.value,
+	});
+};
+
+const onTabsChange = async (tab: string) => {
+	await router.replace({
+		query: { ...route.query, tab },
+	});
+	await loadClassList();
+};
+
+const onUpdateSortBy = async (newSortBy: ClassSortItem[]) => {
+	const fieldToSortBy = newSortBy[0];
+	sortBy.value = fieldToSortBy ? fieldToSortBy.key : undefined;
+	sortOrder.value = fieldToSortBy?.order === "desc" ? SortOrder.DESC : SortOrder.ASC;
+
+	await loadClassList();
+};
+
+const onUpdateCurrentPage = async (currentPage: number) => {
+	page.value = currentPage;
+	pagination.value.skip = (currentPage - 1) * pagination.value.limit;
+
+	await loadClassList();
+};
+const onUpdateItemsPerPage = async (itemsPerPage: number) => {
+	pagination.value.limit = itemsPerPage;
+
+	await loadClassList();
+};
+
+onMounted(() => {
+	onTabsChange(activeTab.value);
+});
+</script>
+<style lang="scss" scoped>
+:deep(.v-data-table-header__content) {
+	font-weight: bold;
+}
+
+/* table header for mobile view */
+:deep(.v-data-table__td-title) {
+	font-weight: bold;
+}
+</style>

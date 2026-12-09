@@ -1,0 +1,78 @@
+# Start page (machine translation of de/_start.yml).
+groups:
+  konto:
+    title: "Cuenta y ayuda"
+    description: 'Para todos: desde el primer inicio de sesión hasta resolver un problema.'
+  unterricht:
+    title: "Docencia y colaboración"
+    description: Para profesorado y alumnado.
+    roles:
+    - teacher
+    - student
+  verwaltung:
+    title: "Gestionar el centro"
+    description: Para administradores y dirección escolar.
+    roles:
+    - administrator
+popular:
+  all:
+  - ref: registrierung/login-anmeldung
+    label: Iniciar sesión
+  - ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-vergessen-und-selbst-zuruecksetzen
+    label: Contraseña olvidada
+  - ref: raeume/raeume-und-ihre-funktionen#wie-erstelle-ich-einen-raum
+    label: Crear una sala
+  - ref: videokonferenzen/an-videokonferenzen-teilnehmen
+    label: Unirse a una videoconferencia
+  - ref: hilfreiche-funktionen/sprache-aendern-change-language-cambiar-idioma
+    label: Cambiar idioma
+  teacher:
+  - ref: erste-schritte/liebe-lehrkraft
+    label: Primeros pasos
+  - ref: raeume/raeume-und-ihre-funktionen#wie-erstelle-ich-einen-raum
+    label: Crear una sala
+  - ref: raeume/raeume-und-ihre-funktionen#wie-fuege-ich-personen-einem-raum-hinzu
+    label: Añadir personas a una sala
+  - ref: aufgaben/aufgaben-funktionen-fuer-lehrkraefte
+    label: Asignar tareas
+  - ref: videokonferenzen/videokonferenzen-einrichten
+    label: Configurar una videoconferencia
+  student:
+  - ref: erste-schritte/liebe-schuelerin-lieber-schueler
+    label: Primeros pasos
+  - ref: registrierung/login-anmeldung#schueler-innen
+    label: Iniciar sesión
+  - ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-vergessen-und-selbst-zuruecksetzen
+    label: Contraseña olvidada
+  - ref: aufgaben/aufgaben-funktionen-fuer-schuelerinnen-und-schueler
+    label: Entregar tareas
+  - ref: videokonferenzen/an-videokonferenzen-teilnehmen
+    label: Unirse a una videoconferencia
+  administrator:
+  - ref: erste-schritte/liebe-r-admin
+    label: Primeros pasos
+  - ref: registrierung/nutzer-innen-hinzufuegen
+    label: Añadir usuarios
+  - ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-als-lernbegleitende-admin-zuruecksetzen
+    label: Restablecer contraseñas de otros
+  - ref: klassenverwaltung/klassen-in-neues-schuljahr-versetzen
+    label: Cambio de curso escolar
+  - ref: hinweise-fuer-admins/schulweite-funktionen-freischalten
+    label: Activar funciones
+
+landing:
+  teacher:
+    title: "Ayuda para docentes"
+    text: "Preparar las clases, colaborar con tu grupo, poner y evaluar tareas: aquí tienes todo lo que necesitas."
+    start: erste-schritte/liebe-lehrkraft
+    categories: [raeume, kurse, aufgaben, themen-inhalte, videokonferenzen, klassenverwaltung]
+  student:
+    title: "Ayuda para el alumnado"
+    text: "Entregar tareas, colaborar en salas y participar en videoconferencias: así te orientas."
+    start: erste-schritte/liebe-schuelerin-lieber-schueler
+    categories: [raeume, aufgaben, videokonferenzen, hilfreiche-funktionen]
+  administrator:
+    title: "Ayuda para administradores"
+    text: "Gestionar usuarios y clases, activar funciones para todo el centro y preparar el cambio de curso escolar."
+    start: erste-schritte/liebe-r-admin
+    categories: [registrierung, klassenverwaltung, hinweise-fuer-admins, raeume]

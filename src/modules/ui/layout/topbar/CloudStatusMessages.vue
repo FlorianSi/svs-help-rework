@@ -1,0 +1,90 @@
+<template>
+	<VList data-testid="status-alerts" min-width="250" max-height="400" class="alerts pa-0 rounded" lines="three">
+		<template v-for="(item, index) in statusAlerts" :key="index">
+			<VListItem :data-test-id="`alert-item-${index}`" class="alert-item">
+				<template #prepend>
+					<VIcon :color="getIcon(item.status).color" class="item-icon">
+						{{ getIcon(item.status).icon }}
+					</VIcon>
+				</template>
+				<VListItemTitle :data-testid="`alert-title-${index}`" class="item-title ma-0">
+					{{ item.title }}
+				</VListItemTitle>
+				<VListItemSubtitle :data-testid="`alert-text-${index}`" class="item-subtitle ma-0 mt-1">
+					{{ item.text }}
+				</VListItemSubtitle>
+				<VListItemSubtitle
+					class="text-left text-caption d-flex flex-row alert-date mt-0 mt-2"
+					:data-testid="`alert-date-${index}`"
+				>
+					<template v-if="item.timestamp !== item.createdAt">
+						{{ $t("common.labels.updateAt") }}
+						{{ formatRecentOrActual(item.timestamp) }} |
+					</template>
+					{{ $t("common.labels.createAt") }} {{ formatRecentOrActual(item.createdAt) }}
+				</VListItemSubtitle>
+			</VListItem>
+			<VDivider />
+		</template>
+	</VList>
+</template>
+
+<script setup lang="ts">
+import { StatusAlert } from "@/types/status-alert/status-alert";
+import { formatRecentOrActual } from "@/utils/date-time.utils";
+import { mdiAlertCircle, mdiInformation } from "@icons/material";
+
+type Props = {
+	statusAlerts: readonly StatusAlert[];
+};
+
+defineProps<Props>();
+
+const getIcon = (status: string) =>
+	status === "danger" ? { icon: mdiAlertCircle, color: "error" } : { icon: mdiInformation, color: "info" };
+</script>
+
+<style lang="scss" scoped>
+@use "sass:map";
+@use "@/styles/settings.scss" as *;
+
+.alerts {
+	width: auto;
+	max-width: 250px;
+	max-height: 400px;
+	overflow-y: auto;
+
+	@media #{map.get($display-breakpoints, 'sm-and-up')} {
+		width: 400px;
+		max-width: 400px;
+	}
+
+	.alert-item {
+		:deep(.v-list-item__prepend) {
+			align-self: start;
+			padding-top: 0;
+		}
+	}
+
+	.item-icon {
+		opacity: unset;
+	}
+
+	.item-title {
+		overflow: visible;
+		text-overflow: clip;
+		white-space: normal;
+		word-break: break-word;
+		line-height: 1rem;
+	}
+
+	.item-subtitle {
+		overflow: unset;
+		text-overflow: unset;
+		white-space: unset;
+		display: flex;
+		flex-wrap: wrap;
+		word-break: break-word;
+	}
+}
+</style>

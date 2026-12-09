@@ -1,0 +1,93 @@
+<template>
+	<default-wireframe
+		:headline="t('pages.tool.title')"
+		:breadcrumbs="breadcrumbs"
+		max-width="short"
+		data-testid="context-external-tool-configurator-title"
+	>
+		<p>
+			{{ t("pages.tool.description.firstParagraph") }}
+		</p>
+		<p>
+			{{ t("pages.tool.description.secondParagraph") }}
+		</p>
+		<i18n-t keypath="pages.tool.description.moreInformation" scope="global" tag="p">
+			<a href="https://docs.dbildungscloud.de/pages/viewpage.action?pageId=246055610" target="_blank" rel="noopener">
+				{{ t("pages.tool.description.moreInformation.link") }}
+			</a>
+		</i18n-t>
+		<v-spacer class="mt-10" />
+		<ContextExternalToolConfigurator
+			ref="contextExternalToolConfigurator"
+			:config-id="configId"
+			:context-id="contextId"
+			:context-type="contextType"
+			@cancel="onCancel"
+			@success="onSuccess"
+		/>
+	</default-wireframe>
+</template>
+
+<script setup lang="ts">
+import ContextExternalToolConfigurator from "@/components/administration/external-tools-configuration/ContextExternalToolConfigurator.vue";
+import { ToolContextType } from "@api-server";
+import { notifySuccess } from "@data-app";
+import { useCourseRoomDetailsStore } from "@data-course-rooms";
+import { Breadcrumb, DefaultWireframe } from "@ui-layout";
+import { storeToRefs } from "pinia";
+import { computed, ComputedRef, onMounted, PropType, Ref, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import { Router, useRouter } from "vue-router";
+
+const props = defineProps({
+	configId: {
+		type: String,
+		default: "",
+	},
+	contextId: { type: String, required: true },
+	contextType: { type: String as PropType<ToolContextType>, required: true },
+});
+
+const { t } = useI18n();
+const courseRoomDetailsStore = useCourseRoomDetailsStore();
+
+const { roomData } = storeToRefs(courseRoomDetailsStore);
+
+const contextRoute = computed(() => `/rooms/${props.contextId}`);
+
+const breadcrumbs: ComputedRef<Breadcrumb[]> = computed(() => {
+	const crumbs: Breadcrumb[] = [{ title: t("common.words.courses"), to: "/rooms/courses-overview/" }];
+
+	if (courseTitle.value) {
+		crumbs.push({ title: courseTitle.value, to: contextRoute.value });
+	}
+	crumbs.push({ title: t("pages.tool.title"), disabled: true });
+
+	return crumbs;
+});
+
+const courseTitle: ComputedRef<string> = computed(() => roomData.value.title);
+
+const router: Router = useRouter();
+
+const onCancel = async () => {
+	await router.push({ path: contextRoute.value, query: { tab: "tools" } });
+};
+
+const onSuccess = async () => {
+	const message = props.configId
+		? t("components.administration.externalToolsSection.notification.updated")
+		: t("components.administration.externalToolsSection.notification.created");
+
+	notifySuccess(message);
+	await router.push({ path: contextRoute.value, query: { tab: "tools" } });
+};
+
+const contextExternalToolConfigurator: Ref<InstanceType<typeof ContextExternalToolConfigurator> | null> = ref(null);
+
+onMounted(async () => {
+	await contextExternalToolConfigurator.value?.fetchData();
+
+	await courseRoomDetailsStore.fetchContent(props.contextId);
+});
+</script>

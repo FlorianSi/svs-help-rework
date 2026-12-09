@@ -1,0 +1,69 @@
+import { RoomCreateParams } from "@/types/room/Room";
+import { createTestRoomStore, mockApiResponse, roomItemFactory } from "@@/tests/test-utils";
+import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
+import { RoomColor } from "@api-server";
+import { RoomForm } from "@feature-room";
+import { RoomCreatePage } from "@page-room";
+import { createTestingPinia } from "@pinia/testing";
+import { flushPromises } from "@vue/test-utils";
+import { setActivePinia } from "pinia";
+import { createRouterMock, getRouter, injectRouterMock } from "vue-router-mock";
+
+describe("@pages/RoomCreate.page.vue", () => {
+	const setup = () => {
+		injectRouterMock(createRouterMock());
+
+		const wrapper = mount(RoomCreatePage, {
+			global: {
+				plugins: [createTestingVuetify(), createTestingI18n()],
+			},
+		});
+
+		const { roomStore } = createTestRoomStore();
+		const roomFormComponent = wrapper.findComponent(RoomForm);
+
+		return {
+			wrapper,
+			roomStore,
+			roomFormComponent,
+		};
+	};
+
+	beforeAll(() => {
+		setActivePinia(createTestingPinia());
+	});
+
+	it("should have roomFormComponent", () => {
+		const { roomFormComponent } = setup();
+		expect(roomFormComponent).toBeDefined();
+	});
+
+	it("should navigate to 'room-details' with correct room id on save", async () => {
+		const { roomFormComponent, roomStore } = setup();
+
+		const roomParams: RoomCreateParams = {
+			name: "test",
+			color: RoomColor.BLUE,
+			features: [],
+		};
+
+		roomStore.createRoom.mockResolvedValue({
+			result: mockApiResponse({ data: roomItemFactory.build({ id: "123" }) }),
+			success: true,
+		});
+		roomFormComponent.vm.$emit("save", { room: roomParams });
+		await flushPromises();
+
+		expect(roomStore.createRoom).toHaveBeenCalledWith(roomParams);
+		expect(getRouter().push).toHaveBeenCalledWith({
+			name: "room-details",
+			params: { id: "123" },
+		});
+	});
+
+	it("should navigate to 'rooms' on cancel", () => {
+		const { roomFormComponent } = setup();
+		roomFormComponent.vm.$emit("cancel");
+		expect(getRouter().push).toHaveBeenCalledWith({ name: "rooms" });
+	});
+});

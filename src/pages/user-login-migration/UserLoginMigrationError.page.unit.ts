@@ -1,0 +1,127 @@
+import UserLoginMigrationError from "./UserLoginMigrationError.page.vue";
+import { DebouncedLoadingState } from "@/types/loading.types";
+import { createTestEnvStore, mockComposable } from "@@/tests/test-utils";
+import { userLoginMigrationFactory } from "@@/tests/test-utils/factory/userLoginMigration.factory";
+import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
+import { useSystem } from "@data-access";
+import { useUserLoginMigration } from "@data-user-login-migration";
+import { createTestingPinia } from "@pinia/testing";
+import { shallowMount } from "@vue/test-utils";
+import { setActivePinia } from "pinia";
+import type { Mocked } from "vitest";
+import { computed, nextTick, ref } from "vue";
+
+vi.mock("@data-access");
+vi.mock("@data-user-login-migration");
+const useUserLoginMigrationMock = vi.mocked(useUserLoginMigration);
+
+describe("UserLoginMigrationError", () => {
+	let useUserLoginMigrationMockReturn: Mocked<ReturnType<typeof useUserLoginMigration>>;
+	let useSystemMock: Mocked<ReturnType<typeof useSystem>>;
+
+	const setup = (props: { sourceSchoolNumber?: string; targetSchoolNumber?: string; multipleUsersFound?: boolean }) => {
+		setActivePinia(createTestingPinia());
+		createTestEnvStore({
+			ACCESSIBILITY_REPORT_EMAIL: "ticketsystem@niedersachsen.support",
+		});
+
+		useUserLoginMigrationMockReturn = mockComposable(useUserLoginMigration);
+		useUserLoginMigrationMock.mockReturnValue(useUserLoginMigrationMockReturn);
+		useUserLoginMigrationMockReturn.userLoginMigration = ref(userLoginMigrationFactory.build());
+
+		useSystemMock = mockComposable(useSystem, {
+			systemName: computed(() => "Target System"),
+			loadingState: ref<DebouncedLoadingState>("loaded"),
+		});
+		vi.mocked(useSystem).mockReturnValue(useSystemMock);
+
+		const wrapper = shallowMount(UserLoginMigrationError, {
+			global: {
+				plugins: [createTestingVuetify(), createTestingI18n()],
+			},
+			props,
+		});
+
+		return {
+			wrapper,
+			useUserLoginMigrationMockReturn,
+		};
+	};
+
+	describe("Rendering", () => {
+		describe("when the systems are loaded", () => {
+			it("should show the description text", () => {
+				const { wrapper } = setup({});
+
+				const descriptionText = wrapper.find("[data-testid=text-description]");
+
+				expect(descriptionText.text()).toEqual(
+					"pages.userMigration.error.description.fail pages.userMigration.error.description.support.link"
+				);
+			});
+
+			it("should show the 'back to login' button", () => {
+				const { wrapper } = setup({});
+
+				const button = wrapper.find("[data-testId=btn-proceed]");
+
+				expect(button.text()).toEqual("pages.userMigration.backToLogin");
+				expect(button.attributes().to).toEqual("/logout");
+			});
+		});
+
+		describe("when the systems and schoolnumbers are loaded", () => {
+			it("should show the schoolNumberMismatch text", () => {
+				const { wrapper } = setup({
+					sourceSchoolNumber: "11111",
+					targetSchoolNumber: "22222",
+				});
+
+				const schoolNumberMismatchText = wrapper.get("[data-testId=text-schoolnumber-mismatch]");
+
+				expect(schoolNumberMismatchText.text()).toEqual(
+					"pages.userMigration.error.schoolNumberMismatch.information pages.userMigration.error.schoolNumberMismatch.information.schoolNumber"
+				);
+			});
+		});
+		describe("when mutliple users are found", () => {
+			it("should show the multipleUsersFound text", () => {
+				const { wrapper } = setup({
+					multipleUsersFound: true,
+				});
+
+				const multipleUsersFoundText = wrapper.get("[data-testid=text-multiple-users-found]");
+
+				expect(multipleUsersFoundText.text()).toEqual(
+					"pages.userMigration.error.multipleUsersFound pages.userMigration.error.description.support.link"
+				);
+			});
+		});
+
+		it("should have specific subject in mailto support link", () => {
+			const { wrapper } = setup({
+				sourceSchoolNumber: "11111",
+				targetSchoolNumber: "22222",
+			});
+
+			const supportLink = wrapper.get("[data-testid=text-description]").find("a");
+
+			expect(supportLink.text()).toEqual("pages.userMigration.error.description.support.link");
+			expect(supportLink.element.href).toEqual(
+				"mailto:ticketsystem@niedersachsen.support?subject=Schulnummer%20nicht%20korrekt"
+			);
+		});
+	});
+
+	describe("Api", () => {
+		describe("when mounting the component", () => {
+			it("should fetch the user login migration", async () => {
+				const { useUserLoginMigrationMockReturn } = setup({});
+
+				await nextTick();
+
+				expect(useUserLoginMigrationMockReturn.fetchLatestUserLoginMigrationForSchool).toHaveBeenCalled();
+			});
+		});
+	});
+});

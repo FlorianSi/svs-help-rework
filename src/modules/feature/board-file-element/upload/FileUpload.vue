@@ -1,0 +1,61 @@
+<template>
+	<ContentElementBar v-if="isEditMode">
+		<template #element>
+			<div v-if="isUploading" class="d-flex align-center pt-1 mr-1">
+				<VProgressLinear
+					data-testid="board-file-element-progress-bar"
+					:model-value="uploadProgress > 0 ? uploadProgress : undefined"
+					color="primary"
+				/>
+				<div class="ms-4">{{ uploadProgress.toFixed(0) }}%</div>
+			</div>
+			<FilePicker v-else v-model:is-file-picker-open="isFilePickerOpen" @update:file="onFileSelect" />
+		</template>
+		<template #menu>
+			<slot />
+		</template>
+	</ContentElementBar>
+</template>
+
+<script lang="ts">
+import FilePicker from "./file-picker/FilePicker.vue";
+import { ContentElementBar } from "@ui-board";
+import { useSharedFileSelect, useSharedLastCreatedElement } from "@util-board";
+import { defineComponent, onMounted, ref } from "vue";
+
+export default defineComponent({
+	name: "FileUpload",
+	components: { FilePicker, ContentElementBar },
+	props: {
+		elementId: { type: String, required: true },
+		isEditMode: { type: Boolean },
+		isUploading: { type: Boolean },
+		uploadProgress: { type: Number, default: 0 },
+	},
+	emits: ["upload:file"],
+	setup(props, { emit }) {
+		const isFilePickerOpen = ref(false);
+
+		const { lastCreatedElementId, resetLastCreatedElementId } = useSharedLastCreatedElement();
+		const { isFileSelectOnMountEnabled } = useSharedFileSelect();
+
+		onMounted(() => {
+			if (lastCreatedElementId.value !== props.elementId) {
+				return;
+			}
+			isFilePickerOpen.value = isFileSelectOnMountEnabled.value;
+			resetLastCreatedElementId();
+		});
+
+		const onFileSelect = async (file: File) => {
+			emit("upload:file", file);
+		};
+
+		return {
+			isFilePickerOpen,
+			lastCreatedElementId,
+			onFileSelect,
+		};
+	},
+});
+</script>

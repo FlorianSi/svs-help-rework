@@ -1,0 +1,44 @@
+import LoggedOutLayout from "./LoggedOut.layout.vue";
+import { HttpStatusCode } from "@/types/enum/http-status-code.enum";
+import { createTestEnvStore } from "@@/tests/test-utils";
+import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
+import { SchulcloudTheme } from "@api-server";
+import { useAppStore } from "@data-app";
+import { createTestingPinia } from "@pinia/testing";
+import { mount } from "@vue/test-utils";
+import { setActivePinia } from "pinia";
+import { beforeEach } from "vitest";
+import { createRouterMock, getRouter, injectRouterMock } from "vue-router-mock";
+
+describe("loggedOutLayout", () => {
+	beforeEach(() => {
+		setActivePinia(createTestingPinia({ stubActions: false }));
+		injectRouterMock(createRouterMock());
+	});
+
+	const mountComponent = () => {
+		createTestEnvStore({
+			// SC_THEME must be set here because of dependency to NavigationBar
+			SC_THEME: SchulcloudTheme.DEFAULT,
+		});
+
+		const wrapper = mount(LoggedOutLayout, {
+			global: {
+				plugins: [createTestingVuetify(), createTestingI18n()],
+			},
+		});
+
+		return wrapper;
+	};
+
+	it("should not routeToErrorPage without any errors", () => {
+		mountComponent();
+		expect(getRouter().replace).not.toHaveBeenCalledWith("/error");
+	});
+
+	it("should execute routeToErrorPage with any errors", () => {
+		useAppStore().handleApplicationError(HttpStatusCode.Unauthorized, "error.401");
+		mountComponent();
+		expect(getRouter().replace).toHaveBeenCalledWith("/error");
+	});
+});

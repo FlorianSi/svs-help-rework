@@ -1,0 +1,86 @@
+# Problem solvers (machine translation of de/_guides.yml).
+anmeldung:
+  title: Can't log in?
+  summary: Login, password, registration – the solution in two questions.
+  icon: registration
+  nodes:
+    start:
+      question: What fits best?
+      options:
+      - label: I don't know how to log in
+        ref: registrierung/login-anmeldung
+      - label: I forgot my password
+        next: passwort
+      - label: I want to change my password
+        ref: registrierung/passwort-aendern-oder-zuruecksetzen#eigenes-passwort-aendern
+      - label: I am not registered yet
+        next: registrierung
+      - label: I get logged out while working
+        ref: hilfreiche-funktionen/automatisiertes-ausloggen
+    passwort:
+      question: Who is the password for?
+      options:
+      - label: For myself
+        ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-vergessen-und-selbst-zuruecksetzen
+      - label: For a student
+        hint: Learning facilitators and admins can reset the password.
+        ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-als-lernbegleitende-admin-zuruecksetzen
+    registrierung:
+      question: What is your role at school?
+      options:
+      - label: Teacher
+        ref: registrierung/registrierung-von-lehrkraeften
+      - label: Student
+        ref: registrierung/registrierung-von-schueler-innen
+      - label: I don't get a new registration code
+        ref: probleme-beheben/bekannte-fehler-in-der-cloud-und-ihre-behebung#registrierungscode-nur-alle-5-minuten
+raeume:
+  title: Something not working in a room?
+  summary: Members, invitation link, permissions – here is how to continue.
+  icon: room
+  nodes:
+    start:
+      question: What is it about?
+      options:
+      - label: I want to add people to a room
+        next: personen
+      - label: Someone cannot edit anything in the room
+        ref: raeume/raeume-und-ihre-funktionen#wie-aendere-ich-berechtigungen-in-raeumen
+      - label: I don't get invited to rooms of other schools
+        ref: raeume/raeume-und-ihre-funktionen#wie-schalte-ich-mich-fuer-raum-einladungen-aus-anderen-schulen-frei
+      - label: I want to copy or share a room
+        ref: raeume/raeume-und-ihre-funktionen#wie-kopiere-ich-einen-raum
+    personen:
+      question: How should the people join?
+      options:
+      - label: I select them directly
+        ref: raeume/raeume-und-ihre-funktionen#wie-fuege-ich-personen-einem-raum-hinzu
+      - label: Through a link that I send
+        ref: raeume/raeume-und-ihre-funktionen#wie-fuege-ich-personen-per-einladungslink-hinzu
+videokonferenz:
+  title: Problems in the video conference?
+  summary: Sound, screen, waiting room or external guests – find the right solution.
+  icon: video
+  nodes:
+    start:
+      question: What is not working?
+      options:
+      - label: Sound or microphone
+        next: ton
+      - label: I don't know how to join
+        ref: videokonferenzen/an-videokonferenzen-teilnehmen
+      - label: I am waiting in the waiting room
+        ref: videokonferenzen/warteraum-von-videokonferenzen
+      - label: Share the screen or present
+        ref: videokonferenzen/in-videokonferenzen-praesentieren
+      - label: An external person cannot get in
+        ref: videokonferenzen/externe-personen-in-videokonferenzen
+    ton:
+      question: What exactly happens?
+      options:
+      - label: The browser does not ask for the microphone or blocks it
+        ref: videokonferenzen/technische-probleme-waehrend-videokonferenzen#dem-browser-die-verwendung-des-mikrofons-erlauben
+      - label: I hear nothing or nobody hears me
+        ref: videokonferenzen/technische-probleme-waehrend-videokonferenzen#sind-meine-audio-geraete-richtig-eingestellt
+      - label: I want to change the sound settings
+        ref: videokonferenzen/technische-probleme-waehrend-videokonferenzen#ton-einstellungen-nachtraeglich-aendern

@@ -1,0 +1,47 @@
+<template>
+	<div data-testid="class-members-info-box">
+		<v-alert v-if="hasSystem" type="info" class="mb-0">
+			<div class="alert-text">
+				{{
+					$t("page-class-members.systemInfoText", {
+						systemName,
+					})
+				}}
+			</div>
+		</v-alert>
+		<h2>
+			{{ $t("page-class-members.classMembersInfoBox.title") }}
+		</h2>
+		<div data-testid="class-members-info-box-text">
+			<i18n-t keypath="pages.classMembers.infoBox.text.firstParagraph" scope="global" tag="p">
+				<span class="font-weight-bold"> {{ t("pages.classMembers.infoBox.text.firstParagraph.bold") }}</span>
+			</i18n-t>
+			<p>{{ t("pages.classMembers.infoBox.text.secondParagraph") }}</p>
+			<p>{{ t("pages.classMembers.infoBox.text.thirdParagraph") }}</p>
+			<ul class="pl-4">
+				<li v-for="(item, index) in infoBoxTextListItems" :key="index">
+					{{ t(item) }}
+				</li>
+			</ul>
+		</div>
+	</div>
+</template>
+<script setup lang="ts">
+import { useSystem } from "@data-access";
+import { computed, toRef } from "vue";
+import { useI18n } from "vue-i18n";
+
+const props = defineProps<{ systemId?: string }>();
+
+const { t } = useI18n();
+const { system, systemName } = useSystem(toRef(props, "systemId"));
+
+const infoBoxTextListItems = [
+	t("pages.classMembers.infoBox.text.listItem.first"),
+	t("pages.classMembers.infoBox.text.listItem.second"),
+	t("pages.classMembers.infoBox.text.listItem.third"),
+	t("pages.classMembers.infoBox.text.listItem.last"),
+];
+
+const hasSystem = computed(() => !!system.value);
+</script>

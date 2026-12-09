@@ -1,0 +1,86 @@
+# Problem solvers (machine translation of de/_guides.yml).
+anmeldung:
+  title: ¿No puedes iniciar sesión?
+  summary: 'Inicio de sesión, contraseña, registro: la solución en dos preguntas.'
+  icon: registration
+  nodes:
+    start:
+      question: ¿Qué se ajusta mejor?
+      options:
+      - label: No sé cómo iniciar sesión
+        ref: registrierung/login-anmeldung
+      - label: He olvidado mi contraseña
+        next: passwort
+      - label: Quiero cambiar mi contraseña
+        ref: registrierung/passwort-aendern-oder-zuruecksetzen#eigenes-passwort-aendern
+      - label: Todavía no estoy registrado/a
+        next: registrierung
+      - label: Se cierra mi sesión mientras trabajo
+        ref: hilfreiche-funktionen/automatisiertes-ausloggen
+    passwort:
+      question: ¿Para quién es la contraseña?
+      options:
+      - label: Para mí
+        ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-vergessen-und-selbst-zuruecksetzen
+      - label: Para un alumno o una alumna
+        hint: El profesorado acompañante y los administradores pueden restablecer la contraseña.
+        ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-als-lernbegleitende-admin-zuruecksetzen
+    registrierung:
+      question: ¿Cuál es tu función en el centro?
+      options:
+      - label: Profesor/a
+        ref: registrierung/registrierung-von-lehrkraeften
+      - label: Alumno/a
+        ref: registrierung/registrierung-von-schueler-innen
+      - label: No recibo un nuevo código de registro
+        ref: probleme-beheben/bekannte-fehler-in-der-cloud-und-ihre-behebung#registrierungscode-nur-alle-5-minuten
+raeume:
+  title: ¿Algo no funciona en una sala?
+  summary: 'Miembros, enlace de invitación, permisos: así se continúa.'
+  icon: room
+  nodes:
+    start:
+      question: ¿De qué se trata?
+      options:
+      - label: Quiero añadir personas a una sala
+        next: personen
+      - label: Alguien no puede editar nada en la sala
+        ref: raeume/raeume-und-ihre-funktionen#wie-aendere-ich-berechtigungen-in-raeumen
+      - label: No me invitan a salas de otros centros
+        ref: raeume/raeume-und-ihre-funktionen#wie-schalte-ich-mich-fuer-raum-einladungen-aus-anderen-schulen-frei
+      - label: Quiero copiar o compartir una sala
+        ref: raeume/raeume-und-ihre-funktionen#wie-kopiere-ich-einen-raum
+    personen:
+      question: ¿Cómo deben unirse las personas?
+      options:
+      - label: Las selecciono directamente
+        ref: raeume/raeume-und-ihre-funktionen#wie-fuege-ich-personen-einem-raum-hinzu
+      - label: Mediante un enlace que envío
+        ref: raeume/raeume-und-ihre-funktionen#wie-fuege-ich-personen-per-einladungslink-hinzu
+videokonferenz:
+  title: ¿Problemas en la videoconferencia?
+  summary: 'Sonido, pantalla, sala de espera o invitados externos: encuentra la solución adecuada.'
+  icon: video
+  nodes:
+    start:
+      question: ¿Qué no funciona?
+      options:
+      - label: Sonido o micrófono
+        next: ton
+      - label: No sé cómo unirme
+        ref: videokonferenzen/an-videokonferenzen-teilnehmen
+      - label: Estoy esperando en la sala de espera
+        ref: videokonferenzen/warteraum-von-videokonferenzen
+      - label: Compartir pantalla o presentar
+        ref: videokonferenzen/in-videokonferenzen-praesentieren
+      - label: Una persona externa no puede entrar
+        ref: videokonferenzen/externe-personen-in-videokonferenzen
+    ton:
+      question: ¿Qué ocurre exactamente?
+      options:
+      - label: El navegador no pide el micrófono o lo bloquea
+        ref: videokonferenzen/technische-probleme-waehrend-videokonferenzen#dem-browser-die-verwendung-des-mikrofons-erlauben
+      - label: No oigo nada o no me oyen
+        ref: videokonferenzen/technische-probleme-waehrend-videokonferenzen#sind-meine-audio-geraete-richtig-eingestellt
+      - label: Quiero cambiar los ajustes de sonido
+        ref: videokonferenzen/technische-probleme-waehrend-videokonferenzen#ton-einstellungen-nachtraeglich-aendern

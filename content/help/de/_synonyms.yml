@@ -1,0 +1,23 @@
+# Suchsynonyme: Wort, das jemand eintippt -> Wörter, die zusätzlich gesucht werden.
+# Groß-/Kleinschreibung und Umlaute spielen keine Rolle („Schüler“ = „schueler“).
+# Nur in eine Richtung: „bbb“ findet „BigBlueButton“, nicht umgekehrt.
+
+bbb: [BigBlueButton, Videokonferenz]
+konferenz: [Videokonferenz]
+videocall: [Videokonferenz]
+login: [anmelden, Anmeldung]
+einloggen: [anmelden, Anmeldung]
+kennwort: [Passwort]
+pw: [Passwort]
+sus: [Schüler, Lernende]
+schueler: [Lernende]
+lernende: [Schüler]
+lul: [Lehrkraft, Lehrkräfte]
+lehrer: [Lehrkraft, Lehrkräfte]
+admin: [Administrator, Administration]
+upload: [hochladen]
+datei: [Dateien, hochladen]
+tafel: [Whiteboard]
+schuljahreswechsel: [Schuljahr, versetzen]
+entfernen: [löschen]
+freigeben: [teilen]

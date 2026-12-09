@@ -1,0 +1,101 @@
+<template>
+	<DefaultWireframe max-width="native" :breadcrumbs="breadcrumbs">
+		<template #header>
+			<h1 data-testid="page-title">
+				{{ t("pages.rooms.invitationLinkStatus.title") }}
+			</h1>
+		</template>
+		<div v-if="isLoading" class="w-100 text-center">
+			<VProgressCircular color="primary" indeterminate :size="51" class="my-10" />
+		</div>
+		<div v-else class="w-100 text-center">
+			<CrossedHandsSvg data-testid="img-crossed-hands" />
+			<div class="text-h2" data-testid="status-message">
+				{{ infoMessage }}
+			</div>
+		</div>
+	</DefaultWireframe>
+</template>
+
+<script setup lang="ts">
+import CrossedHandsSvg from "@/assets/img/CrossedHandsSvg.vue";
+import { buildPageTitle } from "@/utils/pageTitle";
+import { RoomInvitationLinkValidationError, useRoomInvitationLinkStore } from "@data-room";
+import { Breadcrumb, DefaultWireframe } from "@ui-layout";
+import { useTitle } from "@vueuse/core";
+import { computed, onMounted, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
+
+const { t } = useI18n();
+
+const props = defineProps({
+	invitationLinkId: {
+		type: String,
+		required: true,
+	},
+});
+
+const infoMessage = ref("");
+const isLoading = ref(true);
+
+const router = useRouter();
+
+const roomInvitationLinkStore = useRoomInvitationLinkStore();
+
+const useLink = async () => {
+	const { roomId, validationMessage, schoolName } = await roomInvitationLinkStore.useLink(props.invitationLinkId);
+	isLoading.value = false;
+
+	if (roomId !== "") {
+		router.push({ path: `/rooms/${roomId}` });
+		return;
+	}
+
+	updateInfoMessage(validationMessage, schoolName);
+};
+
+const pageTitle = computed(() => buildPageTitle(t("pages.rooms.invitationLinkStatus.title")));
+useTitle(pageTitle);
+
+const breadcrumbs: Breadcrumb[] = [
+	{
+		title: t("pages.rooms.title"),
+		to: "/rooms",
+	},
+	{
+		title: t("pages.rooms.invitationLinkStatus.title"),
+		disabled: true,
+	},
+];
+
+onMounted(() => {
+	useLink();
+});
+
+const updateInfoMessage = (validationMessage: string, schoolName: string) => {
+	switch (validationMessage) {
+		case RoomInvitationLinkValidationError.CANT_INVITE_STUDENTS_FROM_OTHER_SCHOOL:
+			infoMessage.value = t("pages.rooms.invitationLinkStatus.cantInviteStudentsFromOtherSchool", { schoolName });
+			break;
+		case RoomInvitationLinkValidationError.EXPIRED:
+			infoMessage.value = t("pages.rooms.invitationLinkStatus.expired");
+			break;
+		case RoomInvitationLinkValidationError.NOT_USABLE_FOR_CURRENT_ROLE:
+			infoMessage.value = t("pages.rooms.invitationLinkStatus.notUsableForCurrentRole");
+			break;
+		case RoomInvitationLinkValidationError.RESTRICTED_TO_CREATOR_SCHOOL:
+			infoMessage.value = t("pages.rooms.invitationLinkStatus.restrictedToCreatorSchool", { schoolName });
+			break;
+		case RoomInvitationLinkValidationError.INVALID_LINK:
+			infoMessage.value = t("pages.rooms.invitationLinkStatus.invalidLink");
+			break;
+		case RoomInvitationLinkValidationError.ROOM_APPLICANT_WAITING:
+			infoMessage.value = t("pages.rooms.invitationLinkStatus.confirmationPending");
+			break;
+		default:
+			infoMessage.value = t("error.generic");
+			break;
+	}
+};
+</script>

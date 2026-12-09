@@ -1,0 +1,78 @@
+# Start page (machine translation of de/_start.yml).
+groups:
+  konto:
+    title: "Обліковий запис і допомога"
+    description: Для всіх – від першого входу до розв’язання проблеми.
+  unterricht:
+    title: "Навчання та співпраця"
+    description: Для вчителів і учнів.
+    roles:
+    - teacher
+    - student
+  verwaltung:
+    title: "Керування школою"
+    description: Для адміністраторів і керівництва школи.
+    roles:
+    - administrator
+popular:
+  all:
+  - ref: registrierung/login-anmeldung
+    label: Увійти
+  - ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-vergessen-und-selbst-zuruecksetzen
+    label: Забули пароль
+  - ref: raeume/raeume-und-ihre-funktionen#wie-erstelle-ich-einen-raum
+    label: Створити кімнату
+  - ref: videokonferenzen/an-videokonferenzen-teilnehmen
+    label: Приєднатися до відеоконференції
+  - ref: hilfreiche-funktionen/sprache-aendern-change-language-cambiar-idioma
+    label: Змінити мову
+  teacher:
+  - ref: erste-schritte/liebe-lehrkraft
+    label: Перші кроки
+  - ref: raeume/raeume-und-ihre-funktionen#wie-erstelle-ich-einen-raum
+    label: Створити кімнату
+  - ref: raeume/raeume-und-ihre-funktionen#wie-fuege-ich-personen-einem-raum-hinzu
+    label: Додати людей до кімнати
+  - ref: aufgaben/aufgaben-funktionen-fuer-lehrkraefte
+    label: Видати завдання
+  - ref: videokonferenzen/videokonferenzen-einrichten
+    label: Налаштувати відеоконференцію
+  student:
+  - ref: erste-schritte/liebe-schuelerin-lieber-schueler
+    label: Перші кроки
+  - ref: registrierung/login-anmeldung#schueler-innen
+    label: Увійти
+  - ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-vergessen-und-selbst-zuruecksetzen
+    label: Забули пароль
+  - ref: aufgaben/aufgaben-funktionen-fuer-schuelerinnen-und-schueler
+    label: Здати завдання
+  - ref: videokonferenzen/an-videokonferenzen-teilnehmen
+    label: Приєднатися до відеоконференції
+  administrator:
+  - ref: erste-schritte/liebe-r-admin
+    label: Перші кроки
+  - ref: registrierung/nutzer-innen-hinzufuegen
+    label: Додати користувачів
+  - ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-als-lernbegleitende-admin-zuruecksetzen
+    label: Скинути пароль іншим
+  - ref: klassenverwaltung/klassen-in-neues-schuljahr-versetzen
+    label: Перехід у новий навчальний рік
+  - ref: hinweise-fuer-admins/schulweite-funktionen-freischalten
+    label: Увімкнути функції
+
+landing:
+  teacher:
+    title: "Довідка для вчителів"
+    text: "Готуйтеся до уроків, співпрацюйте з класом, ставте й оцінюйте завдання — тут усе, що для цього потрібно."
+    start: erste-schritte/liebe-lehrkraft
+    categories: [raeume, kurse, aufgaben, themen-inhalte, videokonferenzen, klassenverwaltung]
+  student:
+    title: "Довідка для учнів"
+    text: "Здавайте завдання, працюйте в кімнатах і беріть участь у відеоконференціях — ось як зорієнтуватися."
+    start: erste-schritte/liebe-schuelerin-lieber-schueler
+    categories: [raeume, aufgaben, videokonferenzen, hilfreiche-funktionen]
+  administrator:
+    title: "Довідка для адміністраторів"
+    text: "Керуйте користувачами й класами, вмикайте функції для всієї школи та готуйте перехід у новий навчальний рік."
+    start: erste-schritte/liebe-r-admin
+    categories: [registrierung, klassenverwaltung, hinweise-fuer-admins, raeume]

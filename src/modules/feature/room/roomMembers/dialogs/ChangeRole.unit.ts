@@ -1,0 +1,396 @@
+import ChangeRole from "./ChangeRole.vue";
+import { createTestAppStoreWithUser, mockedPiniaStoreTyping } from "@@/tests/test-utils";
+import {
+	roomAdminFactory,
+	roomEditorFactory,
+	roomMemberFactory,
+	roomOwnerFactory,
+	roomViewerFactory,
+} from "@@/tests/test-utils/factory/room/roomMembersFactory";
+import { createTestSchoolStore } from "@@/tests/test-utils/factory/school-test.utils";
+import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
+import { RoleName } from "@api-server";
+import { RoomMember, useRoomMembersStore } from "@data-room";
+import { createTestingPinia } from "@pinia/testing";
+import { SvsDialogBtnCancel, SvsDialogBtnConfirm } from "@ui-dialog";
+import { mount } from "@vue/test-utils";
+import { setActivePinia } from "pinia";
+import { nextTick } from "vue";
+import { VAlert, VCard, VRadio, VRadioGroup } from "vuetify/components";
+
+describe("ChangeRole.vue", () => {
+	const setup = (
+		options?: Partial<{
+			modelValue: boolean;
+			members: RoomMember[];
+			membersForRoleChange: RoomMember[];
+			currentUser: RoomMember;
+			isRoomOwner: boolean;
+		}>
+	) => {
+		const currentUser = options?.currentUser ?? roomAdminFactory.build();
+		const membersForRoleChange = options?.membersForRoleChange ?? [];
+		const { modelValue, isRoomOwner } = {
+			modelValue: true,
+			isRoomOwner: false,
+			...options,
+		};
+
+		setActivePinia(createTestingPinia());
+		createTestSchoolStore();
+		createTestAppStoreWithUser(currentUser.userId);
+		const roomMembersStore = mockedPiniaStoreTyping(useRoomMembersStore);
+		roomMembersStore.$patch({
+			roomMembers: [...membersForRoleChange, currentUser],
+			selectedIds: membersForRoleChange.map((member) => member.userId),
+		});
+		roomMembersStore.isRoomOwner = vi.fn().mockReturnValue(isRoomOwner ?? false);
+		roomMembersStore.getRoomOwnerFullName.mockReturnValue(isRoomOwner ? currentUser.fullName : undefined);
+
+		const wrapper = mount(ChangeRole, {
+			global: {
+				plugins: [createTestingVuetify(), createTestingI18n()],
+			},
+			props: {
+				modelValue,
+				members: membersForRoleChange,
+			},
+		});
+
+		return { wrapper, roomMembersStore };
+	};
+
+	describe("when the component is rendered", () => {
+		it("should render correctly", () => {
+			const { wrapper } = setup();
+
+			const radioButtons = wrapper.findAllComponents(VRadio);
+			expect(radioButtons.length).toBe(3);
+
+			const cancelButton = wrapper.findComponent(SvsDialogBtnCancel);
+			const confirmButton = wrapper.findComponent(SvsDialogBtnConfirm);
+			expect(cancelButton.exists()).toBe(true);
+			expect(confirmButton.exists()).toBe(true);
+		});
+
+		it("should render correctly with single members", () => {
+			const { wrapper } = setup({
+				membersForRoleChange: [roomAdminFactory.build()],
+			});
+			const card = wrapper.findComponent(VCard);
+			expect(card.text()).toContain("pages.rooms.members.roleChange.subTitle");
+		});
+
+		it("renders correctly with multiple members", () => {
+			const { wrapper } = setup({
+				membersForRoleChange: [roomAdminFactory.build(), roomViewerFactory.build()],
+			});
+
+			const card = wrapper.findComponent(VCard);
+			expect(card.text()).toContain("pages.rooms.members.roleChange.multipleUser.subTitle");
+			expect(card.text()).toContain("pages.rooms.members.changePermission");
+		});
+
+		describe("when the current user is the owner and only one member selected", () => {
+			it("should render the 'Own' option", () => {
+				const { wrapper } = setup({
+					membersForRoleChange: [roomAdminFactory.build()],
+					currentUser: roomOwnerFactory.build(),
+					isRoomOwner: true,
+				});
+
+				const radioGroup = wrapper.getComponent(VRadioGroup);
+				const ownerRadioButton = radioGroup.find('[data-testid="change-role-option-owner"]');
+
+				expect(ownerRadioButton.exists()).toBe(true);
+
+				const radioButtons = radioGroup.findAllComponents(VRadio);
+				expect(radioButtons.length).toBe(4);
+			});
+
+			it("should render 'Alert' component", async () => {
+				const currentUser = roomOwnerFactory.build();
+				const { wrapper } = setup({
+					membersForRoleChange: [roomAdminFactory.build()],
+					currentUser,
+					isRoomOwner: true,
+				});
+
+				const radioGroup = wrapper.getComponent(VRadioGroup);
+				const ownRadioButton = radioGroup.find('[data-testid="change-role-option-owner"]');
+				expect(ownRadioButton.exists()).toBe(true);
+
+				const alertElementBefore = wrapper.findComponent(VAlert);
+				expect(alertElementBefore.exists()).toBe(false);
+
+				radioGroup.setValue(RoleName.ROOMOWNER);
+				await nextTick();
+
+				const alertElementAfter = wrapper.findComponent(VAlert);
+				expect(alertElementAfter.exists()).toBe(true);
+				expect(alertElementAfter.text()).toContain("pages.rooms.members.handOverAlert.label");
+			});
+
+			describe("when the confirm button clicked", () => {
+				it("should not render the radio buttons", async () => {
+					const { wrapper } = setup({
+						membersForRoleChange: [roomAdminFactory.build()],
+						currentUser: roomOwnerFactory.build(),
+						isRoomOwner: true,
+					});
+
+					const radioGroup = wrapper.getComponent(VRadioGroup);
+					const ownRadioButton = radioGroup.find('[data-testid="change-role-option-owner"]');
+					expect(ownRadioButton.exists()).toBe(true);
+
+					radioGroup.setValue(RoleName.ROOMOWNER);
+					await nextTick();
+					const card = wrapper.findComponent(VCard);
+
+					const confirmButton = card.find("[data-testid='change-role-confirm-btn']");
+					await confirmButton.trigger("click");
+
+					const radioButtons = card.findAllComponents(VRadio);
+					expect(radioButtons.length).toBe(0);
+				});
+
+				it("should show the confirmation alert and 'Handover' button", async () => {
+					const { wrapper } = setup({
+						membersForRoleChange: [roomAdminFactory.build()],
+						currentUser: roomOwnerFactory.build(),
+						isRoomOwner: true,
+					});
+					const card = wrapper.findComponent(VCard);
+
+					const radioGroup = card.getComponent(VRadioGroup);
+					const ownRadioButton = radioGroup.find('[data-testid="change-role-option-owner"]');
+					expect(ownRadioButton.exists()).toBe(true);
+
+					radioGroup.setValue(RoleName.ROOMOWNER);
+					await nextTick();
+
+					const confirmButton = card.find("[data-testid='change-role-confirm-btn']");
+					await confirmButton.trigger("click");
+
+					const alertElementAfter = card.findComponent(VAlert);
+					expect(alertElementAfter.exists()).toBe(true);
+					expect(alertElementAfter.text()).toContain("pages.rooms.members.handOverAlert.confirm.label");
+				});
+			});
+		});
+
+		describe("when the current user is not the owner", () => {
+			it("should not render the 'Own' option", () => {
+				const { wrapper } = setup({
+					membersForRoleChange: [roomAdminFactory.build()],
+				});
+
+				const radioGroup = wrapper.getComponent(VRadioGroup);
+				const ownRadioButton = radioGroup.find('[data-testid="change-role-option-owner"]');
+
+				const radioButtons = radioGroup.findAllComponents(VRadio);
+
+				expect(ownRadioButton.exists()).toBe(false);
+				expect(radioButtons.length).toBe(3);
+			});
+
+			it("should not render the 'Own' option if any member has the roomViewer role", () => {
+				const { wrapper } = setup({
+					membersForRoleChange: [roomAdminFactory.build(), roomViewerFactory.build()],
+					isRoomOwner: true,
+				});
+
+				const radioGroup = wrapper.getComponent(VRadioGroup);
+				const ownRadioButton = radioGroup.find('[data-testid="change-role-option-owner"]');
+
+				expect(ownRadioButton.exists()).toBe(false);
+
+				const radioButtons = radioGroup.findAllComponents(VRadio);
+				expect(radioButtons).toHaveLength(3);
+			});
+		});
+	});
+
+	describe("@selectedRole", () => {
+		const roleTestCases = [RoleName.ROOMVIEWER, RoleName.ROOMEDITOR, RoleName.ROOMADMIN];
+
+		describe.each(roleTestCases)('when member role is "%s" ', (role) => {
+			it(`should have "${role}" pre-selected`, () => {
+				const members = roomMemberFactory.buildList(3, {
+					roomRoleName: role,
+				});
+				const { wrapper } = setup({ membersForRoleChange: members });
+
+				const radioGroup = wrapper.findComponent(VRadioGroup);
+				expect(radioGroup.props("modelValue")).toBe(role);
+			});
+		});
+
+		it("should have the common role pre-selected when multiple users with the same role are passed", () => {
+			const members = roomViewerFactory.buildList(3);
+			const { wrapper } = setup({ membersForRoleChange: members });
+			const radioGroup = wrapper.findComponent(VRadioGroup);
+
+			expect(radioGroup.props("modelValue")).toBe(RoleName.ROOMVIEWER);
+		});
+
+		it("should have no role pre-selected when multiple members with different roles are passed", () => {
+			const { wrapper } = setup({
+				membersForRoleChange: [roomViewerFactory.build(), roomEditorFactory.build(), roomAdminFactory.build()],
+			});
+
+			const radioGroup = wrapper.findComponent(VRadioGroup);
+			expect(radioGroup.props("modelValue")).toBe(null);
+		});
+
+		describe("when the selected user is 'RoleName.ExternalPerson'", () => {
+			it("should render only Viewer and Editor radio options", () => {
+				const members = roomMemberFactory.buildList(2, {
+					schoolRoleNames: [RoleName.EXTERNAL_PERSON],
+					roomRoleName: RoleName.ROOMVIEWER,
+				});
+				const { wrapper } = setup({ membersForRoleChange: members });
+
+				const radioButtons = wrapper.findAllComponents(VRadio);
+				expect(radioButtons).toHaveLength(2);
+
+				const viewerOption = wrapper.findComponent('[data-testid="change-role-option-viewer"]');
+				const editorOption = wrapper.findComponent('[data-testid="change-role-option-editor"]');
+				const adminOption = wrapper.findComponent('[data-testid="change-role-option-admin"]');
+				const ownerOption = wrapper.findComponent('[data-testid="change-role-option-owner"]');
+
+				expect(viewerOption.exists()).toBe(true);
+				expect(editorOption.exists()).toBe(true);
+				expect(adminOption.exists()).toBe(false);
+				expect(ownerOption.exists()).toBe(false);
+			});
+		});
+	});
+
+	describe("action buttons", () => {
+		it("should emit 'close' event when cancel button is clicked", async () => {
+			const { wrapper } = setup();
+			const card = wrapper.findComponent(VCard);
+			await card.find("[data-testid='change-role-cancel-btn']").trigger("click");
+
+			expect(wrapper.emitted()).toHaveProperty("close");
+		});
+
+		describe("confirm button", () => {
+			it("should call updateMembersRole when button is clicked", async () => {
+				const memberForRoleChange = roomViewerFactory.build();
+				const { wrapper, roomMembersStore } = setup({
+					membersForRoleChange: [memberForRoleChange],
+				});
+
+				const card = wrapper.findComponent(VCard);
+				await card.find("[data-testid='change-role-confirm-btn']").trigger("click");
+
+				expect(roomMembersStore.updateMembersRole).toHaveBeenCalledWith(
+					RoleName.ROOMVIEWER,
+					memberForRoleChange.userId
+				);
+
+				expect(wrapper.emitted()).toHaveProperty("close");
+			});
+
+			it("should emit 'close' event when button is clicked", async () => {
+				const memberForRoleChange = roomViewerFactory.build();
+				const { wrapper } = setup({
+					membersForRoleChange: [memberForRoleChange],
+				});
+
+				const card = wrapper.findComponent(VCard);
+				await card.find("[data-testid='change-role-confirm-btn']").trigger("click");
+
+				expect(wrapper.emitted()).toHaveProperty("close");
+				expect(wrapper.emitted("close")).toHaveLength(1);
+			});
+
+			it("should clear selectedIds when button is clicked", async () => {
+				const memberForRoleChange = roomViewerFactory.build();
+				const { wrapper, roomMembersStore } = setup({
+					membersForRoleChange: [memberForRoleChange],
+				});
+				const membersForRoleChangeIds = [memberForRoleChange.userId];
+
+				expect(roomMembersStore.selectedIds).toEqual(membersForRoleChangeIds);
+				const card = wrapper.findComponent(VCard);
+
+				await card.find("[data-testid='change-role-confirm-btn']").trigger("click");
+
+				expect(roomMembersStore.selectedIds).toEqual([]);
+			});
+		});
+
+		describe("handover button", () => {
+			it("should call changeRoomOwner when button is clicked", async () => {
+				const memberForRoleChange = roomAdminFactory.build();
+				const { wrapper, roomMembersStore } = setup({
+					membersForRoleChange: [memberForRoleChange],
+					currentUser: roomMemberFactory.build({
+						roomRoleName: RoleName.ROOMOWNER,
+					}),
+				});
+				const card = wrapper.findComponent(VCard);
+
+				const radioGroup = card.findComponent(VRadioGroup);
+				radioGroup.setValue(RoleName.ROOMOWNER);
+				await nextTick();
+
+				const confirmButton = card.find("[data-testid='change-role-confirm-btn']");
+				await confirmButton.trigger("click");
+
+				const handOverButton = card.find("[data-testid='change-owner-confirm-btn']");
+
+				expect(handOverButton.exists()).toBe(true);
+				await handOverButton.trigger("click");
+
+				expect(roomMembersStore.changeRoomOwner).toHaveBeenCalledWith(memberForRoleChange.userId);
+			});
+
+			it("should emit 'close' event when button is clicked", async () => {
+				const memberForRoleChange = roomAdminFactory.build();
+				const { wrapper } = setup({
+					membersForRoleChange: [memberForRoleChange],
+					currentUser: roomOwnerFactory.build(),
+				});
+
+				const radioGroup = wrapper.findComponent(VRadioGroup);
+				radioGroup.setValue(RoleName.ROOMOWNER);
+				await nextTick();
+
+				const confirmButton = wrapper.findComponent(SvsDialogBtnConfirm);
+				await confirmButton.trigger("click");
+
+				const handOverButton = wrapper.findComponent(SvsDialogBtnConfirm);
+				await handOverButton.trigger("click");
+
+				expect(wrapper.emitted()).toHaveProperty("close");
+			});
+
+			it("should clear selectedIds when button is clicked", async () => {
+				const memberForRoleChange = roomAdminFactory.build();
+				const { wrapper, roomMembersStore } = setup({
+					membersForRoleChange: [memberForRoleChange],
+					currentUser: roomOwnerFactory.build(),
+				});
+				const selectedIds = [memberForRoleChange.userId];
+				expect(roomMembersStore.selectedIds).toEqual(selectedIds);
+				const card = wrapper.findComponent(VCard);
+
+				const radioGroup = card.findComponent(VRadioGroup);
+				radioGroup.setValue(RoleName.ROOMOWNER);
+				await nextTick();
+
+				const confirmButton = card.find("[data-testid='change-role-confirm-btn']");
+				await confirmButton.trigger("click");
+
+				const handOverButton = card.find("[data-testid='change-owner-confirm-btn']");
+				await handOverButton.trigger("click");
+
+				expect(roomMembersStore.selectedIds).toEqual([]);
+			});
+		});
+	});
+});

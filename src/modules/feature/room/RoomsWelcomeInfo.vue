@@ -1,0 +1,35 @@
+<template>
+	<InfoAlert class="mt-4 mb-6">
+		{{ t("pages.rooms.infoAlert.welcome") }}
+
+		<ul class="mt-1 pl-5">
+			<li>{{ t("pages.rooms.infoAlert.welcome.collaboration") }}</li>
+			<li>
+				<i18n-t keypath="pages.rooms.infoAlert.welcome.furtherInformation" scope="global">
+					<template #helpLink>
+						<RouterLink to="/help/articles/raeume/raeume-und-ihre-funktionen" data-testid="rooms-help-link">
+							{{ t("pages.rooms.infoAlert.welcome.furtherInformation.help") }}
+						</RouterLink>
+					</template>
+					<template #feedbackLink>
+						<a href="/help/contact" target="_blank" rel="noopener" :aria-label="feedbackAriaLabel">
+							{{ t("pages.rooms.infoAlert.welcome.furtherInformation.feedback") }}
+						</a>
+					</template>
+				</i18n-t>
+			</li>
+		</ul>
+	</InfoAlert>
+</template>
+
+<script setup lang="ts">
+import { InfoAlert } from "@ui-alert";
+import { computed } from "vue";
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
+
+const feedbackAriaLabel = computed(
+	() => `${t("pages.rooms.infoAlert.welcome.furtherInformation.feedback")}, ${t("common.ariaLabel.newTab")}`
+);
+</script>

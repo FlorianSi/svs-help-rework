@@ -1,0 +1,12 @@
+@use "@/styles/settings.scss" as *;
+
+.v-btn {
+	font-family: var(--font-accent);
+
+	&--size-small,
+	&--size-default,
+	&--size-large,
+	&--size-x-large {
+		font-size: $button-font-size;
+	}
+}

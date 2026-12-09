@@ -1,0 +1,61 @@
+# Orden, títulos e iconos de las categorías (traducción automática de de/_categories.yml).
+erste-schritte:
+  title: Primeros pasos
+  description: El inicio para alumnado, profesorado, administradores y dirección escolar
+  icon: start
+  group: konto
+raeume:
+  title: Salas
+  description: Crear salas, invitar a miembros, usar tableros
+  icon: room
+  group: unterricht
+themen-inhalte:
+  title: Temas y contenidos
+  description: Crear, compartir y copiar temas, usar la pizarra digital
+  icon: topic
+  group: unterricht
+aufgaben:
+  title: Tareas
+  description: Asignar, entregar y evaluar tareas
+  icon: task
+  group: unterricht
+klassenverwaltung:
+  title: Gestión de clases
+  description: Crear y editar clases y pasarlas al nuevo curso escolar
+  icon: class
+  group: verwaltung
+probleme-beheben:
+  title: Resolver problemas
+  description: Errores conocidos y contacto con el soporte
+  icon: problem
+  group: konto
+kurse:
+  title: Cursos
+  description: Crear, editar, copiar y archivar cursos
+  icon: course
+  group: unterricht
+hinweise-fuer-admins:
+  title: Notas para administradores
+  description: Ajustes de todo el centro, LDAP, migración y herramientas externas
+  icon: admin-hints
+  group: verwaltung
+registrierung:
+  title: Registro
+  description: Añadir usuarios, consentimientos, contraseña e inicio de sesión
+  icon: registration
+  group: verwaltung
+hilfreiche-funktionen:
+  title: Funciones útiles
+  description: Editor de texto, filtros, códigos QR, idioma y contraseñas seguras
+  icon: tips
+  group: konto
+videokonferenzen:
+  title: Videoconferencias
+  description: Configurar, realizar y moderar videoconferencias
+  icon: video
+  group: unterricht
+teams:
+  title: Equipos
+  description: Roles de equipo, permisos y gestión de equipos
+  icon: team
+  group: unterricht

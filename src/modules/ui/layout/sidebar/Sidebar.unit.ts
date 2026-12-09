@@ -1,0 +1,104 @@
+import Sidebar from "./Sidebar.vue";
+import { useSidebarSelection } from "./SidebarSelection.composable";
+import { createTestAppStoreWithPermissions, createTestEnvStore } from "@@/tests/test-utils";
+import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
+import { Permission, SchulcloudTheme } from "@api-server";
+import { createTestingPinia } from "@pinia/testing";
+import { mount } from "@vue/test-utils";
+import { setActivePinia } from "pinia";
+import { h, ref } from "vue";
+import { VApp } from "vuetify/components";
+
+vi.mock("vue-router", () => ({
+	useRoute: () => ({ path: "rooms/courses-list" }),
+}));
+
+vi.mock("./SidebarSelection.composable");
+const mockedUseSidebarSelection = vi.mocked(useSidebarSelection);
+
+const setup = (
+	{
+		permissions,
+		sidebarExpanded,
+	}: {
+		permissions?: Permission[];
+		sidebarExpanded?: boolean;
+	} = { permissions: [], sidebarExpanded: true }
+) => {
+	setActivePinia(createTestingPinia());
+	createTestAppStoreWithPermissions(permissions ?? []);
+	createTestEnvStore({
+		SC_THEME: SchulcloudTheme.BRB,
+		DOCUMENT_BASE_DIR: "https://example.com/documents/",
+	});
+
+	mockedUseSidebarSelection.mockReturnValue({ isActive: ref(false) });
+
+	const wrapper = mount(VApp, {
+		global: {
+			plugins: [createTestingVuetify(), createTestingI18n()],
+		},
+		slots: {
+			default: h(Sidebar, { modelValue: sidebarExpanded ?? true }),
+		},
+	});
+
+	return {
+		wrapper,
+	};
+};
+
+describe("@ui-layout/Sidebar", () => {
+	it("should render correctly", () => {
+		const { wrapper } = setup();
+
+		expect(wrapper.exists()).toBe(true);
+	});
+
+	describe("when modelValue is true", () => {
+		it("should show sidebar", () => {
+			const { wrapper } = setup();
+			const nav = wrapper.get("nav");
+			expect(nav.classes()).toContain("v-navigation-drawer--active");
+		});
+	});
+
+	describe("when modelValue is false", () => {
+		it("should not show sidebar", () => {
+			const { wrapper } = setup({ permissions: [], sidebarExpanded: false });
+			const nav = wrapper.get("nav");
+			expect(nav.classes()).not.toContain("v-navigation-drawer--active");
+		});
+	});
+
+	describe("when sidebar toggle was clicked", () => {
+		it("should hide sidebar", async () => {
+			const { wrapper } = setup();
+			const toggleBtn = wrapper.getComponent("[data-testid='sidebar-toggle-close']");
+			await toggleBtn.trigger("click");
+
+			const nav = wrapper.get("nav");
+			expect(nav.classes()).not.toContain("v-navigation-drawer--active");
+		});
+	});
+
+	describe("when multiple permissions are applicable", () => {
+		describe("when user does not have needed permission", () => {
+			it("should filter items correctly", async () => {
+				const { wrapper } = setup({ permissions: [] });
+
+				expect(wrapper.find("[data-testid='Aufgaben']").exists()).toBe(false);
+			});
+		});
+
+		describe("when user does have one of the needed permissions", () => {
+			it("should display items correctly ", async () => {
+				const { wrapper } = setup({
+					permissions: [Permission.TASK_DASHBOARD_VIEW_V3],
+				});
+
+				expect(wrapper.find("[data-testid='sidebar-tasks']").exists()).toBe(true);
+			});
+		});
+	});
+});

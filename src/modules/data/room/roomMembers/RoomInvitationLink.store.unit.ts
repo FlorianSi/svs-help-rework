@@ -1,0 +1,306 @@
+import { InvitationStep, RoomInvitationLink } from "./types";
+import { initializeAxios } from "@/utils/api";
+import {
+	expectNotification,
+	mockApi,
+	mockApiResponse,
+	mockAxiosInstance,
+	mockedPiniaStoreTyping,
+	roomFactory,
+} from "@@/tests/test-utils";
+import { roomInvitationLinkFactory } from "@@/tests/test-utils/factory/room/roomInvitationLinkFactory";
+import * as serverApi from "@api-server";
+import { RoomIdResponse } from "@api-server";
+import { useRoomDetailsStore, useRoomInvitationLinkStore } from "@data-room";
+import { createTestingPinia } from "@pinia/testing";
+import { createAxiosError } from "@util-error-handling";
+import { AxiosInstance } from "axios";
+import { setActivePinia } from "pinia";
+import { Mocked } from "vitest";
+
+describe("useRoomInvitationLinkStore", () => {
+	let roomApiMock: Mocked<serverApi.RoomApiInterface>;
+	let roomInvitationLinkApiMock: Mocked<serverApi.RoomInvitationLinkApiInterface>;
+	let schoolApiMock: Mocked<serverApi.SchoolApiInterface>;
+	let axiosMock: Mocked<AxiosInstance>;
+
+	beforeEach(() => {
+		setActivePinia(createTestingPinia({ stubActions: false }));
+
+		roomApiMock = mockApi<serverApi.RoomApiInterface>();
+		roomInvitationLinkApiMock = mockApi<serverApi.RoomInvitationLinkApiInterface>();
+		schoolApiMock = mockApi<serverApi.SchoolApiInterface>();
+		axiosMock = mockAxiosInstance();
+
+		vi.spyOn(serverApi, "RoomApiFactory").mockReturnValue(roomApiMock);
+		vi.spyOn(serverApi, "RoomInvitationLinkApiFactory").mockReturnValue(roomInvitationLinkApiMock);
+		vi.spyOn(serverApi, "SchoolApiFactory").mockReturnValue(schoolApiMock);
+		initializeAxios(axiosMock);
+	});
+
+	const setup = (roomInvitationLinks: RoomInvitationLink[] = []) => {
+		const roomDetailsStore = mockedPiniaStoreTyping(useRoomDetailsStore);
+		roomDetailsStore.room = roomFactory.build();
+
+		const roomInvitationLinkStore = mockedPiniaStoreTyping(useRoomInvitationLinkStore);
+		roomInvitationLinkStore.roomInvitationLinks = roomInvitationLinks;
+
+		return { roomInvitationLinkStore, roomDetailsStore };
+	};
+
+	afterEach(() => {
+		vi.clearAllMocks();
+	});
+
+	describe("fetchLinks", () => {
+		describe("when the roomId is defined", () => {
+			it("should call the API to fetch the room invitation links", async () => {
+				const { roomDetailsStore, roomInvitationLinkStore } = setup();
+
+				await roomInvitationLinkStore.fetchLinks();
+
+				expect(roomApiMock.roomControllerGetInvitationLinks).toHaveBeenCalledWith(roomDetailsStore.room?.id);
+			});
+
+			describe("when the API call fails", () => {
+				it("should show a failure message", async () => {
+					const { roomInvitationLinkStore } = setup();
+
+					roomApiMock.roomControllerGetInvitationLinks.mockRejectedValue(new Error("API error"));
+
+					await roomInvitationLinkStore.fetchLinks();
+					expectNotification("error");
+				});
+			});
+		});
+
+		describe("when the roomId is undefined", () => {
+			it("should not call the API", async () => {
+				const { roomDetailsStore, roomInvitationLinkStore } = setup();
+				roomDetailsStore.room = undefined;
+
+				await roomInvitationLinkStore.fetchLinks();
+
+				expect(roomApiMock.roomControllerGetInvitationLinks).not.toHaveBeenCalled();
+			});
+		});
+	});
+
+	describe("createLink", () => {
+		it("should call the API to create a room invitation link", async () => {
+			const { roomDetailsStore, roomInvitationLinkStore } = setup();
+			const link = roomInvitationLinkFactory.build();
+
+			roomInvitationLinkApiMock.roomInvitationLinkControllerCreateRoomInvitationLink.mockResolvedValue(
+				mockApiResponse({ data: link })
+			);
+
+			await roomInvitationLinkStore.createLink(link);
+
+			expect(roomInvitationLinkApiMock.roomInvitationLinkControllerCreateRoomInvitationLink).toHaveBeenCalledWith({
+				...link,
+				roomId: roomDetailsStore.room?.id,
+			});
+			expect(roomInvitationLinkStore.invitationStep).toStrictEqual(InvitationStep.SHARE);
+		});
+
+		describe("when 'activeUntil' value is DEFAULT_EXPIRED_DATE", () => {
+			it("should set 'activeUntil' for UI after creating link", async () => {
+				const links = roomInvitationLinkFactory.buildList(3);
+				const { roomDetailsStore, roomInvitationLinkStore } = setup(links);
+				const link = roomInvitationLinkStore.roomInvitationLinks[0];
+				link.activeUntil = roomInvitationLinkStore.DEFAULT_EXPIRED_DATE;
+
+				roomInvitationLinkApiMock.roomInvitationLinkControllerCreateRoomInvitationLink.mockResolvedValue(
+					mockApiResponse({ data: { ...link } })
+				);
+
+				expect(roomInvitationLinkStore.roomInvitationLinks).toHaveLength(3);
+				await roomInvitationLinkStore.createLink(link);
+
+				expect(roomInvitationLinkApiMock.roomInvitationLinkControllerCreateRoomInvitationLink).toHaveBeenCalledWith({
+					...link,
+					roomId: roomDetailsStore.room?.id,
+				});
+
+				expect(roomInvitationLinkStore.roomInvitationLinks).toHaveLength(4);
+				const createdLink = roomInvitationLinkStore.roomInvitationLinks.pop();
+				expect(createdLink?.activeUntil).toBe(undefined);
+			});
+		});
+
+		describe("when the API call fails", () => {
+			it("should show a failure message", async () => {
+				const { roomInvitationLinkStore } = setup();
+				const link = roomInvitationLinkFactory.build();
+				roomInvitationLinkApiMock.roomInvitationLinkControllerCreateRoomInvitationLink.mockRejectedValue(
+					new Error("API error")
+				);
+
+				await roomInvitationLinkStore.createLink(link);
+
+				expectNotification("error");
+				expect(roomInvitationLinkStore.invitationStep).not.toStrictEqual(InvitationStep.SHARE);
+			});
+		});
+	});
+
+	describe("updateLink", () => {
+		it("should call the API to update a room invitation link", async () => {
+			const links = roomInvitationLinkFactory.buildList(3);
+			const { roomInvitationLinkStore } = setup(links);
+
+			const firstLink = links[0];
+			firstLink.title = "Updated Link";
+
+			roomInvitationLinkApiMock.roomInvitationLinkControllerUpdateLink.mockResolvedValue(
+				mockApiResponse({ data: firstLink })
+			);
+
+			await roomInvitationLinkStore.updateLink(firstLink);
+
+			expect(roomInvitationLinkApiMock.roomInvitationLinkControllerUpdateLink).toHaveBeenCalledWith(
+				firstLink.id,
+				firstLink
+			);
+			expect(roomInvitationLinkStore.invitationStep).toStrictEqual(InvitationStep.SHARE);
+		});
+
+		describe("when 'activeUntil' value is DEFAULT_EXPIRED_DATE", () => {
+			it("should set 'activeUntil' for UI after updating link", async () => {
+				const links = roomInvitationLinkFactory.buildList(3);
+				const { roomInvitationLinkStore } = setup(links);
+				const firstLink = links[0];
+				firstLink.activeUntil = roomInvitationLinkStore.DEFAULT_EXPIRED_DATE;
+
+				roomInvitationLinkApiMock.roomInvitationLinkControllerUpdateLink.mockResolvedValue(
+					mockApiResponse({ data: firstLink })
+				);
+
+				await roomInvitationLinkStore.updateLink(firstLink);
+
+				expect(roomInvitationLinkApiMock.roomInvitationLinkControllerUpdateLink).toHaveBeenCalledWith(
+					firstLink.id,
+					firstLink
+				);
+
+				const updatedLinks = roomInvitationLinkStore.roomInvitationLinks;
+				expect(updatedLinks).toHaveLength(3);
+				expect(updatedLinks[0].activeUntil).toBe(undefined);
+
+				const tableDataElement = roomInvitationLinkStore.invitationTableData.find((l) => l.id === firstLink.id);
+				expect(tableDataElement?.activeUntil).toBeTruthy();
+			});
+		});
+
+		describe("when the API call fails", () => {
+			it("should show a failure message", async () => {
+				const links = roomInvitationLinkFactory.buildList(3);
+				const { roomInvitationLinkStore } = setup(links);
+				roomInvitationLinkApiMock.roomInvitationLinkControllerUpdateLink.mockRejectedValue(new Error("API error"));
+
+				const firstLink = links[0];
+				firstLink.title = "Updated Link";
+
+				await roomInvitationLinkStore.updateLink(firstLink);
+
+				expectNotification("error");
+				expect(roomInvitationLinkStore.invitationStep).not.toStrictEqual(InvitationStep.SHARE);
+			});
+		});
+	});
+
+	describe("deleteLink", () => {
+		it("should call the API to delete a room invitation link", async () => {
+			const links = roomInvitationLinkFactory.buildList(3);
+			const { roomInvitationLinkStore } = setup(links);
+
+			const secondLink = links[1];
+
+			await roomInvitationLinkStore.deleteLinks(secondLink.id);
+
+			expect(roomInvitationLinkApiMock.roomInvitationLinkControllerDeleteLinks).toHaveBeenCalledWith([secondLink.id]);
+			expect(roomInvitationLinkStore.roomInvitationLinks).toHaveLength(2);
+		});
+
+		describe("when the API call fails", () => {
+			it("should show a failure message", async () => {
+				const links = roomInvitationLinkFactory.buildList(3);
+				const { roomInvitationLinkStore } = setup(links);
+				roomInvitationLinkApiMock.roomInvitationLinkControllerDeleteLinks.mockRejectedValue(new Error("API error"));
+
+				const firstLink = links[0];
+
+				await roomInvitationLinkStore.deleteLinks(firstLink.id);
+				expectNotification("error");
+			});
+		});
+	});
+
+	describe("resetStore", () => {
+		it("should reset the store", () => {
+			const links = roomInvitationLinkFactory.buildList(3);
+			const { roomInvitationLinkStore } = setup(links);
+
+			expect(roomInvitationLinkStore.roomInvitationLinks).toHaveLength(links.length);
+
+			roomInvitationLinkStore.resetStore();
+
+			expect(roomInvitationLinkStore.roomInvitationLinks).toHaveLength(0);
+		});
+	});
+
+	describe("useLink", () => {
+		it("should call the API to use a room invitation link", async () => {
+			const links = roomInvitationLinkFactory.buildList(3);
+			const { roomInvitationLinkStore } = setup(links);
+
+			const firstLink = links[0];
+
+			const result = await roomInvitationLinkStore.useLink(firstLink.id);
+
+			expect(result).not.toBeUndefined();
+			expect(roomInvitationLinkApiMock.roomInvitationLinkControllerUseLink).toHaveBeenCalledWith(firstLink.id);
+		});
+
+		describe("when the API call succeeds", () => {
+			it.each(["507f1f77bcf86cd799439011", `Ab0_-${"x".repeat(38)}`])(
+				"should return the roomId for %s",
+				async (credential) => {
+					const links = roomInvitationLinkFactory.buildList(3);
+					const { roomInvitationLinkStore } = setup(links);
+					const roomId = "some-id";
+					roomInvitationLinkApiMock.roomInvitationLinkControllerUseLink.mockResolvedValue(
+						mockApiResponse<RoomIdResponse>({
+							data: { id: roomId },
+						})
+					);
+					const result = await roomInvitationLinkStore.useLink(credential);
+
+					expect(result.roomId).toBe(roomId);
+					expect(roomInvitationLinkApiMock.roomInvitationLinkControllerUseLink).toHaveBeenCalledWith(credential);
+				}
+			);
+		});
+
+		describe("when the API call fails", () => {
+			it("should return the validation error message", async () => {
+				const links = roomInvitationLinkFactory.buildList(3);
+				const { roomInvitationLinkStore } = setup(links);
+				const message = serverApi.RoomInvitationLinkValidationError.RESTRICTED_TO_CREATOR_SCHOOL;
+				const schoolName = "My example School";
+				const axiosError = createAxiosError({
+					message,
+					data: { details: { validationMessage: message, schoolName } },
+				});
+				roomInvitationLinkApiMock.roomInvitationLinkControllerUseLink.mockRejectedValue(axiosError);
+
+				const firstLink = links[0];
+				const result = await roomInvitationLinkStore.useLink(firstLink.id);
+
+				expect(result.validationMessage).toBe(message);
+				expect(result.schoolName).toBe(schoolName);
+			});
+		});
+	});
+});

@@ -1,0 +1,297 @@
+import H5pEditorPage from "./H5PEditor.page.vue";
+import { useH5pEditorBoardHooks } from "./h5pEditorBoardHooks.composable";
+import H5PEditorComponent from "@/components/h5p/H5PEditor.vue";
+import { HttpStatusCode } from "@/types/enum/http-status-code.enum";
+import {
+	apiValidationResponseErrorFactory,
+	axiosErrorFactory,
+	expectNotification,
+	mockComposable,
+} from "@@/tests/test-utils";
+import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
+import { H5PContentParentType, H5PSaveResponse } from "@api-h5p";
+import { useAppStore } from "@data-app";
+import { createTestingPinia } from "@pinia/testing";
+import { flushPromises, mount } from "@vue/test-utils";
+import { setActivePinia } from "pinia";
+import { Mocked } from "vitest";
+import { nextTick } from "vue";
+import { ComponentProps } from "vue-component-type-helpers";
+
+vi.mock("./h5pEditorBoardHooks.composable");
+
+describe("H5PEditorPage", () => {
+	let useH5pEditorBoardHooksMock: Mocked<ReturnType<typeof useH5pEditorBoardHooks>>;
+
+	beforeEach(() => {
+		setActivePinia(createTestingPinia());
+		useH5pEditorBoardHooksMock = mockComposable(useH5pEditorBoardHooks);
+
+		vi.mocked(useH5pEditorBoardHooks).mockReturnValue(useH5pEditorBoardHooksMock);
+	});
+
+	afterEach(() => {
+		vi.resetAllMocks();
+	});
+
+	const getWrapper = (
+		props: ComponentProps<typeof H5pEditorPage> = {
+			parentType: H5PContentParentType.BOARD_ELEMENT,
+			parentId: "parentId",
+			contentId: undefined,
+		}
+	) => {
+		const saveFn = vi.fn();
+
+		const wrapper = mount(H5pEditorPage, {
+			global: {
+				plugins: [createTestingVuetify(), createTestingI18n()],
+				stubs: {
+					H5PEditorComponent: {
+						template: "<div></div>",
+						methods: {
+							save: saveFn,
+						},
+					},
+				},
+			},
+			props,
+		});
+
+		return {
+			wrapper,
+			saveFn,
+		};
+	};
+
+	describe("Setup", () => {
+		describe("when the parent type is board-element", () => {
+			describe("when onCreate hook succeeds", () => {
+				it("should have board hooks", async () => {
+					getWrapper({
+						parentType: H5PContentParentType.BOARD_ELEMENT,
+						parentId: "parentId",
+					});
+
+					await flushPromises();
+
+					expect(useH5pEditorBoardHooksMock.onCreate).toHaveBeenCalled();
+				});
+			});
+
+			describe("when onCreate hook fails", () => {
+				const setup = () => {
+					const errorCode = HttpStatusCode.NotFound;
+					const axiosError = axiosErrorFactory.withStatusCode(errorCode).build();
+
+					useH5pEditorBoardHooksMock.onCreate.mockRejectedValueOnce(axiosError);
+
+					getWrapper({
+						parentType: H5PContentParentType.BOARD_ELEMENT,
+						parentId: "parentId",
+					});
+
+					return {
+						errorCode,
+					};
+				};
+
+				it("should set an application error", async () => {
+					const { errorCode } = setup();
+					await flushPromises();
+
+					expect(useAppStore().handleApplicationError).toHaveBeenCalledWith(errorCode);
+				});
+			});
+		});
+	});
+
+	describe("H5P Editor", () => {
+		describe("when the editor has a loading error", () => {
+			const setup = () => {
+				const errorCode = HttpStatusCode.BadRequest;
+				const axiosError = axiosErrorFactory.withStatusCode(errorCode).build();
+
+				useH5pEditorBoardHooksMock.onCreate.mockRejectedValueOnce(axiosError);
+
+				const { wrapper } = getWrapper({
+					parentType: H5PContentParentType.BOARD_ELEMENT,
+					parentId: "parentId",
+				});
+
+				return {
+					wrapper,
+					errorCode,
+				};
+			};
+
+			it("should set an application error", async () => {
+				const { wrapper, errorCode } = setup();
+
+				const h5pEditor = wrapper.getComponent(H5PEditorComponent);
+				h5pEditor.vm.$emit("load-error", errorCode);
+				await nextTick();
+
+				expect(useAppStore().handleApplicationError).toHaveBeenCalledWith(errorCode);
+			});
+		});
+
+		describe("when clicking on save", () => {
+			const setup = () => {
+				const response: H5PSaveResponse = {
+					contentId: "contentId",
+					metadata: {
+						title: "Biologie test",
+						mainLibrary: "true,false-test",
+					},
+				};
+
+				const { wrapper, saveFn } = getWrapper({
+					parentType: H5PContentParentType.BOARD_ELEMENT,
+					parentId: "parentId",
+				});
+
+				vi.spyOn(window, "dispatchEvent").mockImplementation(vi.fn());
+				saveFn.mockResolvedValue(response);
+
+				return {
+					wrapper,
+					saveFn,
+					response,
+				};
+			};
+
+			it("should call the editors save function", async () => {
+				const { wrapper, saveFn } = setup();
+
+				const saveButton = wrapper.get('[data-testid="editor-save-button"]');
+				await saveButton.trigger("click");
+
+				expect(saveFn).toHaveBeenCalled();
+			});
+
+			it("should call the afterSave hook", async () => {
+				const { wrapper, response } = setup();
+
+				const saveButton = wrapper.get('[data-testid="editor-save-button"]');
+				await saveButton.trigger("click");
+
+				expect(useH5pEditorBoardHooksMock.afterSave).toHaveBeenCalledWith(response.contentId);
+			});
+
+			it("should dispatch a custom save event", async () => {
+				const { wrapper, response } = setup();
+
+				const saveButton = wrapper.get('[data-testid="editor-save-button"]');
+				await saveButton.trigger("click");
+
+				expect(window.dispatchEvent).toHaveBeenCalledWith(
+					new CustomEvent("save-content", {
+						detail: {
+							contentId: response.contentId,
+							title: response.metadata.title,
+							contentType: response.metadata.mainLibrary,
+						},
+					})
+				);
+			});
+
+			it("should show a success notification", async () => {
+				const { wrapper } = setup();
+
+				const saveButton = wrapper.get('[data-testid="editor-save-button"]');
+				await saveButton.trigger("click");
+
+				expectNotification("success");
+			});
+		});
+
+		describe("when editor save function fails", () => {
+			const setup = () => {
+				const { wrapper, saveFn } = getWrapper({
+					parentType: H5PContentParentType.BOARD_ELEMENT,
+					parentId: "parentId",
+				});
+
+				vi.spyOn(window, "dispatchEvent").mockImplementation(vi.fn());
+				saveFn.mockRejectedValue(apiValidationResponseErrorFactory.build());
+
+				return {
+					wrapper,
+					saveFn,
+				};
+			};
+
+			it("should not call the afterSave hook", async () => {
+				const { wrapper } = setup();
+
+				const saveButton = wrapper.get('[data-testid="editor-save-button"]');
+				await saveButton.trigger("click");
+
+				expect(useH5pEditorBoardHooksMock.afterSave).not.toHaveBeenCalled();
+			});
+
+			it("should not dispatch a custom save event", async () => {
+				const { wrapper } = setup();
+
+				const saveButton = wrapper.get('[data-testid="editor-save-button"]');
+				await saveButton.trigger("click");
+
+				expect(window.dispatchEvent).not.toHaveBeenCalled();
+			});
+
+			it("should show an error notification", async () => {
+				const { wrapper } = setup();
+
+				const saveButton = wrapper.get('[data-testid="editor-save-button"]');
+				await saveButton.trigger("click");
+
+				expectNotification("error");
+			});
+		});
+
+		describe("when the afterSave hook fails", () => {
+			const setup = () => {
+				const response: H5PSaveResponse = {
+					contentId: "contentId",
+					metadata: {
+						title: "Biologie test",
+						mainLibrary: "true,false-test",
+					},
+				};
+
+				const { wrapper, saveFn } = getWrapper({
+					parentType: H5PContentParentType.BOARD_ELEMENT,
+					parentId: "parentId",
+				});
+
+				vi.spyOn(window, "dispatchEvent").mockImplementation(vi.fn());
+				saveFn.mockResolvedValue(response);
+				useH5pEditorBoardHooksMock.afterSave.mockRejectedValue(new Error());
+
+				return {
+					wrapper,
+					saveFn,
+				};
+			};
+
+			it("should not dispatch a custom save event", async () => {
+				const { wrapper } = setup();
+
+				const saveButton = wrapper.get('[data-testid="editor-save-button"]');
+				await saveButton.trigger("click");
+
+				expect(window.dispatchEvent).not.toHaveBeenCalled();
+			});
+
+			it("should show an error notification", async () => {
+				const { wrapper } = setup();
+
+				const saveButton = wrapper.get('[data-testid="editor-save-button"]');
+				await saveButton.trigger("click");
+
+				expectNotification("error");
+			});
+		});
+	});
+});

@@ -1,0 +1,36 @@
+# Hilfe zu Funktionen, die abgeschaltet sein können, wird nur gezeigt, wo die Funktion an ist.
+# Gilt für alle Sprachen (Artikel-IDs und Anker sind in jeder Sprache gleich).
+#
+# Bedingungen (alle müssen erfüllt sein):
+#   FEATURE_…          Feature-Flag der Server-Konfiguration ist an
+#   !FEATURE_…         Feature-Flag ist aus
+#   school:<funktion>  Schul-Funktion ist an (videoconference, studentVisibility, …). Admins sehen die Hilfe
+#                      trotzdem, weil sie die Funktion einschalten können; ohne Anmeldung ist sie unbekannt
+#                      und die Hilfe bleibt sichtbar.
+#
+# categories: ganze Kategorie; articles: ein Artikel; sections: ein Abschnitt (artikel-id#anker) samt Unterabschnitten.
+# Hinzufügen: Flag-Name aus src/modules/data/env/env-config.store.ts; `npm run help:validate` prüft Namen und Anker.
+
+categories:
+  videokonferenzen: [FEATURE_VIDEOCONFERENCE_ENABLED, school:videoconference]
+
+articles:
+  themen-inhalte/interaktives-whiteboard-nutzen: [FEATURE_TLDRAW_ENABLED]
+  kurse/kurse-teilen-und-importieren: [FEATURE_COURSE_SHARE]
+  kurse/kurse-kopieren-klonen: [FEATURE_COPY_SERVICE_ENABLED]
+  registrierung/einverstaendnis-einholen: [FEATURE_CONSENT_NECESSARY]
+  registrierung/klassenweite-einverstaendniserklaerungen-einholen: [FEATURE_CONSENT_NECESSARY]
+
+sections:
+  raeume/raeume-und-ihre-funktionen#wie-kopiere-ich-einen-raum: [FEATURE_ROOM_COPY_ENABLED]
+  raeume/raeume-und-ihre-funktionen#wie-teile-ich-einen-raum-mit-anderen: [FEATURE_ROOM_SHARE]
+  raeume/bereiche-und-ihre-funktionen#in-kursen: [FEATURE_COLUMN_BOARD_ENABLED]
+  raeume/bereiche-und-ihre-funktionen#office-dokumente-direkt-in-bereichsordnern-erstellen-und-bearbeiten:
+    [FEATURE_COLUMN_BOARD_COLLABORA_ENABLED]
+  raeume/bereiche-und-ihre-funktionen#ansicht-eines-bereiches-aendern: [FEATURE_BOARD_LAYOUT_ENABLED]
+  raeume/bereiche-und-ihre-funktionen#dateien-in-den-papierkorb-verschieben: [FEATURE_COLUMN_BOARD_FILE_FOLDER_ENABLED]
+  raeume/bereiche-und-ihre-funktionen#interaktive-uebungen-h5p: [FEATURE_COLUMN_BOARD_H5P_ENABLED]
+  aufgaben/aufgaben-funktionen-fuer-lehrkraefte#aufgaben-kopieren: [FEATURE_COPY_SERVICE_ENABLED]
+  aufgaben/aufgaben-funktionen-fuer-lehrkraefte#aufgaben-teilen: [FEATURE_TASK_SHARE]
+  themen-inhalte/themen-einfuegen-teilen-importieren-und-kopieren#themen-teilen-und-importieren: [FEATURE_LESSON_SHARE]
+  themen-inhalte/themen-einfuegen-teilen-importieren-und-kopieren#themen-kopieren: [FEATURE_COPY_SERVICE_ENABLED]

@@ -1,0 +1,57 @@
+import "@/plugins/polyfills";
+import App from "./App.vue";
+import { createI18n } from "./plugins/i18n";
+import { createVuetifyPlugin } from "./plugins/vuetify";
+import router from "./router";
+import { initializeAxios } from "./utils/api";
+import { createDayJs } from "@/utils/date-time.utils";
+import { useAppStore } from "@data-app";
+import { useEnvStore } from "@data-env";
+import { useRuntimeConfigStore } from "@data-runtime-config";
+import { htmlConfig } from "@feature-render-html";
+import { logger } from "@util-logger";
+import axios from "axios";
+import { createPinia } from "pinia";
+import { createApp } from "vue";
+import VueDOMPurifyHTML from "vue-dompurify-html";
+
+export const app = createApp(App);
+
+const pinia = createPinia();
+app.use(pinia);
+
+// Initialize date-time core (dayjs locale sync with app store)
+createDayJs();
+
+// app.config.productionTip = false;
+
+app.config.errorHandler = (err: unknown) => {
+	logger.error(err);
+	useAppStore().handleUnknownError(err);
+};
+
+app.use(VueDOMPurifyHTML, {
+	namedConfigurations: htmlConfig,
+});
+
+(async () => {
+	const runtimeConfigJson = await axios.get(`${globalThis.location.origin}/runtime.config.json`);
+	axios.defaults.baseURL = runtimeConfigJson.data.apiURL;
+
+	initializeAxios(axios);
+
+	useRuntimeConfigStore().fetchRuntimeConfig();
+	await useEnvStore().loadConfiguration();
+
+	try {
+		await useAppStore().login();
+	} catch (error) {
+		logger.info("Unhandled error during login", error);
+	}
+
+	const i18n = createI18n();
+	const vuetify = createVuetifyPlugin(i18n);
+	app.use(router).use(vuetify).use(i18n);
+
+	app.mount("#app");
+})();

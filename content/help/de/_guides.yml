@@ -1,0 +1,95 @@
+# Problemlöser: führen in zwei, drei Fragen vom Symptom zum passenden Abschnitt – vor dem Support-Ticket.
+# Sie erscheinen auf der Startseite („Etwas klappt nicht?“) und unter /help/guides/<id>.
+#
+# nodes: Fragen; die erste heißt immer `start`. Jede Antwort hat entweder
+#   next: <Frage>           → nächste Frage
+#   ref:  <Artikel>#<Anker> → Lösung (der Abschnitt wird direkt angezeigt)
+# hint: optionaler Hinweis zur Antwort. Verweise werden von `npm run help:validate` geprüft.
+
+anmeldung:
+  title: Anmeldung klappt nicht?
+  summary: Login, Passwort, Registrierung – in zwei Fragen zur Lösung.
+  icon: registration
+  nodes:
+    start:
+      question: Was passt am besten?
+      options:
+        - label: Ich weiß nicht, wie ich mich anmelde
+          ref: registrierung/login-anmeldung
+        - label: Ich habe mein Passwort vergessen
+          next: passwort
+        - label: Ich möchte mein Passwort ändern
+          ref: registrierung/passwort-aendern-oder-zuruecksetzen#eigenes-passwort-aendern
+        - label: Ich bin noch nicht registriert
+          next: registrierung
+        - label: Ich werde während der Arbeit abgemeldet
+          ref: hilfreiche-funktionen/automatisiertes-ausloggen
+    passwort:
+      question: Für wen ist das Passwort?
+      options:
+        - label: Für mich selbst
+          ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-vergessen-und-selbst-zuruecksetzen
+        - label: Für eine Schülerin oder einen Schüler
+          hint: Lernbegleitende und Admins können das Passwort zurücksetzen.
+          ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-als-lernbegleitende-admin-zuruecksetzen
+    registrierung:
+      question: Wie bist du in der Schule tätig?
+      options:
+        - label: Als Lehrkraft
+          ref: registrierung/registrierung-von-lehrkraeften
+        - label: Als Schülerin oder Schüler
+          ref: registrierung/registrierung-von-schueler-innen
+        - label: Ich bekomme keinen neuen Registrierungscode
+          ref: probleme-beheben/bekannte-fehler-in-der-cloud-und-ihre-behebung#registrierungscode-nur-alle-5-minuten
+
+raeume:
+  title: Etwas klappt im Raum nicht?
+  summary: Mitglieder, Einladungslink, Berechtigungen – so geht es weiter.
+  icon: room
+  nodes:
+    start:
+      question: Worum geht es?
+      options:
+        - label: Ich möchte Personen in einen Raum holen
+          next: personen
+        - label: Jemand kann im Raum nichts bearbeiten
+          ref: raeume/raeume-und-ihre-funktionen#wie-aendere-ich-berechtigungen-in-raeumen
+        - label: Ich werde nicht in Räume anderer Schulen eingeladen
+          ref: raeume/raeume-und-ihre-funktionen#wie-schalte-ich-mich-fuer-raum-einladungen-aus-anderen-schulen-frei
+        - label: Ich möchte einen Raum kopieren oder teilen
+          ref: raeume/raeume-und-ihre-funktionen#wie-kopiere-ich-einen-raum
+    personen:
+      question: Wie sollen die Personen dazukommen?
+      options:
+        - label: Ich wähle sie direkt aus
+          ref: raeume/raeume-und-ihre-funktionen#wie-fuege-ich-personen-einem-raum-hinzu
+        - label: Über einen Link, den ich verschicke
+          ref: raeume/raeume-und-ihre-funktionen#wie-fuege-ich-personen-per-einladungslink-hinzu
+
+videokonferenz:
+  title: Probleme in der Videokonferenz?
+  summary: Ton, Bildschirm, Warteraum oder externe Gäste – finde die passende Lösung.
+  icon: video
+  nodes:
+    start:
+      question: Was funktioniert nicht?
+      options:
+        - label: Ton oder Mikrofon
+          next: ton
+        - label: Ich weiß nicht, wie ich teilnehme
+          ref: videokonferenzen/an-videokonferenzen-teilnehmen
+        - label: Ich warte im Warteraum
+          ref: videokonferenzen/warteraum-von-videokonferenzen
+        - label: Bildschirm teilen oder präsentieren
+          ref: videokonferenzen/in-videokonferenzen-praesentieren
+        - label: Eine externe Person kommt nicht hinein
+          ref: videokonferenzen/externe-personen-in-videokonferenzen
+    ton:
+      question: Was genau passiert?
+      options:
+        - label: Der Browser fragt nicht nach dem Mikrofon oder blockiert es
+          ref: videokonferenzen/technische-probleme-waehrend-videokonferenzen#dem-browser-die-verwendung-des-mikrofons-erlauben
+        - label: Ich höre nichts oder werde nicht gehört
+          ref: videokonferenzen/technische-probleme-waehrend-videokonferenzen#sind-meine-audio-geraete-richtig-eingestellt
+        - label: Ich möchte die Toneinstellungen ändern
+          ref: videokonferenzen/technische-probleme-waehrend-videokonferenzen#ton-einstellungen-nachtraeglich-aendern

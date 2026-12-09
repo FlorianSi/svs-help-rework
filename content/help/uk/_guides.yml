@@ -1,0 +1,86 @@
+# Problem solvers (machine translation of de/_guides.yml).
+anmeldung:
+  title: Не вдається увійти?
+  summary: Вхід, пароль, реєстрація – рішення за два запитання.
+  icon: registration
+  nodes:
+    start:
+      question: Що підходить найкраще?
+      options:
+      - label: Я не знаю, як увійти
+        ref: registrierung/login-anmeldung
+      - label: Я забув(-ла) пароль
+        next: passwort
+      - label: Я хочу змінити пароль
+        ref: registrierung/passwort-aendern-oder-zuruecksetzen#eigenes-passwort-aendern
+      - label: Я ще не зареєстрований(-а)
+        next: registrierung
+      - label: Мене виводить із системи під час роботи
+        ref: hilfreiche-funktionen/automatisiertes-ausloggen
+    passwort:
+      question: Для кого пароль?
+      options:
+      - label: Для мене
+        ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-vergessen-und-selbst-zuruecksetzen
+      - label: Для учня або учениці
+        hint: Супровідники навчання та адміністратори можуть скинути пароль.
+        ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-als-lernbegleitende-admin-zuruecksetzen
+    registrierung:
+      question: Яка ваша роль у школі?
+      options:
+      - label: Вчитель
+        ref: registrierung/registrierung-von-lehrkraeften
+      - label: Учень/учениця
+        ref: registrierung/registrierung-von-schueler-innen
+      - label: Я не отримую новий реєстраційний код
+        ref: probleme-beheben/bekannte-fehler-in-der-cloud-und-ihre-behebung#registrierungscode-nur-alle-5-minuten
+raeume:
+  title: Щось не працює в кімнаті?
+  summary: Учасники, посилання-запрошення, права – ось що робити далі.
+  icon: room
+  nodes:
+    start:
+      question: Про що йдеться?
+      options:
+      - label: Я хочу додати людей до кімнати
+        next: personen
+      - label: Хтось не може нічого редагувати в кімнаті
+        ref: raeume/raeume-und-ihre-funktionen#wie-aendere-ich-berechtigungen-in-raeumen
+      - label: Мене не запрошують до кімнат інших шкіл
+        ref: raeume/raeume-und-ihre-funktionen#wie-schalte-ich-mich-fuer-raum-einladungen-aus-anderen-schulen-frei
+      - label: Я хочу скопіювати або поширити кімнату
+        ref: raeume/raeume-und-ihre-funktionen#wie-kopiere-ich-einen-raum
+    personen:
+      question: Як люди мають приєднатися?
+      options:
+      - label: Я обираю їх безпосередньо
+        ref: raeume/raeume-und-ihre-funktionen#wie-fuege-ich-personen-einem-raum-hinzu
+      - label: Через посилання, яке я надсилаю
+        ref: raeume/raeume-und-ihre-funktionen#wie-fuege-ich-personen-per-einladungslink-hinzu
+videokonferenz:
+  title: Проблеми у відеоконференції?
+  summary: Звук, екран, зала очікування чи зовнішні гості – знайдіть потрібне рішення.
+  icon: video
+  nodes:
+    start:
+      question: Що не працює?
+      options:
+      - label: Звук або мікрофон
+        next: ton
+      - label: Я не знаю, як приєднатися
+        ref: videokonferenzen/an-videokonferenzen-teilnehmen
+      - label: Я чекаю в залі очікування
+        ref: videokonferenzen/warteraum-von-videokonferenzen
+      - label: Показати екран або презентувати
+        ref: videokonferenzen/in-videokonferenzen-praesentieren
+      - label: Зовнішня особа не може увійти
+        ref: videokonferenzen/externe-personen-in-videokonferenzen
+    ton:
+      question: Що саме відбувається?
+      options:
+      - label: Браузер не запитує мікрофон або блокує його
+        ref: videokonferenzen/technische-probleme-waehrend-videokonferenzen#dem-browser-die-verwendung-des-mikrofons-erlauben
+      - label: Я нічого не чую або мене не чують
+        ref: videokonferenzen/technische-probleme-waehrend-videokonferenzen#sind-meine-audio-geraete-richtig-eingestellt
+      - label: Я хочу змінити налаштування звуку
+        ref: videokonferenzen/technische-probleme-waehrend-videokonferenzen#ton-einstellungen-nachtraeglich-aendern

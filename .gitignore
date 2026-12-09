@@ -1,0 +1,44 @@
+# Editor Configs
+*.swp
+.dccache
+# Local Developer Configs
+
+# Dependency
+## yarn lockfile because we are using npm
+yarn.lock
+node_modules/
+
+# Log Files
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build Files
+dist
+version.js
+
+# Runtime data
+.env
+**/.DS_Store
+**/.tmp*
+
+# Test data
+coverage/
+
+.nuxt
+nuxt.config.js
+
+# Visual Studio Code data
+.vscode/settings.json
+.vscode/launch.json
+
+__snapshots__
+
+# IntelliJ
+.idea/
+
+# help center: Confluence download cache and import reports
+.confluence-cache/
+content/help/import-report-*.md

@@ -1,0 +1,118 @@
+import ExternalToolElementConfigurationDialog from "./ExternalToolElementConfigurationDialog.vue";
+import ContextExternalToolConfigurator from "@/components/administration/external-tools-configuration/ContextExternalToolConfigurator.vue";
+import { contextExternalToolFactory, expectNotification } from "@@/tests/test-utils";
+import { createTestingI18n, createTestingVuetify } from "@@/tests/test-utils/setup";
+import { createTestingPinia } from "@pinia/testing";
+import { flushPromises, mount } from "@vue/test-utils";
+import { setActivePinia } from "pinia";
+import { beforeEach } from "vitest";
+import { nextTick } from "vue";
+import { ComponentProps } from "vue-component-type-helpers";
+
+vi.mock("@util-board");
+
+describe("ExternalToolElementConfigurationDialog", () => {
+	beforeEach(() => {
+		setActivePinia(createTestingPinia());
+	});
+
+	afterEach(() => {
+		vi.clearAllMocks();
+	});
+
+	const getWrapper = (
+		props: ComponentProps<typeof ExternalToolElementConfigurationDialog> = {
+			isOpen: true,
+			contextId: "contextId",
+			configId: null,
+		}
+	) => {
+		const wrapper = mount(ExternalToolElementConfigurationDialog, {
+			global: {
+				plugins: [createTestingVuetify(), createTestingI18n()],
+				stubs: {
+					ContextExternalToolConfigurator: {
+						template: "<div></div>",
+						setup() {
+							return {
+								fetchData: vi.fn(),
+								clearData: vi.fn(),
+							};
+						},
+					},
+				},
+			},
+			props,
+		});
+
+		return {
+			wrapper,
+		};
+	};
+
+	describe("when the dialog is opened", () => {
+		it("should load the configurator data", async () => {
+			const { wrapper } = getWrapper();
+
+			await nextTick();
+
+			const configurator = wrapper.findComponent(ContextExternalToolConfigurator);
+
+			expect(configurator.vm.fetchData).toHaveBeenCalled();
+		});
+	});
+
+	describe("when canceling the operation", () => {
+		it("should emit the close event", async () => {
+			const { wrapper } = getWrapper();
+
+			const configurator = wrapper.findComponent(ContextExternalToolConfigurator);
+			configurator.vm.$emit("cancel");
+			await nextTick();
+
+			expect(wrapper.emitted("close")).toBeDefined();
+		});
+
+		it("should clear the configurator data", async () => {
+			const { wrapper } = getWrapper();
+
+			const configurator = wrapper.findComponent(ContextExternalToolConfigurator);
+			configurator.vm.$emit("cancel");
+			await nextTick();
+
+			expect(configurator.vm.clearData).toHaveBeenCalled();
+		});
+	});
+
+	describe("when saving a tool", () => {
+		it("should display a notification when created", async () => {
+			const { wrapper } = getWrapper();
+
+			const configurator = wrapper.findComponent(ContextExternalToolConfigurator);
+			configurator.vm.$emit("success", contextExternalToolFactory.build());
+			await flushPromises();
+
+			expectNotification("success");
+		});
+
+		it("should emit the save event", async () => {
+			const { wrapper } = getWrapper();
+
+			const configurator = wrapper.findComponent(ContextExternalToolConfigurator);
+			configurator.vm.$emit("success", contextExternalToolFactory.build());
+			await flushPromises();
+
+			expect(wrapper.emitted("save")).toBeDefined();
+		});
+
+		it("should emit the close event", async () => {
+			const { wrapper } = getWrapper();
+
+			const configurator = wrapper.findComponent(ContextExternalToolConfigurator);
+			configurator.vm.$emit("success", contextExternalToolFactory.build());
+			await flushPromises();
+
+			expect(wrapper.emitted("close")).toBeDefined();
+		});
+	});
+});

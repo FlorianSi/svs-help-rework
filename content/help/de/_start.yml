@@ -1,0 +1,78 @@
+# Startseite des Hilfebereichs.
+#
+# groups:  Gruppen, in denen die Kategorien erscheinen (Zuordnung über `group` in _categories.yml).
+#          Sie entsprechen grob den Rollen, damit man beim Umschauen schnell den eigenen Teil findet.
+#          roles: für wen die Gruppe gedacht ist; bei anderer Rollenwahl wird sie blasser (leer = alle).
+# popular: „Häufig gesucht“ – bis zu fünf Abkürzungen je Rolle (all, teacher, student, administrator).
+#          ref = Artikel-ID, optional mit #Abschnitt; label = kurzer Text auf dem Chip.
+#          Neue Nutzende brauchen zuerst den Einstieg, deshalb steht er bei den Rollen vorne.
+
+groups:
+  konto:
+    title: "Konto & Hilfe"
+    description: Für alle – vom ersten Login bis zur Lösung eines Problems.
+  unterricht:
+    title: "Unterricht & Zusammenarbeit"
+    description: Für Lehrkräfte und Lernende.
+    roles: [teacher, student]
+  verwaltung:
+    title: "Schule verwalten"
+    description: Für Admins und Schulleitungen.
+    roles: [administrator]
+
+popular:
+  all:
+    - { ref: registrierung/login-anmeldung, label: Anmelden }
+    - {
+        ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-vergessen-und-selbst-zuruecksetzen,
+        label: Passwort vergessen,
+      }
+    - { ref: raeume/raeume-und-ihre-funktionen#wie-erstelle-ich-einen-raum, label: Raum erstellen }
+    - { ref: videokonferenzen/an-videokonferenzen-teilnehmen, label: An Videokonferenz teilnehmen }
+    - { ref: hilfreiche-funktionen/sprache-aendern-change-language-cambiar-idioma, label: Sprache ändern }
+  teacher:
+    - { ref: erste-schritte/liebe-lehrkraft, label: Erste Schritte }
+    - { ref: raeume/raeume-und-ihre-funktionen#wie-erstelle-ich-einen-raum, label: Raum erstellen }
+    - {
+        ref: raeume/raeume-und-ihre-funktionen#wie-fuege-ich-personen-einem-raum-hinzu,
+        label: Personen in den Raum holen,
+      }
+    - { ref: aufgaben/aufgaben-funktionen-fuer-lehrkraefte, label: Aufgaben stellen }
+    - { ref: videokonferenzen/videokonferenzen-einrichten, label: Videokonferenz einrichten }
+  student:
+    - { ref: erste-schritte/liebe-schuelerin-lieber-schueler, label: Erste Schritte }
+    - { ref: registrierung/login-anmeldung#schueler-innen, label: Anmelden }
+    - {
+        ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-vergessen-und-selbst-zuruecksetzen,
+        label: Passwort vergessen,
+      }
+    - { ref: aufgaben/aufgaben-funktionen-fuer-schuelerinnen-und-schueler, label: Aufgaben abgeben }
+    - { ref: videokonferenzen/an-videokonferenzen-teilnehmen, label: An Videokonferenz teilnehmen }
+  administrator:
+    - { ref: erste-schritte/liebe-r-admin, label: Erste Schritte }
+    - { ref: registrierung/nutzer-innen-hinzufuegen, label: Nutzer:innen hinzufügen }
+    - {
+        ref: registrierung/passwort-aendern-oder-zuruecksetzen#passwort-als-lernbegleitende-admin-zuruecksetzen,
+        label: Passwort für andere zurücksetzen,
+      }
+    - { ref: klassenverwaltung/klassen-in-neues-schuljahr-versetzen, label: Schuljahreswechsel }
+    - { ref: hinweise-fuer-admins/schulweite-funktionen-freischalten, label: Funktionen freischalten }
+
+# landing: Startseite je Rolle – angemeldete Nutzende sehen die ihrer Rolle. start = wo man beginnt,
+#          categories = die Themen der Rolle (in dieser Reihenfolge); alle anderen folgen darunter.
+landing:
+  teacher:
+    title: "Hilfe für Lehrkräfte"
+    text: "Unterricht vorbereiten, mit der Klasse zusammenarbeiten, Aufgaben stellen und bewerten – hier ist alles, was du dafür brauchst."
+    start: erste-schritte/liebe-lehrkraft
+    categories: [raeume, kurse, aufgaben, themen-inhalte, videokonferenzen, klassenverwaltung]
+  student:
+    title: "Hilfe für Schülerinnen und Schüler"
+    text: "Aufgaben abgeben, in Räumen mitarbeiten und an Videokonferenzen teilnehmen – so findest du dich zurecht."
+    start: erste-schritte/liebe-schuelerin-lieber-schueler
+    categories: [raeume, aufgaben, videokonferenzen, hilfreiche-funktionen]
+  administrator:
+    title: "Hilfe für Admins"
+    text: "Nutzer:innen und Klassen verwalten, schulweite Funktionen freischalten und den Schuljahreswechsel vorbereiten."
+    start: erste-schritte/liebe-r-admin
+    categories: [registrierung, klassenverwaltung, hinweise-fuer-admins, raeume]

@@ -1,0 +1,61 @@
+# Order, titles and icons of the categories (machine translation of de/_categories.yml).
+erste-schritte:
+  title: Getting started
+  description: The start for students, teachers, admins and school leaders
+  icon: start
+  group: konto
+raeume:
+  title: Rooms
+  description: Create rooms, invite members, use boards
+  icon: room
+  group: unterricht
+themen-inhalte:
+  title: Topics & content
+  description: Create, share and copy topics, use the whiteboard
+  icon: topic
+  group: unterricht
+aufgaben:
+  title: Tasks
+  description: Set, hand in and grade tasks
+  icon: task
+  group: unterricht
+klassenverwaltung:
+  title: Class management
+  description: Create and edit classes and move them to the new school year
+  icon: class
+  group: verwaltung
+probleme-beheben:
+  title: Solving problems
+  description: Known errors and contacting support
+  icon: problem
+  group: konto
+kurse:
+  title: Courses
+  description: Create, edit, copy and archive courses
+  icon: course
+  group: unterricht
+hinweise-fuer-admins:
+  title: Notes for admins
+  description: School-wide settings, LDAP, migration and external tools
+  icon: admin-hints
+  group: verwaltung
+registrierung:
+  title: Registration
+  description: Adding users, consent, password and login
+  icon: registration
+  group: verwaltung
+hilfreiche-funktionen:
+  title: Useful features
+  description: Text editor, filters, QR codes, language and secure passwords
+  icon: tips
+  group: konto
+videokonferenzen:
+  title: Video conferences
+  description: Set up, run and moderate video conferences
+  icon: video
+  group: unterricht
+teams:
+  title: Teams
+  description: Team roles, permissions and managing teams
+  icon: team
+  group: unterricht

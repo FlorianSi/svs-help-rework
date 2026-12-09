@@ -1,180 +1,195 @@
-# Hilfebereich – Inhalte pflegen
+# Redaktionsleitfaden: Hilfe-Einheiten
 
-Alle Hilfeartikel liegen als Markdown-Dateien in diesem Ordner. Sie werden beim Build in das Frontend übernommen (Seite `/help`), sind durchsuchbar, können als Kontexthilfe in der Oberfläche eingeblendet werden und lassen sich für KI-Anwendungen exportieren.
+> Architektur und Laden: [docs/help-center.md](../../docs/help-center.md) · Entscheidungen: [ADR 0004](../../docs/adr/0004-hilfebereich-aus-prototyp-kleine-einheiten.md)
 
-> Die Artikel mit `status: beispiel` sind Platzhalter für den Prototyp. Sie werden durch die aus Confluence importierten Inhalte ersetzt.
+Der Hilfebereich besteht aus **kleinen, in sich abgeschlossenen Einheiten**. Jede Einheit beantwortet **genau eine Frage** oder beschreibt **genau eine Aufgabe**. Lange Sammelartikel gibt es nicht mehr. Übersichten entstehen automatisch aus Themen, Zielgruppen und Verknüpfungen.
 
-## Aufbau
+Jede Einheit ist eine Markdown-Datei mit YAML-Frontmatter unter
+`content/help/units/<topic>/<id>.md`. Dieselbe Datei wird auf der Hilfeseite **und** später direkt in der Plattform (Seitenleiste, Dialog, Tooltip) angezeigt – deshalb muss sie ohne Umgebung verständlich sein.
 
+## 1. Frontmatter (Pflicht)
+
+```yaml
+---
+id: raum-erstellen                # = Dateiname ohne .md, nur a-z 0-9 und -, global eindeutig, stabil
+title: Einen Raum erstellen       # Aufgaben: Infinitiv/Handlung („Raum erstellen“); Fragen erlaubt („Was ist ein Raum?“)
+type: anleitung                   # anleitung | erklaerung | referenz | problemloesung | einstieg
+topic: raeume                     # ID aus content/help/topics.yml (= Ordnername)
+audience: [lehrende]              # lehrende | lernende | schulleitung | admins | alle
+tenants: [all]                    # all | brb | n21 | thr  (brb = Brandenburg, n21 = Niedersachsen, thr = Thüringen)
+summary: Legen Sie einen neuen Raum an, um mit Ihrer Lerngruppe zu arbeiten.   # 1 Satz, max. 160 Zeichen, steht in Suchtreffern und Tooltips
+keywords: [Raum anlegen, Kurs erstellen, Klassenraum, neuer Raum]               # Synonyme & Alltagsbegriffe, nach denen Menschen suchen
+ui_contexts: [rooms, rooms-new]   # Schlüssel aus content/help/ui-contexts.yml – wo in der App ist diese Hilfe relevant? Leer lassen, wenn unklar.
+related: [raum-bearbeiten, mitglieder-zu-einem-raum-hinzufuegen]  # 0–5 IDs anderer Einheiten (dürfen auch erst später existieren)
+order: 20                         # Sortierung im Thema (10, 20, 30 …), Einstiegs-/Erklärseiten zuerst
+status: entwurf                   # entwurf | geprueft
+updated: 2026-12-05
+---
 ```
-content/help/
-  de/                          Sprache (weitere Sprachen später als en/, uk/, …)
-    _categories.yml            Kategorien: Titel, Beschreibung, Icon, Reihenfolge, Gruppe auf der Startseite
-    _start.yml                 Startseite: Gruppen der Themen und „Häufig gesucht“ je Rolle
-    _guides.yml                Problemlöser: in zwei, drei Fragen vom Symptom zum passenden Abschnitt
-    _synonyms.yml              Suchsynonyme: „bbb“ sucht auch „BigBlueButton“ (siehe Suche)
-    _snippets/                 wiederverwendbare Bausteine (werden in Artikel eingebunden)
-    assets/                    Bilder und Dateien
-    raeume/                    eine Kategorie = ein Ordner
-      raum-anlegen.md          ein Artikel; Dateipfad = Artikel-ID = URL (/help/articles/raeume/raum-anlegen)
-```
 
-## Sprachen
+Optional: `steps_time: 2 Min.` (geschätzte Dauer bei Anleitungen), `prerequisites: ["Sie sind Mitglied des Raums mit der Rolle **Raumbetreuung**."]`.
 
-Jeder Ordner mit einer `_categories.yml` ist eine Sprache (`de/`, `en/`, `uk/` …). Nutzer bekommen die Hilfe in ihrer eingestellten Sprache, sonst Deutsch. Übersetzungen müssen nicht vollständig sein: Fehlt ein Artikel, sehen Nutzer die deutsche Fassung mit dem Hinweis „noch nicht in deiner Sprache verfügbar“. `npm run help:validate` zeigt pro Sprache, wie viele Artikel noch fehlen. Übersetzungen verweisen für Bilder auf den deutschen Ordner (`../../de/assets/…`); Screenshots werden nicht kopiert.
+## 2. Typen
 
-Automatisch übersetzte Artikel bekommen im Frontmatter `translation: machine`. Nutzer sehen dann den Hinweis „automatisch übersetzt, kann Fehler enthalten“, und der KI-Export markiert die Abschnitte als `machine_translated`. Nach redaktioneller Prüfung `translation: human` setzen oder die Zeile entfernen. Ist die deutsche Fassung neuer (`updated`) als die Übersetzung, warnt `npm run help:validate`.
+| Typ | Wofür | Aufbau |
+|---|---|---|
+| `anleitung` | Eine konkrete Handlung | 1 Satz Ziel → nummerierte Schritte → optional Hinweis → optional „Ergebnis“ |
+| `erklaerung` | Ein Begriff/Konzept („Was ist …?“, „Wie funktioniert …?“) | 2–6 kurze Absätze oder Aufzählung, keine Klickschritte |
+| `referenz` | Nachschlagen: Rollen, Rechte, Felder, Grenzen | Tabelle oder Liste |
+| `problemloesung` | Ein Symptom („Ich kann mich nicht anmelden“) | **Ursache → Lösung**-Paare als `###`-Abschnitte, häufigste Ursache zuerst |
+| `einstieg` | Rollen-Einstieg („Erste Schritte als Lehrende“) | kurze Einleitung + Liste mit Links auf Einheiten |
 
-Regeln für Übersetzungen:
+## 3. Umfang
 
-- gleicher Dateipfad wie im Deutschen (`en/raeume/raeume-und-ihre-funktionen.md`), dann stimmen Links und Artikel-IDs
-- gleiche Kontext-Schlüssel im Frontmatter
-- Überschriften mit festen Ankern versehen, die sich beim Übersetzen nicht ändern: `## Create a room {#wie-erstelle-ich-einen-raum}`. Sonst zeigen Links und Kontexthilfe auf Abschnitte, die es in der Übersetzung nicht gibt; der Validator warnt dann.
+- **Ziel: 60–250 Wörter.** Maximal ca. 350. Wird es länger → in mehrere Einheiten aufteilen und über `related` verbinden.
+- Höchstens **eine Aufgabe** pro Anleitung. „Raum erstellen, bearbeiten und löschen“ = drei Einheiten.
+- Keine Einleitungsfloskeln („In diesem Artikel erfahren Sie …“). Direkt zum Punkt.
+- Die Datei beginnt **nicht** mit einer `#`-Überschrift (der Titel kommt aus dem Frontmatter). Zwischenüberschriften mit `##`/`###` nur, wenn nötig.
 
-## Ein Artikel
+## 4. Sprache
+
+- **Ansprache:** Erwachsene (Lehrende, Schulleitung, Admins) werden **gesiezt**. Einheiten nur für Lernende (`audience: [lernende]`) **duzen**. Bei gemischten Zielgruppen mit Lernenden: siezen – es sei denn, die Einheit richtet sich klar an Lernende; dann lieber eine eigene Lernenden-Einheit anlegen.
+- **Neutrale Begriffe statt Gendern**, wo möglich: *Lehrende, Lernende, Nutzende, Teilnehmende, Mitglieder, Schulleitung, Admins, Lehrkräfte*. Nicht: „Lehrer“, „Schüler:innen“, „SuS“, „Nutzer:innen“. Wo kein neutraler Begriff existiert, Doppelpunkt-Form.
+- Kurze Sätze, aktiv, konkret. Ein Schritt = eine Handlung.
+- **UI-Begriffe exakt wie in der Plattform** und **fett**: „Klicken Sie auf **Raum erstellen**.“ Die aktuellen Bezeichnungen stehen in der Sprachdatei des nuxt-client (`src/locales/de.ts`) – mit `grep` nachsehen. Bei Widerspruch gilt `de.ts`, nicht der alte Artikel.
+- Keine Verweise auf Confluence, `docs.dbildungscloud.de`, Jira, Personen oder Autor:innen. Keine Datumsangaben wie „ab Sommer 2023“, außer sie sind dauerhaft relevant.
+- Veraltete Begriffe ersetzen: „Kurse/Teams“ → in aktuellen Abläufen **Räume** (Kurse nur nennen, wo es um die Altansicht geht), „Lern-Store“ → **Medienregal**, „Themen“ in Räumen → **Bereiche**.
+
+## 4a. Übersetzungen
+
+Deutsch ist die Quelle. Übersetzungen liegen unter `content/help/i18n/<sprache>/` und enthalten **nur Texte**. Typ, Zielgruppe, Mandanten, Verknüpfungen, Reihenfolge und Abschnittsanker erbt die Einheit vom deutschen Original. Fehlt eine Übersetzung, zeigt der Hilfebereich den deutschen Text mit Hinweis (Rückfall). Die Oberflächentexte stehen in `src/locales/<sprache>.ts` (Schlüssel `pages.help.*` und `feature.help.*`).
+
+| Datei | Inhalt |
+|---|---|
+| `units/<thema>/<id>.md` | Übersetzte Einheit (Frontmatter: `id`, `title`, `summary`, `keywords`, `steps_time`, `prerequisites`, `status`, `updated`, `source_hash`) |
+| `topics.yml` | je Thema `title`, `description`, `teaser` |
+| `home.yml` | je Gruppe der Startseite `title`, `description` |
+| `ui-contexts.yml` | Name der Stelle in der App je Kontext |
+| `guides/<id>.yml` | Texte des Problemlösers (gleiche Knoten, gleiche Zahl an Antworten; Ziele erbt er) |
+
+**So übersetzen Sie eine Einheit**
+
+1. Gerüst erzeugen: `npm run help:scaffold -- en <id>`. Es enthält den deutschen Text, die **festen Anker** `{#…}` an jeder Überschrift und den `source_hash`.
+2. Text übersetzen. **Anker, `unit:`-Links, Bildpfade und `::: tenant`-Blöcke bleiben unverändert**, nur Linktexte und Alt-Texte werden übersetzt. Datei unter `content/i18n/<sprache>/units/<thema>/<id>.md` ablegen.
+3. `npm run help:validate` prüft: gleiche Abschnitte und Anker wie das Original, gleiche Mandantenblöcke, gültige Links und Bilder.
+4. Ändert sich das deutsche Original, meldet der Build „Quelle hat sich geändert“ und die Einheit zeigt den Hinweis „Übersetzung möglicherweise nicht aktuell“. Nach der Prüfung den neuen `source_hash` eintragen.
+5. `status: entwurf` bleibt, bis eine Muttersprachlerin oder ein Muttersprachler fachlich geprüft hat.
+
+**Regeln:** Begriffe für Oberfläche und Rollen wie im Schulcloud-Client (`src/locales/<sprache>.ts`), nicht frei übersetzen (z. B. *Rooms*, *Boards*, *Tasks*, *Manage Members*). Bezeichnungen, die der Client nicht kennt (Anmeldeseite, Videokonferenz), stehen in `OPEN_QUESTIONS.md` und sind bis zur Prüfung unverbindlich. Neutral formulieren (*teachers*, *students*, *users*). Keine Sie/du-Unterscheidung nötig.
+
+## 5. Bausteine im Text
+
+- **Schritte:** nummerierte Liste `1.` `2.` … Jeder Schritt beginnt mit dem Verb oder dem Ort („Öffnen Sie …“, „Klicken Sie im Raum auf …“).
+- **Screenshots:** nur, wenn sie wirklich helfen und zum Schritt passen, direkt unter dem Schritt (eingerückt mit 3 Leerzeichen) oder nach der Liste:
+  `![Beschreibender Alt-Text: was zu sehen ist](../../assets/img/<dateiname>)`
+  Der Alt-Text beschreibt den Inhalt („Dialog „Raum erstellen“ mit Feldern für Name und Farbe“), **niemals** „Bild“ oder Dateiname. Bilder aus dem Quellartikel übernehmen, nur wenn sie den beschriebenen Schritt zeigen. Bildpfade aus Quellartikeln (`../../../assets/images/<datei>`) werden zu `../../assets/img/<datei>`.
+- **Hinweis-Kästen** (GitHub-Syntax):
+  ```
+  > [!TIP]
+  > Praktischer Tipp.
+
+  > [!NOTE]
+  > Wichtige Zusatzinfo, z. B. Voraussetzung oder Rolle.
+
+  > [!WARNING]
+  > Achtung: nicht rückgängig zu machen / Datenverlust.
+  ```
+- **Bundeslandspezifisches** innerhalb einer Einheit:
+  ```
+  ::: tenant brb
+  Text, der nur in Brandenburg angezeigt wird.
+  :::
+  ```
+  Ist die ganze Einheit landesspezifisch, stattdessen `tenants: [n21]` setzen.
+- **Links auf andere Einheiten:** `[Mitglieder hinzufügen](unit:mitglieder-zu-einem-raum-hinzufuegen)` – immer per `unit:<id>`, nie per URL. Die Ziel-ID muss existieren oder im selben Arbeitspaket angelegt werden.
+- **Links auf einen Abschnitt:** `[Passwort stimmt nicht](unit:ich-kann-mich-nicht-anmelden#passwort)`. Der Build prüft, ob es den Abschnitt gibt. Im Hilfebereich wird daraus `/help/articles/ich-kann-mich-nicht-anmelden#passwort`: Die Einheit öffnet sich und springt zum Abschnitt.
+- **Feste Anker:** Jede `##`/`###`-Überschrift bekommt automatisch einen Anker aus ihrem Text. Wird ein Abschnitt verlinkt oder in der App eingeblendet, einen festen, kurzen Anker setzen: `### Das Passwort stimmt nicht {#passwort}`. Er bleibt gleich, auch wenn sich die Überschrift ändert.
+- **Downloads:** `[Checkliste Schuljahreswechsel (PDF)](../../assets/docs/<dateiname>)`
+- Tabellen in normaler Markdown-Syntax.
+
+## 6. Status
+
+- `entwurf` – neu geschrieben, fachlich noch nicht von der Redaktion geprüft (**Standard für alles, was KI erzeugt hat**).
+- `geprueft` – von einem Menschen fachlich geprüft.
+
+Veraltetes wird gelöscht, nicht archiviert. Der Hilfebereich übernimmt keine alten Confluence-Seiten und leitet keine alten Links um.
+
+## 7. Prüfen
+
+`npm run help:validate` prüft Schema, IDs, Themen, Kontexte, Links bis auf den Abschnitt, doppelte feste Anker, fehlende und ungenutzte Bilder/Dokumente, Wortanzahl und verbotene Begriffe. Fehler müssen behoben sein; Warnungen sollten.
+
+## 8. Beispiel
 
 ```markdown
 ---
-title: Einen Raum anlegen
-description: Ein Satz, der in Suche und Übersicht angezeigt wird.
-roles: [teacher, administrator] # leer = für alle; Werte: teacher, student, administrator
-type: anleitung # einstieg | erklaerung | anleitung | referenz | problemloesung (optional)
-time: 2 Min. # optional: ungefährer Zeitbedarf, steht in der Kopfzeile
-prerequisites: [Du bist Lehrkraft an der Schule] # optional: Voraussetzungen, als Hinweis über dem Text
-related: [raeume/bereiche-und-ihre-funktionen] # optional: „Weiterführend“, vor den Vorschlägen über Tags
-tenants: [brb, thr] # optional: nur für diese Instanzen (brb, n21, thr, default); fehlt = alle
-tags: [raum, anlegen] # Synonyme/Suchbegriffe, die im Text nicht vorkommen
-context: # Kontexthilfe: Schlüssel -> Abschnitt (~ = ganzer Artikel)
-  rooms.overview: ~
-  rooms.create: raum-erstellen
-order: 1 # Reihenfolge innerhalb der Kategorie
-updated: 2026-12-01
-image: ../assets/erste-schritte/lehrer.webp # optional: Bild für die Kachel auf der Startseite
+id: raum-erstellen
+title: Einen Raum erstellen
+type: anleitung
+topic: raeume
+audience: [lehrende]
+tenants: [all]
+summary: Legen Sie einen neuen Raum an, um mit einer Lerngruppe zu arbeiten.
+keywords: [Raum anlegen, neuer Raum, Kurs erstellen, Klassenraum]
+ui_contexts: [rooms, rooms-new]
+related: [was-ist-ein-raum, mitglieder-zu-einem-raum-hinzufuegen, raum-bearbeiten]
+order: 20
+status: entwurf
+updated: 2026-12-05
+steps_time: 2 Min.
 ---
 
-Einleitung …
+Ein Raum ist der gemeinsame Arbeitsort für Ihre Lerngruppe.
 
-Haben alle Artikel einer Kategorie ein `image`, zeigt die Startseite sie als Kacheln (z. B. „Erste Schritte“ je Rolle).
+1. Klicken Sie in der Seitenleiste auf **Räume**.
+2. Klicken Sie unten rechts auf **Raum erstellen** (Plus-Symbol).
+3. Geben Sie einen **Namen** ein und wählen Sie optional eine **Farbe** und einen **Zeitraum**.
+4. Klicken Sie auf **Speichern**.
 
-## Raum erstellen
+Der Raum erscheint in Ihrer Raumübersicht. Sie sind automatisch **Raumbetreuung**.
 
-1. Schritt eins
-2. Schritt zwei
+> [!TIP]
+> Als Nächstes können Sie [Mitglieder hinzufügen](unit:mitglieder-zu-einem-raum-hinzufuegen).
 ```
 
-- **Überschriften** `##`/`###` gliedern den Artikel. Jede Überschrift wird zu einem Abschnitt mit eigenem Anker (`#raum-erstellen`), der verlinkt, gesucht und als Kontexthilfe eingeblendet werden kann.
-- Soll ein Anker stabil bleiben, auch wenn sich die Überschrift ändert: `## Rollen im Raum {#rollen}`.
-- **Links** auf andere Artikel relativ zur Datei: `[Mitglieder](mitglieder-verwalten.md#rollen-im-raum)`. So funktionieren sie auch in der GitHub-Vorschau und werden beim Build geprüft.
-- **Bilder** relativ: `![Alternativtext ist Pflicht](../assets/raum-erstellen.svg)`.
-- **Hinweisboxen**:
-  ```markdown
-  > [!NOTE] | [!TIP] | [!IMPORTANT] | [!WARNING] | [!CAUTION] Text der Box
+## 9. Kurztexte für die Kontexthilfe
+
+Die Einheiten erscheinen auch direkt in der Plattform. Für ein kleines Fenster („Was ist das?“) braucht es einen kurzen, für sich verständlichen Text. Zwei Wege:
+
+- **Kurztext aus dem Frontmatter:** `summary` ist ein Satz. Jede Einheit lässt sich mit `einheit#kurz` einblenden.
+- **Markierter Absatz im Text:** Ein, zwei Sätze, die eine Funktion erklären, markieren Sie mit einem Namen:
   ```
-- **Bausteine** aus `_snippets/` einbinden: `<!-- include: datenschutz-hinweis -->`. Ändert man den Baustein, ändert er sich in allen Artikeln.
-- **Absätze nur für einzelne Instanzen** (Support-Adressen, Fristen, Anmeldesysteme):
-  ```markdown
-  ::: nur brb thr Dieser Absatz erscheint nur in Brandenburg und Thüringen. :::
+  ::: kurz was-ist
+  Ein **Raum** ist ein flexibles Arbeitsumfeld …
+  :::
   ```
-  Die anderen Instanzen sehen den Block nicht; Texte für mehrere Länder müssen nicht kopiert werden. Ganze Artikel begrenzt `tenants:` im Frontmatter. Die Instanz kommt aus `SC_THEME`; Nutzende wählen nichts aus.
+  Auf der Hilfeseite sieht man davon nichts. In der Plattform heißt das Ziel `was-ist-ein-raum#was-ist`. Höchstens ca. 300 Zeichen, ohne Bilder, Listen oder Tabellen (der Build warnt sonst). Erklär-Einheiten zu einer Funktion („Was ist …?“) sollten mit so einem Absatz beginnen.
 
-## Typen
+## 10. Kontexthilfe: Hilfe an einer Stelle der Oberfläche
 
-`type` sagt, was jemand mit der Seite tun will. Er steht in der Kopfzeile, in der Suche und in den Themenlisten. Ohne Angabe gilt: Kategorie `erste-schritte` → `einstieg`, `probleme-beheben` → `problemloesung`, sonst kein Typ.
-
-| Typ              | Für die Situation                                        |
-| ---------------- | -------------------------------------------------------- |
-| `einstieg`       | Ich bin neu und will loslegen.                           |
-| `erklaerung`     | Ich will verstehen, wie etwas funktioniert.              |
-| `anleitung`      | Ich will etwas Bestimmtes Schritt für Schritt tun.       |
-| `referenz`       | Ich will etwas nachschlagen (Rechte, Tabellen, Grenzen). |
-| `problemloesung` | Etwas klappt nicht. Aufbau: Symptom → Ursache → Lösung.  |
-
-Ziel sind kleine Einheiten mit genau einer Frage oder Aufgabe. Lange importierte Sammelartikel lassen sich schrittweise aufteilen; die Abschnittsanker bleiben dabei über `{#anker}` stabil.
-
-## Startseite und Problemlöser
-
-- `_categories.yml`: `group: konto | unterricht | verwaltung` ordnet eine Kategorie einer Spalte der Startseite zu.
-- `_start.yml`: Titel und Zielgruppe (`roles`) der Gruppen sowie „Häufig gesucht“ – bis zu fünf Abkürzungen je Rolle (`all`, `teacher`, `student`, `administrator`) als `{ ref: artikel#anker, label: Text }`. Gruppen für andere Rollen werden blasser, bleiben aber erreichbar.
-- `_start.yml`, `landing`: die Startseite je Rolle (`teacher`, `student`, `administrator`) mit `title`, `text`, `start` (Artikel zum Einstieg) und `categories` (die Themen der Rolle, in dieser Reihenfolge). Angemeldete sehen die Startseite ihrer Rolle; die übrigen Themen folgen darunter.
-- `_guides.yml`: Problemlöser. Jede Frage hat Antworten mit `next: <frage>` oder `ref: <artikel>#<anker>` (die Lösung) und optional `hint`. Die erste Frage heißt `start`.
-
-Alle Verweise prüft `npm run help:validate` bis auf den Abschnitt.
-
-## Hilfe zu abschaltbaren Funktionen
-
-Manche Funktionen sind je Instanz oder Schule abgeschaltet (Videokonferenzen, Whiteboard, Raum kopieren …). Ihre Hilfe soll dort nicht erscheinen. Das steht für alle Sprachen in `content/help/_features.yml`:
+Die Entwicklung setzt einmal einen Hilfepunkt in den Code: `<HelpContext id="rooms.was-ist" label="Räume" />`. **Was dort erscheint, steht in `content/help/kontexte.yml`** und wird von Redaktion, Product Owner oder Projektmanagement gepflegt, ohne Code:
 
 ```yaml
-categories:
+rooms.was-ist: was-ist-ein-raum#was-ist        # markierter Kurztext → kleines Fenster
+room.members.rollen: raumrollen-und-rechte     # ganze Einheit → Seitenleiste
+room.members.rollen-kurz: raumrollen-und-rechte#kurz   # summary → kleines Fenster
+rooms.erstellen: { ref: raum-erstellen, form: seitenleiste }
+```
+
+- Ziel: `einheit` (ganze Einheit), `einheit#anker` (Abschnitt `## … {#anker}` oder `::: kurz anker`), `einheit#kurz` (summary).
+- Darstellung automatisch: Kurze Texte (bis ca. 300 Zeichen, ohne Bild, Liste, Tabelle) erscheinen in einem **kleinen Fenster**, alles mit Schritten, Bildern oder Listen in der **Seitenleiste**. Mit `form: fenster` oder `form: seitenleiste` lässt sich das festlegen.
+- Gilt das Ziel in einer Instanz nicht oder ist die Funktion abgeschaltet, zeigt der Hilfepunkt nichts an.
+- Zusätzlich gibt es die **Hilfe zu dieser Seite** (Fragezeichen in der Kopfzeile): Sie listet alle Einheiten, deren `ui_contexts` den Routennamen der Seite enthalten.
+- Die ganze Kontexthilfe ist hinter `FEATURE_HELP_CONTEXT_ENABLED` (siehe docs/help-center.md).
+
+## 11. Hilfe zu abschaltbaren Funktionen
+
+Manche Funktionen sind je Instanz, Server oder Schule abschaltbar (Videokonferenz, Whiteboard, Raum kopieren …). Ihre Hilfe trägt in `content/help/features.yml` die Bedingung – für ein Thema, eine Einheit oder einen Abschnitt (`einheit#anker`):
+
+```yaml
+topics:
   videokonferenzen: [FEATURE_VIDEOCONFERENCE_ENABLED, school:videoconference]
-articles:
-  themen-inhalte/interaktives-whiteboard-nutzen: [FEATURE_TLDRAW_ENABLED]
-sections:
-  raeume/raeume-und-ihre-funktionen#wie-kopiere-ich-einen-raum: [FEATURE_ROOM_COPY_ENABLED]
+units:
+  raum-kopieren: [FEATURE_ROOM_COPY_ENABLED]
 ```
 
-- `FEATURE_…`: Flag der Server-Konfiguration ist an, `!FEATURE_…`: ist aus, `school:…`: Schul-Funktion ist an (Admins sehen die Hilfe trotzdem).
-- Ein Abschnitt nimmt seine Unterabschnitte mit. Ausgeblendetes fehlt überall: Startseite, Suche, Artikel, Kontexthilfe, Abkürzungen, Problemlöser.
-- Gemeinsame Hinweise nicht unter eine bedingte Überschrift hängen, sonst verschwinden sie mit.
-
-## Kontexthilfe im Frontend
-
-Entwicklerinnen und Entwickler verwenden nur den Schlüssel, nicht den Artikelpfad:
-
-```vue
-<HelpContextButton help-ref="room.members.roles" page-label="Mitglieder" />
-<!-- ?-Button, öffnet die Seitenleiste mit dem Abschnitt, Suche und „Passend zu dieser Seite“ -->
-<HelpHint help-ref="room.invitation-link" />
-<!-- kleiner Hinweis direkt an einem Bedienelement; „Mehr erfahren“ öffnet die Seitenleiste -->
-<HelpSnippet help-ref="administration.legend" />
-<!-- Abschnitt direkt eingebettet -->
-```
-
-Welcher Artikel/Abschnitt angezeigt wird, entscheidet die Redaktion über `context:` im Artikel – Inhalte können also umgezogen werden, ohne Code anzufassen.
-
-## Bilder
-
-- Bilder liegen unter `assets/` und brauchen immer einen Alternativtext: `![Was zu sehen ist](../assets/…/bild.webp)`. Pfade mit Leerzeichen in spitze Klammern: `![…](<../assets/…/mein bild.png>)`.
-- Angezeigt werden Bilder mit höchstens 520 × 480 px; größere lassen sich per Klick vergrößern. Kleine Bilder bis 96 px (Symbole wie „⋮“) stehen in der Textzeile; der Alternativtext nennt dann das Symbol („Stiftsymbol“).
-- **Text und Bild nebeneinander** (Schritt-Anleitungen): den Abschnitt in `::: nebeneinander` … `:::` einschließen. Jeder Text steht dann links neben den Bildern, die ihm folgen, in Listen pro Schritt. Auf schmalen Flächen (auch in der Kontexthilfe) stehen Bild und Text untereinander. Beispiel: `de/kurse/archivierte-kurse.md`.
-- Vor dem Einchecken optimieren: `npm run help:optimize-images` (verkleinert alle Bilder unter `content/help/<sprache>/assets` und passt die Verweise in den Artikeln an; braucht ImageMagick, pngquant und gifsicle, fehlende Werkzeuge werden übersprungen).
-- **Themebare SVGs**: Einfache Screenshots (Navigation, Schaltflächen) können als `name.theme.svg` nachgebaut werden. Sie werden inline eingesetzt und folgen Theme und Dark Mode. Farben nur über die Klassen `help-svg-surface`, `-fg`, `-line`, `-primary`, `-primary-tint`, `-on-primary`, `-annotation`, `-annotation-fill`, keine festen Farbwerte, keine Skripte, keine `style`-Attribute. Beispiel: `de/assets/381583517/raeume-erstellen.theme.svg`. Details im [ADR 0001](../../docs/adr/0001-hilfebereich-markdown-statt-confluence.md).
-
-## Suche
-
-Die Suche verzeiht Tippfehler und findet Wortanfänge. Abkürzungen und andere Wörter für dasselbe stehen in `_synonyms.yml`, in eine Richtung: `bbb: [BigBlueButton, Videokonferenz]` heißt, wer „bbb“ tippt, findet auch Artikel mit „BigBlueButton“. Groß-/Kleinschreibung und Umlaute spielen keine Rolle. Fehlt ein Begriff, den Leute suchen, hier eintragen statt in den Artikeltext.
-
-## Prüfen
-
-```bash
-npm run help:validate        # kaputte Links/Anker, fehlende Bilder, doppelte Kontext-Schlüssel, unbekannte Kategorien
-```
-
-Die Prüfung läuft auch in den Unit-Tests, ein kaputter Link lässt also die CI fehlschlagen. Im Dev-Server (`npm run serve`) werden Änderungen sofort angezeigt und Probleme im Terminal gemeldet.
-
-## Confluence-Import
-
-Zwei Schritte: Seiten holen, dann umwandeln.
-
-```bash
-# 1. Seiten + Bilder über die Confluence-REST-API laden (Artikelliste aus dem Legacy-Client)
-NODE_USE_ENV_PROXY=1 npm run help:fetch -- --tutorials ../schulcloud-client/helpers/content/tutorials.json \
-  --only "Räume,Aufgaben" --out .confluence-cache
-#    alternativ einzelne Seiten: --ids 381583517,270827606 --category Räume
-
-# 2. in Markdown umwandeln (Bilder in der jeweils kleinsten Variante; braucht ImageMagick/pngquant/gifsicle)
-npm run help:import -- --export .confluence-cache --out content/help/de \
-  --base-url https://docs.dbildungscloud.de --optimize-images
-```
-
-Statt Schritt 1 geht auch ein HTML-Export eines Bereichs (Confluence: _Bereichswerkzeuge → Inhaltswerkzeuge → Exportieren → HTML_).
-
-Der Import übernimmt Überschriften, Schritt-Listen, Spalten-Layouts (werden aufgelöst), Info-/Tipp-/Warn-Makros (werden Hinweisboxen), Emoticons, Tabellen, Bilder und Links. Links auf andere importierte Seiten – auch Kurzlinks wie `/x/VoAkE` – werden zu relativen Markdown-Links, inklusive Abschnittsanker. Importierte Artikel bekommen `status: importiert` und werden mit einem Hinweis angezeigt, bis sie redaktionell geprüft sind (dann `status` entfernen, `roles`, `tags`, `context` ergänzen). Bestehende Dateien werden nur mit `--overwrite` überschrieben. Ein Bericht mit allen Stellen, die Nacharbeit brauchen (fehlende Alternativtexte, Links auf nicht importierte Seiten, komplexe Tabellen), landet in `content/help/import-report-<datum>.md` (nicht eingecheckt).
-
-## Export für KI / Suche
-
-```bash
-npm run help:export-ai -- --out dist/help-export --base-url https://instanz.example
-```
-
-Erzeugt `help-chunks.jsonl` (ein Abschnitt pro Zeile mit Titel, URL, Rollen, Tags – z. B. für Embeddings/RAG), `llms.txt` (Inhaltsverzeichnis) und `llms-full.txt` (alle Artikel als Text).
+Ist die Funktion aus, verschwindet die Hilfe überall (Listen, Suche, Kontexthilfe). Bei Unsicherheit keinen Eintrag anlegen – dann bleibt die Hilfe sichtbar.

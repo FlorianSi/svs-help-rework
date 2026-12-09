@@ -1,6 +1,6 @@
 # 0002 – Nutzer- und Inhaltsmodell des Hilfebereichs aus dem Prototyp
 
-- **Status:** vorgeschlagen (Prototyp auf Branch `claude/schulcloud-help-migration-irxj4s`)
+- **Status:** ersetzt durch [0004](0004-hilfebereich-aus-prototyp-kleine-einheiten.md)
 - **Datum:** 2026-12-08
 - **Ergänzt:** [0001](0001-hilfebereich-markdown-statt-confluence.md) (Technik bleibt: Markdown, Vite-Plugin, gestuftes Laden, DOMPurify, Kontext-Schlüssel)
 

@@ -9,40 +9,40 @@ Instructions for coding agents (Claude Code, Codex, Copilot, Cursor, …). Gener
 
 ## Help center (`/help`)
 
-Background: [ADR 0001](docs/adr/0001-hilfebereich-markdown-statt-confluence.md), [ADR 0002](docs/adr/0002-hilfebereich-nutzermodell-aus-prototyp.md) (content and user model), [ADR 0003](docs/adr/0003-hilfebereich-rollen-startseite-und-funktionsabhaengige-inhalte.md) (role landing, feature-dependent help), architecture: [docs/help-center.md](docs/help-center.md), author guide: [content/help/README.md](content/help/README.md).
+Background: [ADR 0001](docs/adr/0001-hilfebereich-markdown-statt-confluence.md) (technology), [ADR 0004](docs/adr/0004-hilfebereich-aus-prototyp-kleine-einheiten.md) (small units from the prototype, context help and tour behind flags), architecture: [docs/help-center.md](docs/help-center.md), author guide (German): [content/help/README.md](content/help/README.md), design rationale: [docs/help/DESIGN_DECISIONS.md](docs/help/DESIGN_DECISIONS.md).
 
-The help content is Markdown with YAML frontmatter in `content/help/<locale>/`, turned into lazy chunks by the Vite plugin `config/vite/help-content-plugin.ts`. Confluence is no longer the source.
+The help consists of small units (one question or task each) as Markdown with YAML frontmatter in `content/help/units/<topic>/<id>.md`, turned into lazy chunks by the Vite plugin `config/vite/help-content-plugin.ts`. The source prototype is the `main` branch of this repository (`svs-help-rework`).
 
 **Where things are**
 
 | What | Where |
 | --- | --- |
-| Articles, categories, snippets, images | `content/help/<locale>/` (`_categories.yml`, `_snippets/`, `assets/`) |
-| Start page groups, shortcuts and role landings, problem solvers | `content/help/<locale>/_start.yml`, `_guides.yml` |
-| Help that needs a function (feature flag, school feature) | `content/help/_features.yml` (all languages) |
-| Parser, validator, image tools, Confluence import, AI export | `config/help-content/` |
-| Store, search, loader | `src/modules/data/help/` |
-| Context help (`HelpContextButton` → `HelpPanel`, `HelpHint`, `HelpSnippet`, `useHelpContext`) | `src/modules/feature/help/` |
-| Pages `/help`, `/help/articles/:id`, `/help/guides/:id` | `src/modules/page/help/` |
-| Event contract (Messkonzept) | `src/modules/data/help/help-telemetry.ts` |
+| Units, topics, start page, problem solvers | `content/help/units/`, `topics.yml`, `home.yml`, `guides/` |
+| Context help targets (key from code → unit / section / short text) | `content/help/kontexte.yml` |
+| Pages for "help for this page" (route names) | `content/help/ui-contexts.yml`, `ui_contexts` in the frontmatter |
+| Help that needs a function (feature flag, school feature) | `content/help/features.yml` |
+| Translations (texts only) | `content/help/i18n/<locale>/` |
+| Parser, validator, AI export, translation scaffold | `config/help-content/` |
+| Store, repository, search, flags, telemetry | `src/modules/data/help/` |
+| Context help (`HelpContext`, `HelpPanel`, `HelpPageButton`), unit renderer, tour slot | `src/modules/feature/help/` |
+| Pages `/help`, `/help/search`, `/help/topics/:id`, `/help/first-steps`, `/help/articles/:id`, `/help/guides/:id` | `src/modules/page/help/` |
 
 **Rules**
 
-- After changing content or the pipeline run `npm run help:validate` and `npx vitest run config src/modules/data/help src/modules/feature/help src/modules/page/help`. Broken links, anchors, images and context keys fail the tests.
-- Contextual help: map a context key to a section anchor in the article's frontmatter (`context: { room.members: wie-fuege-ich-personen-einem-raum-hinzu }`) and use `<HelpContextButton help-ref="room.members" />`. Never reference headings or article paths from components directly. Keys used in code are checked in `config/help-content/help-content.unit.ts`; add new ones there.
-- Help about a function that can be switched off: add the category, article or `article#anchor` to `content/help/_features.yml` with the `FEATURE_…` flag or `school:<feature>`; never check flags in help components. Hiding happens in the store only.
-- Instance-specific text: `tenants:` in the frontmatter or a `::: nur brb thr` block; never "in Brandenburg …, in Thüringen …" in one text. Blocks are removed in the store (`filterTenantBlocks`).
+- After changing content or the pipeline run `npm run help:validate` and `npx vitest run config src/modules/data/help src/modules/feature/help src/modules/page/help src/modules/feature/quick-nav`. Broken links, anchors, images, context targets and unknown flags fail.
+- Language in the content: "Sie" for adults, "du" in units only for students (`audience: [lernende]`); neutral terms (Lehrende, Lernende, Nutzende) instead of gendered forms. All units are `status: entwurf` until an editor reviewed them. Do not invent facts; collect open questions in `docs/help/OPEN_QUESTIONS.md`.
+- Context help: put `<HelpContext id="area.what" label="…" />` into the UI and add the key with its target to `content/help/kontexte.yml` (`unit`, `unit#anchor`, `unit#kurz`). Never reference unit ids, headings or texts from components directly. Keys used in code are checked in `config/help-content/help-content.unit.ts`.
+- Short texts for the small window: mark one or two sentences with `::: kurz name` … `:::` (max. ~300 characters, no images/lists/tables). Longer content opens the side panel automatically.
+- Context help and tour are behind `FEATURE_HELP_CONTEXT_ENABLED` / `FEATURE_HELP_TOUR_ENABLED` (`src/modules/data/help/help-flags.ts`); for local testing `localStorage.setItem("svs.help.flags", "context,tour")`. Components check flags only through `useHelpFlags()`.
+- Help about a function that can be switched off: add the topic, unit or `unit#anchor` to `content/help/features.yml`; never check feature flags in help components. Hiding happens in the store only.
+- Instance-specific text: `tenants:` in the frontmatter or a `::: tenant brb thr` block; never "in Brandenburg …, in Thüringen …" in one text.
+- Load help content only through `src/modules/data/help/help-content.loader.ts` / the store. Never import `virtual:help-content*` elsewhere. Loading is staged per language (index → search texts on first input → one unit with its images); keep texts and images out of the index and never load another language.
+- Render help HTML only via `HelpUnitContent` or `v-dompurify-html:helpContent`.
 - New help events go into the `HelpTelemetryEvent` union only; no person, account or school ids, free text only for searches without a result.
-- Load help content only through `src/modules/data/help/help-content.loader.ts` / the store. Never import `virtual:help-content*` elsewhere. Loading is incremental (index per language → search texts → one article); keep texts and images out of the index.
-- Render help HTML only via `HelpArticleContent` (DOMPurify config `helpContent`). Extend that config instead of bypassing it.
-- Images: alt text is required. Run `npm run help:optimize-images` after adding images. Screenshots of simple UI can be rebuilt as themeable `*.theme.svg` (colours only via the `help-svg-*` classes, no `style`, no scripts; see ADR 0001).
-- Do not edit `content/help/import-report-*.md` or `.confluence-cache/` (generated, not committed).
+- Images: alt text required, WebP in `content/help/assets/img/` (max. 1400 px wide).
 
 **Translations**
 
-- A language is a folder `content/help/<locale>/` with `_categories.yml`. Missing articles fall back to German automatically; do not copy German articles into other languages as placeholders.
-- A translation uses the same file path, the same context keys and the same anchors as the German article. Give translated headings the German anchor explicitly: `## Create a room {#wie-erstelle-ich-einen-raum}`.
-- **If you (an agent) translate an article, set `translation: machine` in its frontmatter** and `updated` to the date of the German version you translated. Users then see a "translated automatically" hint. Only a human reviewer sets `translation: human` or removes the field.
-- When you change a German article, update its `updated` date; the validator then flags translations that are older.
-
-**Confluence import** (only for migrating remaining pages): `npm run help:fetch` and `npm run help:import`, see `content/help/README.md`. Node's `fetch` needs `NODE_USE_ENV_PROXY=1` behind a proxy. Imported articles carry `status: importiert` until an editor has reviewed them.
+- German is the source. A translation lives in `content/help/i18n/<locale>/units/<topic>/<id>.md` with the same anchors, `::: tenant` and `::: kurz` blocks; start from `npm run help:scaffold -- <locale> <id>`. Missing units fall back to German automatically; do not copy German units as placeholders.
+- `source_hash` ties a translation to the German version; the validator reports outdated translations. Agent translations keep `status: entwurf`.
+- UI texts: `src/locales/<locale>.ts`, keys `pages.help.*` and `feature.help.*` (all four languages).

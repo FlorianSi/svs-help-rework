@@ -1,6 +1,6 @@
 # 0003 – Rollen-Startseite und Hilfe nur zu eingeschalteten Funktionen
 
-- **Status:** vorgeschlagen (Prototyp auf Branch `claude/schulcloud-help-migration-irxj4s`)
+- **Status:** teilweise ersetzt durch [0004](0004-hilfebereich-aus-prototyp-kleine-einheiten.md): die Rollen-Startseite (Punkt 1) entfällt, die funktionsabhängige Hilfe (Punkte 2–5) gilt weiter (Datei jetzt `content/help/features.yml`)
 - **Datum:** 2026-12-08
 - **Ergänzt:** [0002](0002-hilfebereich-nutzermodell-aus-prototyp.md)
 

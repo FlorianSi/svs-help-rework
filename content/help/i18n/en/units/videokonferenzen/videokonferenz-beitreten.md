@@ -6,7 +6,7 @@ keywords: ["join video conference", "take part", "join", "microphone", "echo tes
 steps_time: "1 min."
 status: entwurf
 updated: 2026-12-08
-source_hash: "f2d8bea9"
+source_hash: "bd52c43c"
 ---
 
 1. Open the board with the video conference element and click the video conference. This only works once your teacher has started it.

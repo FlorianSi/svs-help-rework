@@ -5,7 +5,7 @@ type: anleitung
 topic: videokonferenzen
 audience: [lernende]
 tenants: [all]
-summary: "Schreibe mit allen zusammen in den geteilten Notizen und sichere sie vor dem Ende der Konferenz."
+summary: "In den geteilten Notizen schreiben alle gemeinsam, und die Notizen werden vor dem Ende der Konferenz gesichert."
 keywords: ["Notizen", "geteilte Notizen", "gemeinsam schreiben", "Protokoll", "Notizen sichern", "Notizen exportieren"]
 ui_contexts: [video-conference]
 related: [chat-in-videokonferenz-nutzen, notizen-ins-whiteboard-uebernehmen, teilnehmerrechte-einschraenken]
@@ -14,11 +14,11 @@ status: entwurf
 updated: 2026-12-05
 ---
 
-1. Klicke links in der Menüleiste auf **Geteilte Notizen**.
+1. Links in der Menüleiste auf **Geteilte Notizen** klicken.
 2. Neben der Menüleiste öffnet sich das Notizfenster.
-3. Schreibe deinen Text. Schreibt jemand anderes, siehst du eine bunte Fahne mit dem Namen.
+3. Den eigenen Text schreiben. Schreibt jemand anderes, erscheint eine bunte Fahne mit dem Namen.
 
-Sichere die Notizen vor dem Ende der Konferenz: Klicke dazu im Notizfenster auf die beiden Pfeile.
+Die Notizen sollten vor dem Ende der Konferenz gesichert werden: Dazu im Notizfenster auf die beiden Pfeile klicken.
 
 > [!NOTE]
 > Das geht nur, wenn die Moderation das Bearbeiten der Notizen für Teilnehmende erlaubt hat.

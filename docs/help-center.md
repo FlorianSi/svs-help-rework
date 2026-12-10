@@ -84,6 +84,34 @@ MiniSearch im Browser über Titel, Schlagworte, Kurztext, Überschriften und Vol
 - `npm run help:scaffold -- en <id>` – Gerüst einer Übersetzung
 - `npm run help:export-ai` – Abschnitte als JSONL, `llms.txt`, `llms-full.txt`
 
+## Erreichbarkeit von außen
+
+- Alle Hilfe-Routen (`/help`, `/help/search`, `/help/first-steps`, `/help/topics/:id`, `/help/articles/:id`, `/help/guides/:id`) sind im Client mit `meta: { isPublic: true }` öffentlich, die Anmeldung ist dafür nicht nötig. Nicht geprüft: das Verhalten gegen ein echtes Backend ohne Sitzung.
+- Jede Einheit und jeder Problemlöser hat einen **stabilen Link** (`/help/articles/<id>`, optional `#abschnitt`; `/help/guides/<id>`). Schulportale und Anmeldeseiten können darauf verlinken, etwa auf „Passwort vergessen“, ohne dass der Client etwas dafür braucht.
+- **Einbetten (iframe) in Schulportale** ist nicht umgesetzt. Ob es geht, hängt von den Server-Headern `X-Frame-Options` und `Content-Security-Policy: frame-ancestors` ab; sie werden nicht in diesem Repo gesetzt und sind mit DevOps oder SRE zu klären. Denkbar: eine Darstellung ohne Seitenleiste und Kopfzeile plus eine Freigabe je Land.
+- Ein statischer HTML-Export der Einheiten wäre unabhängig von der laufenden App erreichbar. Das ist eine Idee, nichts Umgesetztes.
+- Die Kontaktseite `/help/contact` liegt im Legacy-Client und ist hier nicht Teil der Hilfe; ob sie ohne Anmeldung erreichbar ist, ist zu prüfen.
+
+## Abhängigkeiten
+
+Vorher lud der Hilfebereich seine Seiten zur Laufzeit als iframe aus Confluence. Die Hilfe hing dadurch an einem externen System (Verfügbarkeit, Freigaben, Header). Jetzt sind die Inhalte Teil des Clients.
+
+| Art | Paket | Stand |
+| --- | --- | --- |
+| Laufzeit | `minisearch`, `vue-dompurify-html`, `zod` | schon vor dieser Umstellung im Client (Basis `bcb8991`), nicht neu |
+| Build | `markdown-it` (devDependency), `yaml` | `markdown-it` ist neu, `yaml` war bereits vorhanden |
+| entfallen | `marked`, `turndown`, `turndown-plugin-gfm`, `@types/turndown` | zusammen mit den Importskripten (`help:fetch`, `help:import`, `help:optimize-images`) entfernt |
+
+Folgen, die zu beachten sind: Inhaltsänderungen folgen dem Release-Takt des Clients (siehe unten zum getrennten Inhalts-Repo). Der Suchindex je Sprache ist mit ca. 55 KB (gzip) größer als zuvor (ca. 16 KB), eine einzelne Einheit ist mit ca. 1 KB kleiner (zuvor 2–5 KB); gemessen mit Builds beider Stände. Ein Geschwindigkeitsvorteil ist damit nicht belegt. Machbarkeit und Zeitplan der Umstellung klärt das FWU mit Entwicklung, DevOps und SRE.
+
+## Barrierefreiheit
+
+Abnahmekriterium, Checkliste und Prüfprotokoll: [docs/help/BARRIEREFREIHEIT.md](help/BARRIEREFREIHEIT.md).
+
+## Inhalts-Idee: Tipps und didaktische Ansätze
+
+Noch nicht umgesetzt: ein nachgeordneter Einheitentyp „Tipp“ mit Anregungen, wie sich Funktionen im Unterricht nutzen lassen, im Hilfebereich unter einem eigenen Thema. Später sollen dieselben Einheiten über `kontexte.yml` (Kurztext mit `::: kurz`) in der Kontexthilfe erscheinen. Inhalte brauchen fachliche und didaktische Prüfung.
+
 ## Inhalte im Frontend-Repo oder getrennt?
 
 Zurzeit liegen die Inhalte im Frontend-Repo (jede Textkorrektur = Frontend-Release). Mittelfristig empfohlen: ein eigenes Inhalts-Repo, das ein statisches Paket baut (gleicher Index/Suchtext/Einheit-Schnitt) und unabhängig veröffentlicht. Im Client ändert sich dann nur `help-content.loader.ts`.

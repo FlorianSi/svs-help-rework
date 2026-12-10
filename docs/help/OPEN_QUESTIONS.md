@@ -9,6 +9,14 @@ Beim Umschreiben der Confluence-Artikel in Einheiten sind Widersprüche und Lüc
 - **Altansichten Kurse/Teams:** Viele Quellen beschreiben noch Kurse oder Teams. Aktuelle Abläufe wurden auf Räume umgestellt. Wo es nur die Altansicht gibt, steht „(Altansicht)“ im Titel. Offen ist, wie lange die Altansichten dokumentiert werden.
 - **Screenshots:** Bilder stammen aus der alten Dokumentation und zeigen teils ältere Oberflächen, z. B. „Kurse“, „Teams“ und „Lern-Store“ in der Seitenleiste. Für einige Einheiten fehlen passende Bilder.
 
+## Rückmeldungen der Länder (Dezember 2026)
+- **Ansprache:** Du bleibt nur in Einheiten, die offensichtlich nur Lernende betreffen. Umgestellt auf unpersönlich: die sechs Einheiten `videokonferenzen/*` und `sicheres-passwort-satz-trick`. Offen: Ob `erste-anmeldung-lernende`, `registrierung-lernende` und `passwort-vergessen-lernende` (altersabhängig, Start-Passwort der Lehrkraft) ebenfalls unpersönlich werden sollen, und ob Einheiten wie `sicheres-passwort-satz-trick` und `videokonferenz-beitreten` künftig `audience: [alle]` tragen sollen.
+- **Hilfe von außen:** Erreichbarkeit ohne Anmeldung ist für alle Hilfe-Routen im Client vorgesehen, aber nicht gegen ein echtes Backend geprüft. Einbetten in Schulportale: Server-Header und gegebenenfalls eine Darstellung ohne Seitenleiste mit DevOps/SRE klären. Offen auch: Ist `/help/contact` ohne Anmeldung erreichbar?
+- **Abhängigkeiten:** Antwort an die Länder siehe [help-center.md](../help-center.md), Abschnitt Abhängigkeiten. Offen: Prüfung durch Entwicklung, DevOps und SRE, ob der Weg (Inhalte im Client-Paket, Release-Takt) passt, oder ob ein getrenntes Inhalts-Repo nötig ist.
+- **Barrierefreiheit:** Abnahmekriterium und Checkliste in [BARRIEREFREIHEIT.md](BARRIEREFREIHEIT.md). Offen: axe in der CI einrichten, manuelle Tests, rechtliche Einordnung (BITV 2.0, EN 301 549), Wer prüft und wer unterschreibt.
+- **Einfache Sprache:** Keine Einheit ist nach einem Standard geprüft. Offen: Soll es Einfache oder Leichte Sprache sein, ab welchem Wert warnt der Validator, welche Einheiten zuerst.
+- **Idee Tipps & Tricks:** Siehe [help-center.md](../help-center.md). Offen: Wer schreibt und prüft didaktische Inhalte, wie viele Tipps, welche Funktionen zuerst.
+
 ## Übersetzungen (Englisch)
 - Welche Sprachen braucht die Plattform in der Hilfe? Der Client bietet je Konfiguration `de`, `en`, `es` und `uk` an [bitte prüfen]; der Bedarf der Länder ist nicht geklärt.
 - Wer prüft Übersetzungen fachlich (Muttersprache, Fachbegriffe), und wer setzt dort `geprueft`?

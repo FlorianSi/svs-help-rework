@@ -18,6 +18,6 @@ Die Einrichtung eines SSO-Zugangs von Moodle zur Cloud wird nicht mehr unterstü
 
 **Wenn Ihre Schule Moodle bereits per SSO nutzt**
 - Alle über Moodle angemeldeten Personen haben in der Cloud zunächst die Rolle Lernende. Bei der ersten Anmeldung durchlaufen sie die Registrierung.
-- Lehrende erhalten Zugang auf einem von zwei Wegen: Admins legen separate Lehrkräfte-Konten an (schnell, aber zwei Zugangsdaten), oder Lehrende registrieren sich über Moodle und werden anschließend vom Support zur Lehrkraft hochgestuft (mehr Aufwand für Admins).
+- Lernbegleitende erhalten Zugang auf einem von zwei Wegen: Admins legen separate Lernbegleitende-Konten an (schnell, aber zwei Zugangsdaten), oder Lernbegleitende registrieren sich über Moodle und werden anschließend vom Support zur Lernbegleitung hochgestuft (mehr Aufwand für Admins).
 
 **Empfehlung:** Nutzen Sie stattdessen [LDAP](unit:ldap-system-hinzufuegen), bei iServ das [iServ-Zentral-LDAP](unit:ldap-iserv-niedersachsen).

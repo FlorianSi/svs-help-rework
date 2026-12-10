@@ -1,6 +1,6 @@
 ---
 id: nutzende-loeschen
-title: "Lernende oder Lehrende löschen"
+title: "Lernende oder Lernbegleitende löschen"
 type: anleitung
 topic: schulverwaltung
 audience: [admins]

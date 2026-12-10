@@ -28,7 +28,7 @@ Dann setzen Sie das Passwort in diesem System zurück, nicht in der Cloud. Siehe
 
 ### Sie kommen nicht an das Postfach
 
-Wenden Sie sich an die Admins Ihrer Schule. Sie können die hinterlegte Adresse prüfen. Für Lernende kann die Lehrkraft [ein vorläufiges Passwort vergeben](unit:passwort-fuer-lernende-zuruecksetzen).
+Wenden Sie sich an die Admins Ihrer Schule. Sie können die hinterlegte Adresse prüfen. Für Lernende kann die Lernbegleitung [ein vorläufiges Passwort vergeben](unit:passwort-fuer-lernende-zuruecksetzen).
 
 > [!NOTE]
 > Wie das Zurücksetzen grundsätzlich funktioniert, steht unter [Passwort vergessen: selbst zurücksetzen](unit:passwort-vergessen-zuruecksetzen).

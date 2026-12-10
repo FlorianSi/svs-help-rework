@@ -19,7 +19,7 @@ Sie finden die Einstellungen unter **Verwaltung > Schule verwalten**.
 | Bereich | Inhalt |
 |---|---|
 | **Allgemeine Einstellungen** | Name der Schule, Sprache, Schuljahr, Zeitzone u. a. |
-| **Datenschutzeinstellungen** | Chatfunktion, Videokonferenzen, Sichtbarkeit von Lernenden für Lehrkräfte, KI-Tutor |
+| **Datenschutzeinstellungen** | Chatfunktion, Videokonferenzen, Sichtbarkeit von Lernenden für Lernbegleitende, KI-Tutor |
 | **Authentifizierung** | Angebundene Systeme wie [LDAP](unit:ldap-system-hinzufuegen) |
 | **Externe Tools** | [Tools für die Schule](unit:externes-tool-hinzufuegen) |
 

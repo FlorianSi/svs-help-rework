@@ -1,11 +1,11 @@
 ---
 id: thema-teilen
-title: "Ein Thema mit anderen Lehrenden teilen"
+title: "Ein Thema mit anderen Lernbegleitenden teilen"
 type: anleitung
 topic: bereiche-und-inhalte
 audience: [lehrende]
 tenants: [all]
-summary: "Erzeugen Sie einen Importlink, mit dem andere Lehrende eine Kopie Ihres Themas übernehmen."
+summary: "Erzeugen Sie einen Importlink, mit dem andere Lernbegleitende eine Kopie Ihres Themas übernehmen."
 keywords: ["Thema teilen", "Themenkopie teilen", "Importlink", "QR-Code", "Link Thema"]
 ui_contexts: [course-room-overview]
 related: [thema-importieren, thema-kopieren, themen-alte-bezeichnung]

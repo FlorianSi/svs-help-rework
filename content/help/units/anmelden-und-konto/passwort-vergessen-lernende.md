@@ -5,7 +5,7 @@ type: anleitung
 topic: anmelden-und-konto
 audience: [lernende]
 tenants: [all]
-summary: "Du kannst dein Passwort über die Anmeldeseite selbst zurücksetzen oder deine Lehrkraft um Hilfe bitten."
+summary: "Du kannst dein Passwort über die Anmeldeseite selbst zurücksetzen oder deine Lernbegleitung um Hilfe bitten."
 keywords: [Passwort vergessen Schüler, Passwort verloren, nicht mehr einloggen, neues Passwort, Lehrer fragen, Passwort zurücksetzen]
 ui_contexts: [login]
 related: [passwort-regeln, sicheres-passwort-satz-trick, passwort-zuruecksetzen-mail-kommt-nicht-an, ich-kann-mich-nicht-anmelden]
@@ -29,7 +29,7 @@ Danach kannst du dich gleich damit anmelden.
 
 **Wenn es nicht klappt**
 
-Bitte deine Lehrkraft um Hilfe. Deine Lehrkraft kann dir ein vorläufiges Passwort geben. Wenn du dich damit anmeldest, musst du sofort ein eigenes neues Passwort festlegen.
+Bitte deine Lernbegleitung um Hilfe. Deine Lernbegleitung kann dir ein vorläufiges Passwort geben. Wenn du dich damit anmeldest, musst du sofort ein eigenes neues Passwort festlegen.
 
 > [!TIP]
 > Wie du ein sicheres Passwort erfindest, das du dir merken kannst, steht unter [Ein sicheres Passwort erstellen](unit:sicheres-passwort-satz-trick).

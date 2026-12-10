@@ -1,6 +1,6 @@
 ---
 id: erste-schritte-lehrende
-title: Erste Schritte für Lehrende
+title: Erste Schritte für Lernbegleitende
 type: einstieg
 topic: einstieg
 audience: [lehrende]

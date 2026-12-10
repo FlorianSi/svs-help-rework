@@ -5,7 +5,7 @@ summary: "Here you will find the most important steps to get going: log in, find
 keywords: ["getting started", "first steps", "student", "pupil", "quick start", "new here", "find a course", "beginning"]
 status: entwurf
 updated: 2026-12-08
-source_hash: "6ebaa4ef"
+source_hash: "6da66152"
 ---
 
 Great that you are here. This is how you get into the cloud:

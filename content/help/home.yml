@@ -15,7 +15,7 @@ topic_groups:
     topics: [anmelden-und-konto, probleme-und-support, datenschutz-und-plattform]
   - id: unterricht
     title: Unterricht & Zusammenarbeit
-    description: Für Lehrende und Lernende.
+    description: Für Lernbegleitende und Lernende.
     topics: [raeume, bereiche-und-inhalte, aufgaben, videokonferenzen, dateien-und-medien, neuigkeiten-und-termine]
   - id: verwaltung
     title: Schule verwalten

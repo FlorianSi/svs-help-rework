@@ -15,7 +15,7 @@ updated: 2026-12-05
 steps_time: 2 Min.
 ---
 
-1. Öffnen Sie in der **Verwaltung** die Liste der Lernenden oder Lehrenden.
+1. Öffnen Sie in der **Verwaltung** die Liste der Lernenden oder Lernbegleitenden.
 2. Setzen Sie links neben den Vornamen jeweils ein Häkchen.
 
 ![Nutzendenliste mit angehakten Personen und Aktionsmenü](../../assets/img/d3a0446cf6_manuell_hinzuf_gen_05.webp)

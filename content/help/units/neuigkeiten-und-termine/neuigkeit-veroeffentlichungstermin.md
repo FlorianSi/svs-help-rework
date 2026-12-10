@@ -16,7 +16,7 @@ updated: 2026-12-05
 
 Erstellen heißt veröffentlichen. Entscheidend ist das Veröffentlichungsdatum:
 
-- **Aktuelles Datum:** Die Neuigkeit ist sofort für Lehrende und Lernende Ihrer Schule sichtbar.
+- **Aktuelles Datum:** Die Neuigkeit ist sofort für Lernbegleitende und Lernende Ihrer Schule sichtbar.
 - **Datum in der Zukunft:** Die Neuigkeit erscheint in Ihrer Neuigkeiten-Übersicht, ist aber für andere Mitglieder Ihrer Schule noch nicht sichtbar. Sie wird zum gewählten Termin veröffentlicht.
 
 ![Formular für eine Neuigkeit mit Titel, Beschreibung und Veröffentlichungsdatum](../../assets/img/8b69e3fa34_Neuigkeiten_2.webp)

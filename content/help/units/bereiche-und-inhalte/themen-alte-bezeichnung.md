@@ -14,7 +14,7 @@ status: entwurf
 updated: 2026-12-05
 ---
 
-In der **Kurs-Altansicht** legen Lehrende Unterrichtseinheiten oder -stunden als **Themen** an. Ein Thema besteht aus Abschnitten, die Text, GeoGebra-Arbeitsblätter, Lern-Material (Medienregal), Etherpads oder Aufgaben enthalten.
+In der **Kurs-Altansicht** legen Lernbegleitende Unterrichtseinheiten oder -stunden als **Themen** an. Ein Thema besteht aus Abschnitten, die Text, GeoGebra-Arbeitsblätter, Lern-Material (Medienregal), Etherpads oder Aufgaben enthalten.
 
 In aktuellen Abläufen mit **Räumen** ersetzen [Bereiche](unit:was-ist-ein-bereich) die Themen. Dort organisieren Sie Inhalte in Abschnitten und Karten.
 

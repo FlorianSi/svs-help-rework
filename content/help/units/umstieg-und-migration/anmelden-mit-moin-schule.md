@@ -25,4 +25,4 @@ Nach der Anmeldung gelangen Sie zur Übersicht und haben Zugriff auf Räume, Mat
 > Passwort vergessen? Nutzen Sie die Funktion „Passwort vergessen“ auf moin.schule oder fragen Sie Ihre Admins.
 
 > [!NOTE]
-> Fehlt ein Kurs oder Raum, wenden sich Lernende an ihre Lehrkraft.
+> Fehlt ein Kurs oder Raum, wenden sich Lernende an ihre Lernbegleitung.

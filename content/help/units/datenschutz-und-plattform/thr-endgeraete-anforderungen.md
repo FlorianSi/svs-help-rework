@@ -24,7 +24,7 @@ Die Liste dient als Anregung für die Auswahl. Sie nennt keine Hersteller.
 | Verwaltbarkeit | Wie aufwendig sind Installation, Gruppenverwaltung und das Löschen verlorener Geräte? |
 | Updatemanagement | Lassen sich Updates automatisch einspielen? |
 | Klassensätze und EDU-Lizenzen | Wie werden Apps verteilt, und gibt es Rabatte? |
-| Klassensteuerung | Kann die Lehrkraft alle Geräte steuern? |
+| Klassensteuerung | Kann die Lernbegleitung alle Geräte steuern? |
 | Sicherheitsstandard | Sind die Daten verschlüsselt? |
 | Prüfungssicherheit | Lässt sich ein Gerät für Prüfungen einschränken? |
 | Kosten und Aufwand | Welche laufenden Kosten und welcher Integrationsaufwand fallen an? |

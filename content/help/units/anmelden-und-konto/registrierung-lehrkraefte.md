@@ -1,6 +1,6 @@
 ---
 id: registrierung-lehrkraefte
-title: "Als Lehrkraft registrieren"
+title: "Als Lernbegleitung registrieren"
 type: anleitung
 topic: anmelden-und-konto
 audience: [lehrende]

@@ -5,7 +5,7 @@ summary: "The cloud consists of the dashboard, rooms with boards and tasks, vide
 keywords: ["overview", "start page", "dashboard", "sidebar", "navigation", "features", "what is the cloud", "menu"]
 status: entwurf
 updated: 2026-12-08
-source_hash: "0780761d"
+source_hash: "fc907cd9"
 ---
 
 The sidebar takes you to the most important areas, for example **Dashboard**, **Rooms**, **Tasks**, **Calendar** and, for admins, **Management**. You will also find help and contact there.

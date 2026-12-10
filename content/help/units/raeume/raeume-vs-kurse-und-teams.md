@@ -25,7 +25,7 @@ updated: 2026-12-05
 - Die technische Basis von Teams ist veraltet, deshalb werden Teams abgeschaltet. Die wichtigsten Funktionen stehen bereits in Räumen zur Verfügung oder sind in Planung.
 - Der Messenger entfällt.
 - Neuigkeiten und Termine sind zunächst weiterhin außerhalb von Teams verfügbar, unter **Neuigkeiten** und **Termine**.
-- Lehrkräfte heißen nun **Lernbegleitungen**, Schülerinnen und Schüler **Lernende**. Die Rollen im Raum richten sich nach den [Raumberechtigungen](unit:raumrollen-und-rechte).
+- Lernbegleitende heißen nun **Lernbegleitungen**, Lernende **Lernende**. Die Rollen im Raum richten sich nach den [Raumberechtigungen](unit:raumrollen-und-rechte).
 
 **Was beim Umstieg zu beachten ist**
 - Mitglieder eines Teams lassen sich übernehmen. Das Team bleibt danach bestehen und wird nicht automatisch gelöscht.

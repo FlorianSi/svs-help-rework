@@ -16,7 +16,7 @@ updated: 2026-12-05
 
 ### Es ist keine E-Mail mit dem Link angekommen
 
-Der Link geht an die E-Mail-Adresse, die Ihre Schule bei Ihnen eingetragen hat. Fragen Sie dort nach, ob die Adresse stimmt. Lehrende und Admins können den Link erneut [per E-Mail verschicken](unit:einverstaendnis-registrierungslink-per-email) oder als [QR-Code ausdrucken](unit:einverstaendnis-qr-code-drucken).
+Der Link geht an die E-Mail-Adresse, die Ihre Schule bei Ihnen eingetragen hat. Fragen Sie dort nach, ob die Adresse stimmt. Lernbegleitende und Admins können den Link erneut [per E-Mail verschicken](unit:einverstaendnis-registrierungslink-per-email) oder als [QR-Code ausdrucken](unit:einverstaendnis-qr-code-drucken).
 
 ### Der Bestätigungscode (PIN) wird nicht akzeptiert
 
@@ -28,7 +28,7 @@ Jeder QR-Code ist für genau eine Person erstellt. Lassen Sie sich von Ihrer Sch
 
 ### Sie sind sich nicht sicher, ob die Registrierung abgeschlossen ist
 
-Lehrende und Admins sehen den Stand in der Spalte **Registrierung**: [Registrierungsstand prüfen](unit:registrierungsstand-pruefen). Ist die Registrierung abgeschlossen, melden Sie sich einfach an.
+Lernbegleitende und Admins sehen den Stand in der Spalte **Registrierung**: [Registrierungsstand prüfen](unit:registrierungsstand-pruefen). Ist die Registrierung abgeschlossen, melden Sie sich einfach an.
 
 ### Es fehlt eine E-Mail-Adresse
 

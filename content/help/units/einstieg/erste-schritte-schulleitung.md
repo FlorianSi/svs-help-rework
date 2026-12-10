@@ -21,4 +21,4 @@ Der Einstieg gelingt, wenn Kollegium und Admins Zeit und klare Strukturen haben.
 3. **Admins benennen:** Mindestens zwei Admins sind empfehlenswert. Siehe [Zusätzliche Admins benennen](unit:zusaetzliche-admins-benennen).
 4. **Rechte verstehen:** [Rollen und Berechtigungen im Überblick](unit:rollen-und-berechtigungen-ueberblick).
 5. **Schuljahreswechsel planen:** [Schuljahreswechsel im Überblick](unit:schuljahreswechsel-ueberblick).
-6. **Fortbildungen anbieten:** Nach den ersten Erfahrungen eignen sich kurze schulinterne Fortbildungen. Fragen Sie Lehrende, ob sie eigene Beiträge anbieten. Ein Barcamp mit spontanen Workshops kann eine Alternative sein.
+6. **Fortbildungen anbieten:** Nach den ersten Erfahrungen eignen sich kurze schulinterne Fortbildungen. Fragen Sie Lernbegleitende, ob sie eigene Beiträge anbieten. Ein Barcamp mit spontanen Workshops kann eine Alternative sein.

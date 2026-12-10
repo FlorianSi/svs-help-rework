@@ -16,4 +16,4 @@ updated: 2026-12-05
 
 Die direkte Bearbeitung mit LibreOffice in den Bereichen **Dateien** und **Teams** ist abgeschaltet. Dokumente können dort nur noch heruntergeladen werden.
 
-Erstellen und bearbeiten Sie Dokumente stattdessen in einem Raum. Dort steht Ihnen Collabora zur Verfügung. Es ist komfortabel zu bedienen, bietet übersichtliche Ordnerstrukturen und eignet sich gut für die gemeinsame Arbeit von Lernenden und Lehrenden.
+Erstellen und bearbeiten Sie Dokumente stattdessen in einem Raum. Dort steht Ihnen Collabora zur Verfügung. Es ist komfortabel zu bedienen, bietet übersichtliche Ordnerstrukturen und eignet sich gut für die gemeinsame Arbeit von Lernenden und Lernbegleitenden.

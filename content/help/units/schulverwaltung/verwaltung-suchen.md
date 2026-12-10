@@ -5,7 +5,7 @@ type: anleitung
 topic: schulverwaltung
 audience: [admins]
 tenants: [all]
-summary: "Finden Sie einzelne Lernende oder Lehrende in der Verwaltung schnell per Suchfeld."
+summary: "Finden Sie einzelne Lernende oder Lernbegleitende in der Verwaltung schnell per Suchfeld."
 keywords: ["Suche", "Person finden", "Nutzer suchen", "Schüler suchen", "Lehrkraft suchen", "Suchleiste"]
 ui_contexts: [administration-students, administration-teachers]
 related: [verwaltung-filtern, verwaltung-mehrfachauswahl]

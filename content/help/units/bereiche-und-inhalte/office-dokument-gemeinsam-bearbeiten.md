@@ -22,4 +22,4 @@ updated: 2026-12-05
 ![Collabora mit Anzeige der aktuell bearbeitenden Personen oben rechts](../../assets/img/c5201aa791_image-2026-8-28_9-51-16.webp)
 
 > [!NOTE]
-> In Kursen (Altansicht) können nur Lehrende Dateien bearbeiten.
+> In Kursen (Altansicht) können nur Lernbegleitende Dateien bearbeiten.

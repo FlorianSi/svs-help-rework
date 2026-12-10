@@ -15,7 +15,7 @@ updated: 2026-12-05
 ---
 
 1. Öffnen Sie in weBBschule **Datenübertragung → Schulportal** und das Register **Klassen**.
-2. Prüfen Sie die Übersicht der Klassen des gewählten Schuljahres. Die Spalten für Lehrende und Lernende zeigen, wie viele Personen bereits synchronisiert sind.
+2. Prüfen Sie die Übersicht der Klassen des gewählten Schuljahres. Die Spalten für Lernbegleitende und Lernende zeigen, wie viele Personen bereits synchronisiert sind.
 3. Klicken Sie in der Spalte **Konflikte** auf den Hinweistext, um fehlende Schulportal-Zugänge oder Klassenzuordnungen zu sehen.
 4. Synchronisieren Sie einzelne Klassen oder alle Klassen parallel.
 

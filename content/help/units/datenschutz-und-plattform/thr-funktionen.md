@@ -14,7 +14,7 @@ status: entwurf
 updated: 2026-12-05
 ---
 
-- **Kursorganisation:** In Kursen legen Lehrende Themen mit Inhalten an, die dem Unterrichtsverlauf folgen. Eigene Inhalte, Materialien aus der Materialsuche und Werkzeuge zur Zusammenarbeit lassen sich einbinden.
+- **Kursorganisation:** In Kursen legen Lernbegleitende Themen mit Inhalten an, die dem Unterrichtsverlauf folgen. Eigene Inhalte, Materialien aus der Materialsuche und Werkzeuge zur Zusammenarbeit lassen sich einbinden.
 - **Aufgabenmanagement:** Hausaufgaben erstellen, bearbeiten und mit Feedback ohne Noten versehen.
 - **Materialsuche:** Regelmäßig neue Inhalte aus Open Educational Resources (OER), von Schulbuchverlagen und Startups.
 - **Terminkalender:** Andere Kalender lassen sich verbinden. Unter **Termine** sehen Nutzende alle Kurse des Stundenplans und eigene Termine.

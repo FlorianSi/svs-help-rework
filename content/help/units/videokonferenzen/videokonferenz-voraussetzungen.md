@@ -20,8 +20,8 @@ Damit Sie Videokonferenzen nutzen können, müssen mehrere Bedingungen erfüllt 
 |---|---|
 | **Videokonferenzen aktivieren** in den Datenschutzeinstellungen der Schule | Schuladministration |
 | In Räumen: Berechtigung **Bearbeiten**, **Verwalten** oder **Besitzen** | Raumbetreuung |
-| In Kursen (Altansicht): **Videokonferenzen für Bearbeitende aktivieren** in den Kurseinstellungen | Lehrende |
+| In Kursen (Altansicht): **Videokonferenzen für Bearbeitende aktivieren** in den Kurseinstellungen | Lernbegleitende |
 
-Ist die Funktion schulweit deaktiviert, meldet die Plattform: „Videokonferenzen sind für die Schule deaktiviert.“ Wenden Sie sich dann als Lehrende an die Schuladministration. Lernende fragen ihre Lehrkraft.
+Ist die Funktion schulweit deaktiviert, meldet die Plattform: „Videokonferenzen sind für die Schule deaktiviert.“ Wenden Sie sich dann als Lernbegleitende an die Schuladministration. Lernende fragen ihre Lernbegleitung.
 
 Wird die Funktion nachträglich abgeschaltet, ist ein bereits angelegtes Videokonferenz-Element nicht mehr verfügbar. Es erscheint wieder, sobald die Funktion aktiviert wird.

@@ -17,8 +17,8 @@ steps_time: 2 Min.
 
 1. Klicken Sie auf **Verwaltung** und dann auf **Schule verwalten**.
 2. Aktivieren Sie unter **Datenschutzeinstellungen** die gewünschten Optionen:
-   - **Videokonferenzen aktivieren:** Nur dann können Lehrende in Räumen und Kursen Videokonferenzen starten.
-   - **Chatfunktion aktivieren:** Lehrende können den Chat in ihren Räumen oder Kursen selbst freischalten.
+   - **Videokonferenzen aktivieren:** Nur dann können Lernbegleitende in Räumen und Kursen Videokonferenzen starten.
+   - **Chatfunktion aktivieren:** Lernbegleitende können den Chat in ihren Räumen oder Kursen selbst freischalten.
 3. Speichern Sie Ihre Änderungen.
 
 > [!NOTE]

@@ -1,11 +1,11 @@
 ---
 id: nutzende-manuell-anlegen
-title: "Lernende oder Lehrende manuell anlegen"
+title: "Lernende oder Lernbegleitende manuell anlegen"
 type: anleitung
 topic: schulverwaltung
 audience: [admins]
 tenants: [all]
-summary: "Legen Sie einzelne Lernende oder Lehrende von Hand an und versenden Sie den Registrierungslink."
+summary: "Legen Sie einzelne Lernende oder Lernbegleitende von Hand an und versenden Sie den Registrierungslink."
 keywords: ["Schüler anlegen", "Lehrkraft anlegen", "Nutzer erstellen", "Person hinzufügen", "Schüler erstellen", "manuell hinzufügen"]
 ui_contexts: [administration-students-new, administration-teachers-new, administration-students, administration-teachers]
 related: [nutzende-voraussetzungen-email, registrierungslink-an-wen, nutzende-csv-importieren]

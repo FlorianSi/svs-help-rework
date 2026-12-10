@@ -14,10 +14,10 @@ status: entwurf
 updated: 2026-12-05
 ---
 
-Grundsätzlich haben Klassen auch nach dem Schuljahreswechsel Zugriff auf die Inhalte des alten Schuljahres, wenn sie nicht ausdrücklich aus Räumen oder Kursen entfernt wurden. Letztlich entscheiden Lehrende, wem sie Zugriff geben. Eine klare Kommunikation hilft.
+Grundsätzlich haben Klassen auch nach dem Schuljahreswechsel Zugriff auf die Inhalte des alten Schuljahres, wenn sie nicht ausdrücklich aus Räumen oder Kursen entfernt wurden. Letztlich entscheiden Lernbegleitende, wem sie Zugriff geben. Eine klare Kommunikation hilft.
 
 > [!TIP]
-> **Empfehlung an Lehrende:** Geben Sie alten Kursen eine Laufzeit und entfernen Sie die Klassen nicht.
+> **Empfehlung an Lernbegleitende:** Geben Sie alten Kursen eine Laufzeit und entfernen Sie die Klassen nicht.
 
 ![Kurseinstellungen mit Angabe der Laufzeit](../../assets/img/0a5d4a06f8_image-2025-7-2_17-4-23.webp)
 

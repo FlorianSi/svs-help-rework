@@ -18,7 +18,7 @@ Die Seitenleiste führt Sie zu den wichtigsten Bereichen, zum Beispiel **Übersi
 
 - **Räume:** Ein [Raum](unit:was-ist-ein-raum) ist der gemeinsame Arbeitsort einer Lerngruppe. Früher hießen diese Orte Kurse oder Teams. Den Unterschied erklärt [Räume, Kurse und Teams](unit:raeume-vs-kurse-und-teams).
 - **Bereiche:** In einem Raum ordnen [Bereiche](unit:was-ist-ein-bereich) Inhalte wie Texte, Dateien und Whiteboards.
-- **Aufgaben:** Lehrende stellen Aufgaben, Lernende geben sie ab. Siehe [Die Aufgabenübersicht](unit:aufgabenuebersicht).
+- **Aufgaben:** Lernbegleitende stellen Aufgaben, Lernende geben sie ab. Siehe [Die Aufgabenübersicht](unit:aufgabenuebersicht).
 - **Videokonferenzen:** [Was ist eine Videokonferenz?](unit:was-ist-eine-videokonferenz)
 - **Medien:** [Das Medienregal](unit:was-ist-das-medienregal) bündelt Lernmedien und Tools.
 - **Neuigkeiten und Termine:** [Neuigkeit erstellen](unit:neuigkeit-erstellen), [Termin anlegen](unit:termin-anlegen).

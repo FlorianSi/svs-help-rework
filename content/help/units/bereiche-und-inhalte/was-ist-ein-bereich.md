@@ -5,7 +5,7 @@ type: erklaerung
 topic: bereiche-und-inhalte
 audience: [alle]
 tenants: [all]
-summary: "Ein Bereich (Board) ordnet Unterrichtsinhalte in Abschnitten und Karten – einspaltig oder mehrspaltig."
+summary: "Ein Bereich ordnet Unterrichtsinhalte in Abschnitten und Karten – einspaltig oder mehrspaltig."
 keywords: ["Board", "Bereich", "Spaltenboard", "Abschnitt", "Karte", "Thema", "Unterrichtssequenz", "Wochenplan", "Kanban"]
 ui_contexts: [boards-id, room-details]
 related: [bereich-erstellen, bereich-ansicht-aendern, elemente-in-karten-ueberblick, themen-alte-bezeichnung]
@@ -14,7 +14,7 @@ status: entwurf
 updated: 2026-12-05
 ---
 ::: kurz was-ist
-Ein Bereich (englisch: Board) hilft Ihnen, Unterrichtsinhalte, Materialien und Ideen zu organisieren. Sie können damit zum Beispiel Unterrichtssequenzen oder Wochenpläne abbilden.
+Ein Bereich hilft Ihnen, Unterrichtsinhalte, Materialien und Ideen zu organisieren. Sie können damit zum Beispiel Unterrichtssequenzen oder Wochenpläne abbilden.
 :::
 
 Ein Bereich besteht aus drei Ebenen:

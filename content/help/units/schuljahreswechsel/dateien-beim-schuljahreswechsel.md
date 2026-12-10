@@ -16,7 +16,7 @@ updated: 2026-12-05
 
 **Persönliche Dateien:** Sie bleiben unverändert, solange das Konto nicht gelöscht wird, etwa beim Verlassen der Schule.
 
-**Dateien in Räumen, Kursen oder Teams:** Sie verlieren den Zugriff erst, wenn Sie nicht mehr Mitglied sind. Das passiert nicht automatisch durch den Schuljahreswechsel. Besprechen Sie Änderungen mit der verantwortlichen Lehrkraft.
+**Dateien in Räumen, Kursen oder Teams:** Sie verlieren den Zugriff erst, wenn Sie nicht mehr Mitglied sind. Das passiert nicht automatisch durch den Schuljahreswechsel. Besprechen Sie Änderungen mit der verantwortlichen Lernbegleitung.
 
 **Geteilte Dateien:** Sie bleiben erhalten, bis die Person die Freigabe widerruft oder die Datei beziehungsweise ihr Konto löscht.
 

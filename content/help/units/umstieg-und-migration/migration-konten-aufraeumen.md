@@ -15,7 +15,7 @@ updated: 2026-12-05
 steps_time: Je nach Schulgröße
 ---
 
-1. Öffnen Sie **Verwaltung** und die Listen der Lernenden und Lehrenden.
+1. Öffnen Sie **Verwaltung** und die Listen der Lernenden und Lernbegleitenden.
 2. Löschen Sie alle Konten, die nicht vollständig registriert sind.
 3. Löschen Sie nicht benötigte Testkonten.
 

@@ -30,8 +30,8 @@ video-conference: { label: Videokonferenz (BigBlueButton), pseudo: true }
 administration-students: { label: Verwaltung – Lernende }
 administration-students-new: { label: Verwaltung – Lernende hinzufügen }
 administration-students-consent: { label: Verwaltung – Einverständniserklärungen }
-administration-teachers: { label: Verwaltung – Lehrende }
-administration-teachers-new: { label: Verwaltung – Lehrende hinzufügen }
+administration-teachers: { label: Verwaltung – Lernbegleitende }
+administration-teachers-new: { label: Verwaltung – Lernbegleitende hinzufügen }
 administration-groups-classes: { label: Verwaltung – Klassen }
 administration-classes-create: { label: Verwaltung – Klasse anlegen }
 administration-classes-manage: { label: Verwaltung – Klasse verwalten }

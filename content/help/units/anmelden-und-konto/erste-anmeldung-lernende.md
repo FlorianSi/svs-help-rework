@@ -18,7 +18,7 @@ Beim ersten Anmelden musst du nicht immer dasselbe tun. Es kommt darauf an, wer 
 
 - **Deine Eltern haben das Einverständnis für dich erklärt** (du bist unter 16): Bestätige deine E-Mail-Adresse und lege dein Passwort fest.
 - **Du hast dich selbst registriert** (du bist mindestens 16): Du hast schon zugestimmt. Bestätige deine E-Mail-Adresse und ändere dein Passwort.
-- **Dein Einverständnis wurde auf Papier erklärt**: Du bekommst von deiner Lehrkraft ein Start-Passwort. Beim ersten Anmelden änderst du es in ein eigenes, sicheres Passwort.
+- **Dein Einverständnis wurde auf Papier erklärt**: Du bekommst von deiner Lernbegleitung ein Start-Passwort. Beim ersten Anmelden änderst du es in ein eigenes, sicheres Passwort.
 
 > [!NOTE]
 > Bei der Registrierung gilt: Bis 15 Jahre stimmen deine Eltern zu, ab 16 Jahren stimmst du selbst zu.

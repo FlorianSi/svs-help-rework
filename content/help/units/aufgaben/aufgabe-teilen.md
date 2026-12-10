@@ -5,7 +5,7 @@ type: anleitung
 topic: aufgaben
 audience: [lehrende]
 tenants: [all]
-summary: "Erzeugen Sie einen Link, mit dem andere Lehrende eine Kopie Ihrer Aufgabe erhalten."
+summary: "Erzeugen Sie einen Link, mit dem andere Lernbegleitende eine Kopie Ihrer Aufgabe erhalten."
 keywords: [Aufgabe teilen, Aufgabekopie teilen, Link teilen, QR-Code, Aufgabe weitergeben, Kollegen, Aufgabe austauschen]
 ui_contexts: [tasks]
 related: [aufgabe-kopieren]
@@ -18,7 +18,7 @@ updated: 2026-12-05
 2. Suchen Sie die Aufgabe und klicken Sie auf die drei Punkte.
 3. Klicken Sie auf **Aufgabekopie teilen**.
 4. Legen Sie im Fenster die Einstellungen fest:
-   - **Link nur schulintern gültig**: Aktivieren Sie den Schalter, wenn nur Lehrende Ihrer Schule die Aufgabe nutzen dürfen.
+   - **Link nur schulintern gültig**: Aktivieren Sie den Schalter, wenn nur Lernbegleitende Ihrer Schule die Aufgabe nutzen dürfen.
    - Ablauf: Legen Sie mit dem zweiten Schalter fest, ob der Link nach 21 Tagen abläuft.
 5. Geben Sie den erzeugten Link weiter: per E-Mail (Ihr Mailprogramm öffnet sich), per Kopieren oder als QR-Code.
 

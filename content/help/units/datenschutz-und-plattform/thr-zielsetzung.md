@@ -23,7 +23,7 @@ Die Thüringer Schulcloud ist eine zukunftssichere IT-Infrastruktur für die Dig
 - Förderung von Kollaboration
 - Neue Möglichkeiten der Unterrichtsgestaltung
 - Vernetzung von Lernorten
-- Entlastung der Lehrkräfte von der IT-Administration
+- Entlastung der Lernbegleitenden von der IT-Administration
 - Bereitstellung neuester, professionell gewarteter Anwendungen
 
 Die Thüringer Schulcloud ist ein ergänzendes Lehrmedium im pädagogischen Rahmen der Schulen. Die Notenverwaltung ist ausdrücklich ausgeklammert.

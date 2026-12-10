@@ -5,7 +5,7 @@ type: erklaerung
 topic: anmelden-und-konto
 audience: [alle]
 tenants: [all]
-summary: "Bei der Registrierung stimmen Sie der Nutzung zu und legen Ihr Passwort fest – für Lehrkräfte, Lernende und deren Eltern."
+summary: "Bei der Registrierung stimmen Sie der Nutzung zu und legen Ihr Passwort fest – für Lernbegleitende, Lernende und deren Eltern."
 keywords: [Registrierung, registrieren, Konto anlegen, Account erstellen, Einwilligung, Registrierungslink, QR-Code, E-Mail-Adresse, Eltern, sign up]
 ui_contexts: [registration, login]
 related: [registrierung-lehrkraefte, registrierung-lernende, registrierung-lernende-unter-16-eltern, einverstaendnis-einholen-ueberblick]
@@ -18,7 +18,7 @@ Admins legen Nutzende an. Danach müssen sich diese einmal selbst registrieren. 
 
 **Was Sie brauchen**
 
-- Einen **Registrierungslink**. Admins oder Lehrkräfte schicken ihn per E-Mail oder geben ihn als QR-Code aus.
+- Einen **Registrierungslink**. Admins oder Lernbegleitende schicken ihn per E-Mail oder geben ihn als QR-Code aus.
 - Eine **eigene E-Mail-Adresse**. Sie wird nach der Registrierung für die Anmeldung benötigt.
 - Bei Lernenden unter 16 Jahren zusätzlich eine E-Mail-Adresse eines Elternteils.
 
@@ -26,7 +26,7 @@ Beispiel: Möchte ein Elternteil zwei Kinder registrieren, werden drei E-Mail-Ad
 
 **Wer registriert sich wie?**
 
-- Lehrkräfte: [Als Lehrkraft registrieren](unit:registrierung-lehrkraefte)
+- Lernbegleitende: [Als Lernbegleitung registrieren](unit:registrierung-lehrkraefte)
 - Lernende ab 16 Jahren: [Als Lernende registrieren](unit:registrierung-lernende)
 - Eltern von Lernenden unter 16 Jahren: [Lernende unter 16 als Elternteil registrieren](unit:registrierung-lernende-unter-16-eltern)
 

@@ -25,7 +25,7 @@ In Teams der Altansicht gibt es vier Stufen: Teilnehmende (und Externe), Leitung
 
 **Dateien:** Hochgeladene Dateien sind zunächst nur für Sie selbst freigegeben. Andere Stufen schalten Sie manuell frei. Es gibt Lese- und Schreibrechte.
 
-**Schulübergreifend:** Lehrende anderer Schulen werden zunächst als Administrierende hinzugefügt und können so Lernende ihrer Schule ergänzen. Lernende mit Admin- oder Eigentümerrolle dürfen keine externen Personen einladen. Die Rolle **Experte** steht auf der Stufe der Teilnehmenden und gehört nicht zur Schule.
+**Schulübergreifend:** Lernbegleitende anderer Schulen werden zunächst als Administrierende hinzugefügt und können so Lernende ihrer Schule ergänzen. Lernende mit Admin- oder Eigentümerrolle dürfen keine externen Personen einladen. Die Rolle **Experte** steht auf der Stufe der Teilnehmenden und gehört nicht zur Schule.
 
 > [!NOTE]
 > Damit Sie eingeladen werden können, müssen Sie im Profil die Sichtbarkeit im zentralen Verzeichnis aktivieren.

@@ -17,7 +17,7 @@ steps_time: 3 Min.
 
 Ändert sich eine Gruppe in moin.schule, etwa durch neue Lernende, wird der verbundene Kurs automatisch angepasst.
 
-1. Melden Sie sich als Lehrkraft an und klicken Sie auf **Kurse**.
+1. Melden Sie sich als Lernbegleitung an und klicken Sie auf **Kurse**.
 2. Klicken Sie auf **+ Erstellen** und wählen Sie **Neuer synchronisierter Kurs**.
    ![Menü Erstellen mit Eintrag Neuer synchronisierter Kurs](../../assets/img/8b4b986b21_moin.schule_sync-Kurs.webp)
 3. Wählen Sie die Gruppe, zum Beispiel eine Klasse, und klicken Sie auf **Weiter**.

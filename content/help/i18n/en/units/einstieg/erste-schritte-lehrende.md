@@ -5,7 +5,7 @@ summary: "The typical order for starting in the cloud: log in, create a room, in
 keywords: ["getting started", "first steps", "teacher", "quick start", "new here", "create a course", "beginning"]
 status: entwurf
 updated: 2026-12-08
-source_hash: "99da13d4"
+source_hash: "c24d3de7"
 ---
 
 Welcome to the cloud. This is how you typically proceed:

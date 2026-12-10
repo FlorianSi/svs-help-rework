@@ -16,7 +16,7 @@ updated: 2026-12-05
 
 Die E-Mail-Adresse ist das zentrale Erkennungsmerkmal in der Cloud. Jede Adresse darf nur einmal vorkommen. Sie wird nach der Registrierung auch zur Anmeldung genutzt.
 
-- Jede Lehrkraft und jede lernende Person braucht eine eigene Adresse.
+- Jede Lernbegleitung und jede lernende Person braucht eine eigene Adresse.
 - Je nach Alter gibt ein Elternteil das Einverständnis. Auch dafür wird eine Adresse benötigt.
 
 **Beispiele**

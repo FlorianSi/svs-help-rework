@@ -5,7 +5,7 @@ type: anleitung
 topic: schulverwaltung
 audience: [admins]
 tenants: [all]
-summary: "Ändern Sie Namen, Lehrkräfte oder Lernende einer bestehenden Klasse."
+summary: "Ändern Sie Namen, Lernbegleitende oder Lernende einer bestehenden Klasse."
 keywords: ["Klasse ändern", "Klasse umbenennen", "Klasse verwalten", "Lehrkraft Klasse ändern"]
 ui_contexts: [administration-groups-classes, administration-classes-manage]
 related: [klasse-anlegen, klasse-loeschen]

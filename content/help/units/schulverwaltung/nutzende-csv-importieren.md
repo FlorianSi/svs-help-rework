@@ -5,7 +5,7 @@ type: anleitung
 topic: schulverwaltung
 audience: [admins]
 tenants: [all]
-summary: "Importieren Sie viele Lernende oder Lehrende auf einmal aus einer vorbereiteten CSV-Datei."
+summary: "Importieren Sie viele Lernende oder Lernbegleitende auf einmal aus einer vorbereiteten CSV-Datei."
 keywords: ["CSV Import", "Massenimport", "Nutzer importieren", "Schüler importieren", "Datei importieren", "csv hochladen"]
 ui_contexts: [administration-students-new, administration-teachers-new, administration-students, administration-teachers]
 related: [csv-datei-mit-libreoffice-erstellen, csv-datei-spalten-und-regeln, csv-import-dauert-lange, registrierungslinks-versenden-und-drucken]

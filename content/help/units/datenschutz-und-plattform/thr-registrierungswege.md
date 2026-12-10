@@ -1,6 +1,6 @@
 ---
 id: thr-registrierungswege
-title: "Wie werden Lehrende und Lernende registriert?"
+title: "Wie werden Lernbegleitende und Lernende registriert?"
 type: erklaerung
 topic: datenschutz-und-plattform
 audience: [admins]
@@ -20,7 +20,7 @@ Alle Beteiligten brauchen vor der ersten Nutzung eine Registrierung. Es gibt dre
 - CSV-Import einer Liste
 - SSO
 
-Bei manueller Anmeldung und bei SSO ordnen Lehrende Lernende erst nach der ersten Anmeldung Kursen und Klassen zu. Das geht leicht und schnell.
+Bei manueller Anmeldung und bei SSO ordnen Lernbegleitende Lernende erst nach der ersten Anmeldung Kursen und Klassen zu. Das geht leicht und schnell.
 
 Beim Import einer Liste lassen sich Nutzende schon vor dem ersten Einsatz zuordnen.
 

@@ -14,7 +14,7 @@ status: entwurf
 updated: 2026-12-05
 ---
 
-**LTI** (Learning Tools Interoperability) ist ein Standard, um externe Anwendungen in Lernplattformen einzubinden. Lehrende und Lernende nutzen so zusätzliche Funktionen, ohne die Plattform zu wechseln.
+**LTI** (Learning Tools Interoperability) ist ein Standard, um externe Anwendungen in Lernplattformen einzubinden. Lernbegleitende und Lernende nutzen so zusätzliche Funktionen, ohne die Plattform zu wechseln.
 
 **Wer macht was?**
 - Die Systemadministration (Betreiber bzw. Support, nicht Schul-Admins) legt ein Tool global an: Name, Beschreibung, URL, Schlüssel und geheimer Schlüssel.

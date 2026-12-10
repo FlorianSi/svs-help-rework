@@ -21,7 +21,7 @@ steps_time: 2 Min.
 
 2. Klicken Sie auf **Klasse hinzufügen**.
 3. Tragen Sie das aktuelle Schuljahr, die Jahrgangsstufe und die Klassenbezeichnung ein.
-4. Wählen Sie die Lehrkräfte aus. Ihr Name ist vorausgewählt; Sie können ihn später ändern.
+4. Wählen Sie die Lernbegleitung aus. Ihr Name ist vorausgewählt; Sie können ihn später ändern.
 5. Klicken Sie auf **Klasse hinzufügen**.
 
 > [!TIP]

@@ -5,7 +5,7 @@ type: erklaerung
 topic: schulverwaltung
 audience: [admins]
 tenants: [all]
-summary: "Lernende und Lehrende kommen manuell, per CSV-Import oder über ein angebundenes System wie LDAP in die Cloud."
+summary: "Lernende und Lernbegleitende kommen manuell, per CSV-Import oder über ein angebundenes System wie LDAP in die Cloud."
 keywords: ["Nutzer anlegen", "Benutzer hinzufügen", "Schüler anlegen", "Lehrer anlegen", "Registrierung", "Import"]
 ui_contexts: [administration-students, administration-students-new, administration-teachers, administration-teachers-new]
 related: [nutzende-manuell-anlegen, nutzende-csv-importieren, ldap-system-hinzufuegen, nutzende-voraussetzungen-email]

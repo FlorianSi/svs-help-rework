@@ -14,7 +14,7 @@ status: entwurf
 updated: 2026-12-05
 ---
 
-Damit Lernende und Lehrkräfte die Cloud nutzen können, müssen sie (bei Lernenden unter 16 Jahren deren Eltern) der Datenschutzerklärung und der Nutzungsordnung zustimmen. Es gibt drei Wege:
+Damit Lernende und Lernbegleitende die Cloud nutzen können, müssen sie (bei Lernenden unter 16 Jahren deren Eltern) der Datenschutzerklärung und der Nutzungsordnung zustimmen. Es gibt drei Wege:
 
 - **Digital per E-Mail:** Die Cloud verschickt [einen Registrierungslink per E-Mail](unit:einverstaendnis-registrierungslink-per-email).
 - **Digital per QR-Code:** Sie [drucken den Link als QR-Code](unit:einverstaendnis-qr-code-drucken) aus und verteilen ihn.

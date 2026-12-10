@@ -24,4 +24,4 @@ Für den Import brauchen Sie eine TLDR-Datei. Sie entsteht, wenn Sie ein vorhand
 ![Menü zum Laden einer Whiteboard-Datei](../../assets/img/ba5c8f4892_tldraw_load-import.webp)
 
 > [!TIP]
-> Erstellen Sie Whiteboards gemeinsam mit anderen Lehrkräften in geteilten Räumen. So haben Sie jederzeit eine Sicherungskopie.
+> Erstellen Sie Whiteboards gemeinsam mit anderen Lernbegleitenden in geteilten Räumen. So haben Sie jederzeit eine Sicherungskopie.

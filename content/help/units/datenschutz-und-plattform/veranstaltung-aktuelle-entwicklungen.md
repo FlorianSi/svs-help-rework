@@ -21,7 +21,7 @@ Die Veranstaltung blickt auf die Entwicklungen des letzten Jahres und erklärt d
 - der Wechsel von Kursen und Teams zu den neu konzipierten **Räumen** und was dort möglich ist
 - die Gestaltung von Unterricht mit Räumen
 - die eingebundenen digitalen Tools
-- Möglichkeiten der Organisation und Verwaltung von Lehrenden und Lernenden
+- Möglichkeiten der Organisation und Verwaltung von Lernbegleitenden und Lernenden
 
 Die Veranstaltung wird mehrmals angeboten, jeweils eine Stunde am späten Nachmittag. Die aktuellen Termine erhalten Sie auf Anfrage.
 

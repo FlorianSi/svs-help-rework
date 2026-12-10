@@ -14,7 +14,7 @@ status: entwurf
 updated: 2026-12-05
 ---
 
-Der Helpdesk sammelt Meldungen, die Lehrende und Lernende Ihrer Schule über die Funktion **Admin deiner Schule kontaktieren** gesendet haben. Als Admin können Sie diese Einträge bearbeiten und verwalten.
+Der Helpdesk sammelt Meldungen, die Lernbegleitende und Lernende Ihrer Schule über die Funktion **Admin deiner Schule kontaktieren** gesendet haben. Als Admin können Sie diese Einträge bearbeiten und verwalten.
 
 Sie öffnen den Helpdesk über den Menüpunkt **Helpdesk**. Dort sind alle Einträge Ihrer Schule aufgelistet.
 

@@ -5,7 +5,7 @@ type: anleitung
 topic: raeume
 audience: [lehrende]
 tenants: [brb, n21]
-summary: Laden Sie Personen ohne Account, etwa Lehrkräfte anderer Schulen oder Eltern, per E-Mail oder Einladungslink ein.
+summary: Laden Sie Personen ohne Account, etwa Lernbegleitende anderer Schulen oder Eltern, per E-Mail oder Einladungslink ein.
 keywords: [Externe, externe Person, Eltern einladen, Gäste, Expert:in, Externe Expert:innen, schulfremde Person, E-Mail-Einladung]
 ui_contexts: [room-members]
 related: [einladungslink-erstellen, einladungsverwaltung-externe-personen, raumrollen-und-rechte]
@@ -14,7 +14,7 @@ status: entwurf
 updated: 2026-12-05
 ---
 
-Externe Personen sind zum Beispiel Lehrkräfte anderer Schulen oder Eltern. Es gibt zwei Wege.
+Externe Personen sind zum Beispiel Lernbegleitende anderer Schulen oder Eltern. Es gibt zwei Wege.
 
 **Variante A: Per E-Mail**
 

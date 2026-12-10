@@ -22,7 +22,7 @@ Sie starten damit den Schuljahreswechsel für Schulen mit LDAP-System.
 3. Klicken Sie auf **Transferphase starten**.
 4. Lesen Sie den Hinweis im Dialog **Transferphase wirklich starten?** und bestätigen Sie mit **Ja**.
 
-Ab jetzt sehen alle Lehrenden und Admins oben in der Cloud einen Hinweis zur Transferphase. Nur Admins können den Prozess fortsetzen. Schritt 2 „Rund um die Sommerferien“ ist nun hervorgehoben.
+Ab jetzt sehen alle Lernbegleitenden und Admins oben in der Cloud einen Hinweis zur Transferphase. Nur Admins können den Prozess fortsetzen. Schritt 2 „Rund um die Sommerferien“ ist nun hervorgehoben.
 
 > [!WARNING]
 > Der Start der Transferphase kann nicht rückgängig gemacht werden. Sie ist frühestens zwei Wochen vor Schuljahresende möglich.

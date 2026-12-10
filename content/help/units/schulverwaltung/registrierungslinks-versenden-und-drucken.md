@@ -15,7 +15,7 @@ updated: 2026-12-05
 steps_time: 2 Min.
 ---
 
-1. Öffnen Sie **Verwaltung** und die Liste der Lernenden oder Lehrenden.
+1. Öffnen Sie **Verwaltung** und die Liste der Lernenden oder Lernbegleitenden.
 2. Wählen Sie die betroffenen Personen aus.
 3. Klicken Sie auf **Aktionen**.
 4. Wählen Sie **Registrierungslinks per E-Mail versenden** oder **Registrierungslinks als QR-Code ausdrucken**.

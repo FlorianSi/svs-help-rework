@@ -22,8 +22,8 @@ nodes:
     options:
       - label: Ich bin Lernende oder Lernender
         units: [passwort-vergessen-lernende]
-        hint: Am schnellsten hilft dir oft deine Lehrkraft oder der Admin deiner Schule – sie können dein Passwort zurücksetzen.
-      - label: Ich bin Lehrkraft, Schulleitung oder Admin
+        hint: Am schnellsten hilft dir oft deine Lernbegleitung oder der Admin deiner Schule – sie können dein Passwort zurücksetzen.
+      - label: Ich bin Lernbegleitung, Schulleitung oder Admin
         next: mail
       - label: Ich möchte das Passwort einer oder eines Lernenden zurücksetzen
         units: [passwort-fuer-lernende-zuruecksetzen]

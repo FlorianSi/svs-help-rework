@@ -16,7 +16,7 @@ updated: 2026-12-05
 
 ### Das Passwort stimmt nicht {#passwort}
 
-Prüfen Sie Groß- und Kleinschreibung und ob die Feststelltaste aktiv ist. Wenn Sie das Passwort nicht mehr kennen, [setzen Sie es selbst zurück](unit:passwort-vergessen-zuruecksetzen). Lernende bitten ihre Lehrkraft, [ein vorläufiges Passwort zu vergeben](unit:passwort-fuer-lernende-zuruecksetzen).
+Prüfen Sie Groß- und Kleinschreibung und ob die Feststelltaste aktiv ist. Wenn Sie das Passwort nicht mehr kennen, [setzen Sie es selbst zurück](unit:passwort-vergessen-zuruecksetzen). Lernende bitten ihre Lernbegleitung, [ein vorläufiges Passwort zu vergeben](unit:passwort-fuer-lernende-zuruecksetzen).
 
 ### Die E-Mail-Adresse stimmt nicht {#e-mail}
 

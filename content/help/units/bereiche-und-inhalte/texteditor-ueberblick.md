@@ -14,7 +14,7 @@ status: entwurf
 updated: 2026-12-05
 ---
 
-In Bereichen, Themen und Aufgaben können Lehrende und Lernende Texte formatieren. Die Symbolleiste enthält diese Funktionen:
+In Bereichen, Themen und Aufgaben können Lernbegleitende und Lernende Texte formatieren. Die Symbolleiste enthält diese Funktionen:
 
 | Funktion | Einheit |
 |---|---|

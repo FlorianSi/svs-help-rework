@@ -15,7 +15,7 @@ updated: 2026-12-05
 ---
 
 - **Datenschutzerklärung:** Die aktuellen Fassungen sehen Sie im Footer, eingeloggt und ausgeloggt.
-- **Projektblog:** Unter dem Stichwort Datenschutz sammeln sich alle Beiträge zum Thema. Sie helfen Lehrenden, Lernenden und Eltern, die Umsetzung nach „Privacy by Design“ zu verstehen.
+- **Projektblog:** Unter dem Stichwort Datenschutz sammeln sich alle Beiträge zum Thema. Sie helfen Lernbegleitenden, Lernenden und Eltern, die Umsetzung nach „Privacy by Design“ zu verstehen.
 
 > [!NOTE]
 > Alle Aspekte gelten auch für die Schul-Cloud Brandenburg, die Niedersächsische Bildungscloud und die Thüringer Schulcloud.

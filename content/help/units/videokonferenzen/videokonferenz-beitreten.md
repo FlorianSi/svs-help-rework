@@ -15,7 +15,7 @@ updated: 2026-12-05
 steps_time: 1 Min.
 ---
 
-1. Den Bereich mit dem Videokonferenz-Element öffnen und auf die Videokonferenz klicken. Das geht erst, wenn die Lehrkraft sie gestartet hat.
+1. Den Bereich mit dem Videokonferenz-Element öffnen und auf die Videokonferenz klicken. Das geht erst, wenn die Lernbegleitung sie gestartet hat.
 2. **Mit Mikrofon** oder **Nur zuhören** wählen. Empfohlen wird **Mit Mikrofon**.
    ![Auswahl zwischen Mit Mikrofon und Nur zuhören beim Beitritt](../../assets/img/e486ce34f5_An_VC_teilnehmen_01.webp)
 3. Es öffnet sich der Echotest. Beim Sprechen ins Mikrofon sind die Lautstärke zu sehen und die eigene Stimme zu hören.

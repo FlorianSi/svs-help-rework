@@ -5,7 +5,7 @@ summary: "Admins, teachers and students receive their login details through a re
 keywords: ["login details", "credentials", "registration link", "received email", "initial password", "start password", "get a password", "first login", "no email received"]
 status: entwurf
 updated: 2026-12-08
-source_hash: "b8a561f0"
+source_hash: "b1192ad2"
 ---
 
 Your login details consist of an email address and a password. This is how you receive them:

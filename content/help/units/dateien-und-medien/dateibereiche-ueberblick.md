@@ -20,7 +20,7 @@ Im Menüpunkt **Dateien** wählen Sie einen von vier Bereichen.
 |---|---|---|
 | **Persönliche Dateien** | Eigene Dateien, zum Beispiel Vorlagen für Elternabende, Klassenfahrten oder Übersichten. | Nur für Sie, bis Sie Dateien teilen. |
 | **Kurse** | Dateien, die in Ihre Kurse eingebunden sind, zum Beispiel Arbeitsblätter, Zusatzmaterial oder Projektarbeiten. | Lernende und Vertretungslehrkräfte, die dem Kurs angehören. |
-| **Teams** | Dateien, die in Teams eingebunden sind. | Lernende und Lehrende, die dem Team angehören. |
+| **Teams** | Dateien, die in Teams eingebunden sind. | Lernende und Lernbegleitende, die dem Team angehören. |
 | **Geteilte Dateien** | Dateien, die andere mit Ihnen geteilt haben. | Sie. |
 
 Die Dateien aus Persönliche Dateien, die Sie teilen, landen bei den Empfangenden im Ordner **Geteilte Dateien**.

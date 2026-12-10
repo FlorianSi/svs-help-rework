@@ -27,4 +27,4 @@ prerequisites: ["Sie haben Zugriff auf das E-Mail-Postfach Ihres Accounts."]
 Sie können sich sofort mit dem neuen Passwort anmelden.
 
 > [!NOTE]
-> Lehrende und Admins können Passwörter von Lernenden zurücksetzen: [Passwort für Lernende zurücksetzen](unit:passwort-fuer-lernende-zuruecksetzen). Kommt keine E-Mail an: [Passwort-E-Mail kommt nicht an](unit:passwort-zuruecksetzen-mail-kommt-nicht-an).
+> Lernbegleitende und Admins können Passwörter von Lernenden zurücksetzen: [Passwort für Lernende zurücksetzen](unit:passwort-fuer-lernende-zuruecksetzen). Kommt keine E-Mail an: [Passwort-E-Mail kommt nicht an](unit:passwort-zuruecksetzen-mail-kommt-nicht-an).

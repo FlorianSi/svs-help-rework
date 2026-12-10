@@ -26,7 +26,7 @@ Arbeiten Sie diese Schritte in der angegebenen Reihenfolge ab. Schulen ohne LDAP
 8. [Daten vor dem Schuljahreswechsel sichern](unit:daten-vor-schuljahreswechsel-sichern)
 9. [Länderspezifische Hilfen und Support](unit:schuljahreswechsel-laender-und-support)
 
-Für Lehrende gibt es eine eigene [Checkliste zum Schuljahresende](unit:checkliste-lehrende-schuljahresende).
+Für Lernbegleitende gibt es eine eigene [Checkliste zum Schuljahresende](unit:checkliste-lehrende-schuljahresende).
 
 > [!TIP]
 > Drucken Sie die Checkliste aus: [Checkliste Schuljahreswechsel (PDF)](../../assets/docs/3202cb2b20_Checkliste_Schuljahreswechsel.pdf)

@@ -14,7 +14,7 @@ status: entwurf
 updated: 2026-12-05
 ---
 
-Die Cloud bietet Zugang zu internen Inhalten, die die Community erstellt hat, und zu externen Lern- und Lehrinhalten. Eine zentrale Metadatensuche indiziert sie. Lehrende und Lernende können sie durchsuchen. Inhalte lassen sich so kennzeichnen, dass nur Lehrende sie sehen.
+Die Cloud bietet Zugang zu internen Inhalten, die die Community erstellt hat, und zu externen Lern- und Lehrinhalten. Eine zentrale Metadatensuche indiziert sie. Lernbegleitende und Lernende können sie durchsuchen. Inhalte lassen sich so kennzeichnen, dass nur Lernbegleitende sie sehen.
 
 Mit der Einwilligung der Nutzenden erhalten ausgewählte Anbieter pseudonymisierte Daten, wenn sie diese zur Bereitstellung ihrer Inhalte brauchen.
 

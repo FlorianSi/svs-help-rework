@@ -21,8 +21,8 @@ Schulen mit LDAP-System nutzen zum Schuljahreswechsel die Transferphase. Sie fri
 - Es werden keine neuen Nutzenden, Klassen oder Änderungen aus dem LDAP synchronisiert.
 - Neue Nutzende können in der Cloud nicht angelegt, Daten nicht geändert werden.
 - Anmeldung und Passwortänderungen im LDAP funktionieren weiterhin.
-- Lehrende können Räume und Kurse anlegen und anpassen. Die Klassen werden nach Schuljahresbeginn zugeordnet.
-- Alle Lehrenden und Admins sehen einen Hinweis, dass die Schule in der Transferphase ist.
+- Lernbegleitende können Räume und Kurse anlegen und anpassen. Die Klassen werden nach Schuljahresbeginn zugeordnet.
+- Alle Lernbegleitenden und Admins sehen einen Hinweis, dass die Schule in der Transferphase ist.
 
 > [!NOTE]
 > Starten können Sie die Transferphase zwei Wochen vor Schuljahresende. Starten Sie sie nicht selbst, beginnt sie automatisch vor dem neuen Schuljahr.

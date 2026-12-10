@@ -26,4 +26,4 @@ steps_time: 2 Min.
 Sobald sich die Person mit dem vorläufigen Passwort anmeldet, muss sie ein eigenes Passwort festlegen.
 
 > [!TIP]
-> Geben Sie das vorläufige Passwort möglichst nicht per E-Mail oder Chat weiter. Diese Wege sind für Zugangsdaten nicht sicher genug. Weitere Tipps: [Checkliste für Lehrende](unit:sicheres-passwort-checkliste-lehrende).
+> Geben Sie das vorläufige Passwort möglichst nicht per E-Mail oder Chat weiter. Diese Wege sind für Zugangsdaten nicht sicher genug. Weitere Tipps: [Checkliste für Lernbegleitende](unit:sicheres-passwort-checkliste-lehrende).

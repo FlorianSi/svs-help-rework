@@ -5,7 +5,7 @@ type: anleitung
 topic: neuigkeiten-und-termine
 audience: [lehrende]
 tenants: [all]
-summary: "Veröffentlichen Sie eine schulinterne Mitteilung für Lehrende und Lernende Ihrer Schule."
+summary: "Veröffentlichen Sie eine schulinterne Mitteilung für Lernbegleitende und Lernende Ihrer Schule."
 keywords: [News, Neuigkeit, Mitteilung, Nachricht, Ankündigung, Meldung veröffentlichen, Blog, Aushang]
 ui_contexts: [news-list, news-new]
 related: [neuigkeit-veroeffentlichungstermin]

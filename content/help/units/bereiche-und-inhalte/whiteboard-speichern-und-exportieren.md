@@ -27,4 +27,4 @@ steps_time: 2 Min.
 **Welches Format?** Für die meisten schulischen Zwecke empfiehlt sich **PNG**: hohe Qualität, Transparenz, breit kompatibel. Weitere Formate sind SVG (Vektorgrafik, verlustfrei skalierbar), JPG (Fotos, kleine Dateien), WEBP (modern, gute Kompression) und JSON (Datenformat).
 
 > [!TIP]
-> Speichern Sie ein gelungenes Whiteboard und schicken Sie es einer anderen Lehrkraft. So entsteht eine Kultur des Teilens.
+> Speichern Sie ein gelungenes Whiteboard und schicken Sie es einer anderen Lernbegleitung. So entsteht eine Kultur des Teilens.
